@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { cleanName, SECTIONS, type Guest, type Hear, type Say, type Section, type Spot } from './protocol'
+import { check, cleanName, type Why } from './name'
+import { pace, SECTIONS, type Guest, type Hear, type Say, type Section, type Spot } from './protocol'
 import { share } from './share'
 
 /**
@@ -9,11 +10,10 @@ import { share } from './share'
 const url = process.env.NEXT_PUBLIC_LIVE_URL
 export const live = Boolean(url)
 const NAME = 'name'
-/** Sent at most this often. Movement between the points is smoothed on arrival. */
-const EVERY = 60
 
-type State = { on: boolean; me: number; name?: string; guests: readonly Guest[] }
-const alone: State = { on: false, me: 0, guests: [] }
+/** `guests` are the people in the same group. `all` counts everyone on the page. */
+type State = { on: boolean; me: number; name?: string; guests: readonly Guest[]; all: number }
+const alone: State = { on: false, me: 0, guests: [], all: 1 }
 let state = alone
 const listeners = new Set<() => void>()
 const set = (next: Partial<State>) => {
@@ -24,6 +24,7 @@ const subscribe = (f: () => void) => {
   listeners.add(f)
   return () => void listeners.delete(f)
 }
+export const crowd = () => state.all
 export const useRoom = () => useSyncExternalStore(subscribe, () => state, () => alone)
 
 /** What happens too often for React, the cursors listen to directly. */
@@ -43,6 +44,10 @@ let retry = 0
 let last: Spot | null = null
 let dragging = false
 let hold = 0
+/** The sections other people can see. */
+let eyes: readonly Section[] = []
+let seen: Section[] = []
+let told: Section | null = null
 const held = new Map<number, { s: Section; c: string }>()
 
 const send = (m: Say) => {
@@ -52,9 +57,10 @@ const send = (m: Say) => {
 let queued: Say | null = null
 let timer = 0
 let sent = 0
-/** Movement is thinned out, and only sent when someone is there to see it. */
-function stream(m: Say) {
-  if (!state.guests.length) return
+/** Movement is thinned out, and only sent when someone can see it, or when it starts somewhere new. */
+function stream(m: Say & { s: Section }) {
+  if (!state.guests.length || (!eyes.includes(m.s) && told === m.s)) return
+  told = m.s
   queued = m
   if (timer) return
   timer = window.setTimeout(() => {
@@ -62,7 +68,7 @@ function stream(m: Say) {
     sent = performance.now()
     if (queued) send(queued)
     queued = null
-  }, Math.max(0, EVERY - (performance.now() - sent)))
+  }, Math.max(0, (m.t === 'move' ? Math.min(150, pace(state.all)) : pace(state.all)) - (performance.now() - sent)))
 }
 function drop() {
   clearTimeout(timer)
@@ -96,6 +102,7 @@ export function point(x: number, y: number, tap = false) {
 }
 export function away() {
   last = null
+  told = null
   drop()
   if (state.guests.length) send({ t: 'away' })
 }
@@ -106,25 +113,39 @@ function moved(m: Say) {
   clearInterval(hold)
   if (dragging) {
     // A card held still is still held, so keep saying so.
-    hold = window.setInterval(() => stream(m), 1500)
-    return stream(m)
+    const on = m as Say & { t: 'move' }
+    hold = window.setInterval(() => stream(on), 1500)
+    return stream(on)
   }
   drop()
   if (state.guests.length) send(m)
 }
 
-/** Returns false if the name can't be used. */
-export function rename(raw: string) {
-  const name = cleanName(raw)
-  if (!name) return false
+let answer: ((why: 'rude' | 'soon' | null) => void) | null = null
+function save(name: string | undefined) {
   try {
-    localStorage.setItem(NAME, name)
+    if (name) localStorage.setItem(NAME, name)
+    else localStorage.removeItem(NAME)
   } catch {
     // Private windows may refuse. The name still holds for this visit.
   }
   set({ name })
-  send({ t: 'name', name })
-  return true
+}
+
+/** Asks for a name. Nothing changes until the server agrees, so a visitor never sees a name that others don't. */
+export async function rename(raw: string): Promise<Why | 'rude' | 'soon' | 'lost' | null> {
+  const r = check(raw)
+  if ('why' in r) return r.why
+  if (ws?.readyState !== WebSocket.OPEN) return 'lost'
+  const said = new Promise<'rude' | 'soon' | 'lost' | null>((done) => {
+    const late = setTimeout(() => done('lost'), 4000)
+    answer = (why) => {
+      clearTimeout(late)
+      done(why)
+    }
+  })
+  send({ t: 'name', name: r.name })
+  return said.finally(() => (answer = null))
 }
 
 const guest = (id: number, change: Partial<Guest>) => set({ guests: state.guests.map((g) => (g.id === id ? { ...g, ...change } : g)) })
@@ -135,13 +156,32 @@ function place(id: number, at: Spot) {
 }
 
 function hear(m: Hear) {
-  if (m.t === 'full') return
   if (m.t === 'hello') {
     for (const g of m.here) if (g.at) places.set(g.id, g.at)
-    set({ on: true, me: m.you, guests: m.here })
+    told = null
+    eyes = []
+    set({ on: true, me: m.you, guests: m.here, all: m.all })
+    send({ t: 'see', s: seen })
     if (state.name) send({ t: 'name', name: state.name })
     if (last) send({ t: 'at', ...last })
     return
+  }
+  switch (m.t) {
+    case 'all':
+      return set({ all: m.n })
+    case 'eyes': {
+      const fresh = last && m.s.includes(last.s) && !eyes.includes(last.s)
+      eyes = m.s
+      if (fresh && last) stream({ t: 'at', ...last })
+      return
+    }
+    case 'yes':
+      save(m.name)
+      return answer?.(null)
+    case 'no':
+      // A name saved on an earlier visit can be refused too. Then nobody sees it, the visitor included.
+      if (!answer && m.why === 'rude') save(undefined)
+      return answer?.(m.why)
   }
   const { id } = m
   switch (m.t) {
@@ -186,23 +226,23 @@ function open() {
   const line = new WebSocket(url)
   ws = line
   line.onmessage = (e) => {
-    let m: Hear
+    let all: Hear[]
     try {
-      m = JSON.parse(String(e.data)) as Hear
+      all = ([] as Hear[]).concat(JSON.parse(String(e.data)) as Hear | Hear[])
     } catch {
       return
     }
-    if (m.t === 'hello') tries = 0
-    hear(m)
+    if (all[0]?.t === 'hello') tries = 0
+    all.forEach(hear)
   }
-  line.onclose = (e) => {
+  line.onclose = () => {
     if (ws !== line) return
     ws = null
     for (const g of state.guests) hear({ t: 'leave', id: g.id })
-    set({ on: false })
-    // Full, down or over the daily allowance: ask again, but less and less often.
+    set({ on: false, all: 1 })
+    // Down or over the daily allowance: ask again, less and less often, and not all at the same moment.
     clearTimeout(retry)
-    if (!document.hidden && tries < 6) retry = window.setTimeout(open, (e.code === 1013 ? 30_000 : 1000) * 2 ** tries++)
+    if (!document.hidden && tries < 6) retry = window.setTimeout(open, 2000 * 2 ** tries++ * (0.6 + Math.random() * 0.8))
   }
 }
 
@@ -226,9 +266,21 @@ export function start() {
     away()
     rest = window.setTimeout(() => ws?.close(), 30_000)
   }
+  // What is on screen decides what is worth hearing about.
+  const on = new Set<Section>()
+  const io = new IntersectionObserver((all) => {
+    for (const e of all) on[e.isIntersecting ? 'add' : 'delete'](e.target.id as Section)
+    seen = SECTIONS.filter((s) => on.has(s))
+    send({ t: 'see', s: seen })
+  })
+  for (const s of SECTIONS) {
+    const el = document.getElementById(s)
+    if (el) io.observe(el)
+  }
   document.addEventListener('visibilitychange', look)
   open()
   return () => {
+    io.disconnect()
     document.removeEventListener('visibilitychange', look)
     clearTimeout(rest)
     clearTimeout(retry)

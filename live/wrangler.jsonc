@@ -3,8 +3,8 @@
   "name": "site-live",
   "main": "src/index.ts",
   "compatibility_date": "2026-08-20",
-  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }, { "name": "LOBBY", "class_name": "Lobby" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Lobby"] }],
   // Only pages on these addresses may connect. Separate more with commas.
   "vars": { "ORIGINS": "https://joelstephen.vercel.app" }
 }

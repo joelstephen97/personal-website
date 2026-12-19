@@ -6,7 +6,7 @@ import { sections } from '@/content/site'
 import { cn } from '@/lib/cn'
 import { count } from '@/lib/count'
 import { called, colour } from '@/lib/live/person'
-import { LONGEST } from '@/lib/live/protocol'
+import { advice, bare, typed } from '@/lib/live/name'
 import { live, rename, useRoom } from '@/lib/live/room'
 import { Button } from '@/components/ui/button'
 
@@ -14,7 +14,7 @@ const kinds = ['Hiring', 'An engineer', 'Just looking'] as const
 
 /** Who is on the page, and a way to put a name on your own cursor. Nobody has to. */
 export function Here() {
-  const { on, me, name, guests } = useRoom()
+  const { on, me, name, guests, all: everyone } = useRoom()
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const going = useRef(false)
@@ -24,9 +24,9 @@ export function Here() {
     <Popover.Root open={open} onOpenChange={setOpen}>
       <Popover.Trigger ref={button} className="enter flex h-11 items-center gap-2 rounded-full px-3 text-[.90625rem] font-[560] text-muted-foreground transition-colors hover:bg-card hover:text-foreground data-[state=open]:bg-card">
         <span className="flex -space-x-1.5" aria-hidden>{all.slice(0, 4).map((g) => <i key={g.id} className="size-4 rounded-full ring-2 ring-background" style={{ background: colour(g.id) }} />)}</span>
-        {guests.length > 0 && `${guests.length + 1} here`}
-        {guests.length > 0 && !name && <span className="text-foreground">Add your name</span>}
-        {guests.length === 0 && (name ?? "Who's visiting?")}
+        {everyone > 1 && `${everyone.toLocaleString('en')} here`}
+        {everyone > 1 && !name && <span className="text-foreground">Add your name</span>}
+        {everyone < 2 && (name ?? "Who's visiting?")}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
@@ -37,7 +37,7 @@ export function Here() {
             going.current = false
           }}
           align="end" sideOffset={8} collisionPadding={12} aria-label="Who's visiting" className="swap z-[70] w-[min(20rem,calc(100vw-1.5rem))] rounded-[1.25rem] bg-card p-4 text-[.875rem] shadow-(--lift-2) outline-none">
-          <Form start={name ?? ''} done={() => setOpen(false)} />
+          <Form start={bare(name ?? '')} done={() => setOpen(false)} />
           {guests.length > 0 && (
             <ul className="mt-4 grid max-h-44 gap-0.5 overflow-y-auto border-t pt-3">
               {guests.map((g) => {
@@ -54,6 +54,7 @@ export function Here() {
               })}
             </ul>
           )}
+          {everyone > guests.length + 1 && <p className="mt-3 text-muted-foreground">You see the {guests.length + 1} people in your group. {(everyone - guests.length - 1).toLocaleString('en')} more are on the page.</p>}
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -64,10 +65,17 @@ function Form({ start, done }: { start: string; done: () => void }) {
   const id = useId()
   const [text, setText] = useState(start)
   const [kind, setKind] = useState<string | null>(null)
-  const [bad, setBad] = useState(false)
-  const submit = (e: FormEvent) => {
+  const [why, setWhy] = useState<keyof typeof advice | null>(null)
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    if (text.trim() && text.trim() !== start && !rename(text)) return setBad(true)
+    if (busy) return
+    if (text.trim() && text.trim() !== start) {
+      setBusy(true)
+      const no = await rename(text)
+      setBusy(false)
+      if (no) return setWhy(no)
+    }
     if (kind) count('visitor', { kind })
     done()
   }
@@ -76,14 +84,16 @@ function Form({ start, done }: { start: string; done: () => void }) {
       <label htmlFor={id} className="text-[1rem] font-[660]">Who&apos;s visiting?</label>
       <p id={`${id}-about`} className="mt-1 leading-[1.25rem] text-muted-foreground">Other visitors see this name on your cursor. On a computer, you can all move the cards together.</p>
       <input
-        id={id} value={text} maxLength={LONGEST} autoComplete="given-name" placeholder="Your name, or a nickname" aria-describedby={`${id}-about ${id}-bad`} aria-invalid={bad}
+        id={id} value={text} autoComplete="given-name" placeholder="Your name, or a nickname" aria-describedby={`${id}-about ${id}-bad`} aria-invalid={Boolean(why)}
         onChange={(e) => {
-          setText(e.target.value)
-          setBad(false)
+          // Some keyboards build a letter in steps. Wait until it is whole.
+          setText((e.nativeEvent as InputEvent).isComposing ? e.target.value : typed(e.target.value))
+          setWhy(null)
         }}
+        onCompositionEnd={(e) => setText(typed(e.currentTarget.value))}
         className="mt-3 h-11 w-full rounded-xl bg-well px-3 text-base font-[560] outline-none placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ai"
       />
-      <p id={`${id}-bad`} role="alert" className={cn('mt-1.5 text-(--bad)', !bad && 'hidden')}>Use letters only, up to {LONGEST}. Joel and Agent are taken.</p>
+      <p id={`${id}-bad`} role="alert" className={cn('mt-1.5 text-(--bad)', !why && 'hidden')}>{why && advice[why]}</p>
       <fieldset className="mt-3">
         <legend className="text-muted-foreground">What brings you here? Joel only sees a count.</legend>
         <div className="mt-2 flex flex-wrap gap-1.5">
@@ -92,7 +102,7 @@ function Form({ start, done }: { start: string; done: () => void }) {
           ))}
         </div>
       </fieldset>
-      <Button type="submit" className="mt-4 w-full" disabled={!text.trim() && !kind}>Save</Button>
+      <Button type="submit" className="mt-4 w-full" disabled={busy || (!text.trim() && !kind)}>{busy ? 'Saving' : 'Save'}</Button>
     </form>
   )
 }

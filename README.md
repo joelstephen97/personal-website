@@ -29,7 +29,7 @@ On a narrow screen the same cards sit in normal page flow and the engine only dr
 
 **The agent can't make things up.** Everything it can say is in `src/content/facts.ts`. A question picks facts from that list. With a Cloudflare Workers AI key set, a small open model does the picking (`src/app/api/ask`). Without one, or if it is slow, matching in the browser does (`src/lib/ask`). The page says which one answered. A pasted job post is only ever read in the browser.
 
-**Visitors share the canvas.** Everyone on the page sees everyone else's cursor, and a card moved by one person moves for all. A small Cloudflare Worker in `live/` passes the messages on (`src/lib/live`). A name is the only thing anyone can write, and it is checked on both ends. Nothing is stored. Questions, answers and pasted jobs are never shared. Without the server, the page works the same for one person.
+**Visitors share the canvas.** People see each other's cursors in groups of up to 30, next to a count of everyone on the page, and a card moved by one person moves for their group. A small Cloudflare Worker in `live/` passes the messages on (`src/lib/live`). It bundles them, and only sends what is on someone's screen. A name is the only thing anyone can write, and it is checked on both ends. Nothing is stored. Questions, answers and pasted jobs are never shared. Without the server, the page works the same for one person.
 
 **Counting visits.** Vercel counts visits without cookies. Google Analytics only loads after a visitor says yes, and only if an ID is set.
 

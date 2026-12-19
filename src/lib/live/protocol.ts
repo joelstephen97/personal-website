@@ -1,3 +1,5 @@
+import { cleanName } from './name'
+
 /**
  * What visitors' browsers tell each other, through the server in `live/`.
  * A name is the only thing anyone can write. Everything else is a place, a card or a section.
@@ -18,26 +20,26 @@ export type Say =
   | { t: 'tidy'; s: Section }
   | { t: 'away' }
   | { t: 'name'; name: string }
+  /** The sections on this person's screen. */
+  | { t: 'see'; s: Section[] }
 
 /** The server picks the number. The colour follows from it, and so does the name until someone gives their own. */
 export type Guest = { id: number; name?: string; at?: Spot }
-export type Hear = { t: 'hello'; you: number; here: Guest[] } | { t: 'join'; id: number } | { t: 'leave'; id: number } | { t: 'full' } | (Say & { id: number })
+export type Hear =
+  | { t: 'hello'; you: number; here: Guest[]; all: number }
+  | { t: 'join' | 'leave'; id: number }
+  /** How many are on the page in all, in every group. */
+  | { t: 'all'; n: number }
+  /** The sections other people have on screen. What happens elsewhere needn't be sent. */
+  | { t: 'eyes'; s: Section[] }
+  | { t: 'yes'; name: string }
+  | { t: 'no'; why: 'rude' | 'soon' }
+  | (Exclude<Say, { t: 'see' }> & { id: number })
 
-export const LONGEST = 20
-const TAKEN = /^(?:joel|joel stephen|stephen|agent|thinking|admin|you)$/i
-const SCRIPTS = [/^[\p{Script=Latin}\p{M} '.-]+$/u, /^[\p{Script=Arabic}\p{M} '.-]+$/u, /^[\p{Script=Devanagari}\p{M} '.-]+$/u, /^[\p{Script=Malayalam}\p{M} '.-]+$/u, /^[\p{Script=Cyrillic}\p{M} '.-]+$/u, /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{M} '.-]+$/u]
-/**
- * A name fit to show to strangers, or null. Letters only, so no links, numbers or invisible characters,
- * and from one alphabet, so nobody can pass for someone else with lookalike letters.
- */
-export function cleanName(v: unknown): string | null {
-  if (typeof v !== 'string' || v.length > 80) return null
-  const name = v.normalize('NFKC').replace(/\s+/g, ' ').trim()
-  if ([...name].length > LONGEST || !/\p{L}/u.test(name) || /\p{M}{3}/u.test(name) || TAKEN.test(name)) return null
-  // A dot between letters reads as a web address.
-  if (/\.\S/.test(name) && !/^(?:\p{L}\.)+(?: |$)/u.test(name)) return null
-  return SCRIPTS.some((s) => s.test(name)) ? name : null
-}
+/** People see each other in groups of this size. More cursors than that would only be noise. */
+export const GROUP = 30
+/** How often to send a place, in milliseconds. A crowd gets fewer, and the cursors glide for longer between them. */
+export const pace = (all: number) => (all <= 10 ? 80 : all <= GROUP ? 120 : all <= 200 ? 250 : 700)
 
 const CARD = /^[a-z0-9.]{1,16}$/
 const num = (v: unknown, low: number, high: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(Math.min(high, Math.max(low, v)) * 1e4) / 1e4 : null)
@@ -58,6 +60,7 @@ export function read(text: unknown): Say | null {
     const name = cleanName(m.name)
     return name ? { t: 'name', name } : null
   }
+  if (m.t === 'see') return Array.isArray(m.s) && m.s.length <= SECTIONS.length ? { t: 'see', s: SECTIONS.filter((id) => (m.s as unknown[]).includes(id)) } : null
   const s = SECTIONS.find((id) => id === m.s)
   if (!s) return null
   if (m.t === 'tidy') return { t: 'tidy', s }
