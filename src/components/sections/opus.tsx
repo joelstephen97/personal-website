@@ -11,6 +11,8 @@ import { wait } from '@/lib/wait'
 import { WorkGitHub } from '@/components/brand/marks'
 import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components/canvas/canvas'
 import { Card, Note, type Status } from '@/components/canvas/card'
+import { Award } from '@/components/site/award'
+import { Part } from '@/components/site/part'
 import { Lead, Title, Top } from '@/components/site/text'
 
 /** Where a project has a page of its own. */
@@ -73,15 +75,16 @@ export function Opus() {
   return (
     <section id="opus" aria-label="What I do at Opus" className="scroll-mt-4">
       <div className="wrap relative pt-5 pb-12 wide:pt-7.5 wide:pb-11.5">
-        <Top side={<WorkGitHub />}>
-          <Title>What I do at Opus</Title>
+        <Part of="/work" all="All work">Three projects at Opus, one at Otani Trading, and ScamShield, a project of my own.</Part>
+        <Top side={<div className="flex items-center gap-3"><Tidy stage={stage} className="wide:static" /><WorkGitHub /></div>}>
+          <Title level={3}>What I do at Opus</Title>
           <Lead className="wide:max-w-[72rem]">Opus, formerly AppliedAI, is an AI workflow platform. I lead two projects there, led four of its canvases, and look after how the team ships.</Lead>
         </Top>
         <Canvas stage={stage} plan={plan} label="My work at Opus, as a graph. Arrow keys move between cards. Alt and an arrow key move a card." className="md:max-wide:block md:max-wide:columns-2 md:max-wide:gap-5 md:max-wide:[&>.node]:mb-4 md:max-wide:[&>.node]:break-inside-avoid">
           <Wires of={wires} />
           {opus.flatMap((b, n) => [
             <Node key={b.id} id={b.id} first={!n} label={`${b.title}. ${b.by}`} hue={hue[b.id]} className={cn('w-full wide:w-[16.5%]', b.id === 'wc' && 'md:max-wide:break-before-column')}>
-              <Card beam title={b.title} by={b.by} icon={projectIcon[b.id]} hue={hue[b.id]} status={status[b.id]}><Note>{b.text}</Note>{more[b.id] && <p className="px-3 pb-3 text-[.84375rem]"><Link href={more[b.id]!} className="link font-[600]">{b.id === 'wc' ? 'How they stay fast' : 'How it works'}</Link></p>}</Card>
+              <Card beam title={b.title} by={b.by} icon={projectIcon[b.id]} hue={hue[b.id]} status={status[b.id]}><Note>{b.text}</Note>{more[b.id] && <p className="px-3 pb-3 text-[.84375rem]"><Link href={more[b.id]!} transitionTypes={['nav-forward']} className="link font-[600]">{b.id === 'wc' ? 'How they stay fast' : 'How it works'}</Link></p>}</Card>
             </Node>,
             ...b.leaves.map((l, i) => (
               <Node key={leafId(b, i)} id={leafId(b, i)} from={b.id} label={`${l.title}. ${l.text}`} hue={hue[b.id]} className="ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-[calc(30.3%-1.5rem)]">
@@ -90,7 +93,7 @@ export function Opus() {
             )),
           ])}
         </Canvas>
-        <Tidy stage={stage} className="top-19 right-(--gutter)" />
+        <Award go className="mt-8 wide:mt-10" />
       </div>
     </section>
   )

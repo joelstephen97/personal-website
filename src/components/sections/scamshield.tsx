@@ -77,8 +77,8 @@ export function ScamShield() {
     <section id="scamshield" aria-label="ScamShield" className="scroll-mt-4">
       <div ref={box} className="wrap relative pt-5 pb-12 wide:min-h-[37rem] wide:py-0">
         <div className="relative z-[1] pb-7 wide:w-[calc(15.8rem+15.96%)] wide:pt-16">
-          <Title>ScamShield</Title>
-          <Lead className="wide:max-w-[27rem]">My own browser extension. It spots scam pages before you type anything into them, and it does the checking on your device.</Lead>
+          <Title level={3}>ScamShield, my own project</Title>
+          <Lead className="wide:max-w-[27rem]">A browser extension I have been building on my own since June 2026. It spots scam pages before you type anything into them, and does the checking on your device.</Lead>
           <p className="digits mt-5.5 -ml-[.08em] flex items-baseline text-[3.2rem] leading-none font-[650] tracking-[-.03em] wide:text-[4rem]">{count ? <Count number={1.09} decimalPlaces={2} fromNumber={0} /> : '1.09'}<span className="ml-2 text-[.47em]">million</span></p>
           <p className="mt-2 text-base leading-6 text-muted-foreground">addresses used to tune out false alarms</p>
           <div className="mt-5">
@@ -88,7 +88,7 @@ export function ScamShield() {
             </div>
           </div>
           <p className="mt-4 flex flex-wrap gap-x-5 text-base font-[600]">
-            <Link className="link inline-flex min-h-11 items-center" href="/scamshield">How ScamShield works</Link>
+            <Link className="link inline-flex min-h-11 items-center" href="/scamshield" transitionTypes={['nav-forward']}>How ScamShield works</Link>
             <a className="link inline-flex min-h-11 items-center" href={site.scamshield}>See the code</a>
           </p>
         </div>

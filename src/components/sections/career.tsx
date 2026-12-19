@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Briefcase, Building2, CreditCard, Flower2, Pause, RotateCcw, TableProperties, type LucideIcon } from 'lucide-react'
+import { ArrowRight, Briefcase, Building2, CreditCard, Download, Flower2, Pause, RotateCcw, TableProperties, type LucideIcon } from 'lucide-react'
+import { site } from '@/content/site'
 import { jobs, type Job, place } from '@/content/work'
 import { cn } from '@/lib/cn'
 import { columns, type Edge } from '@/lib/canvas/layout'
@@ -10,8 +11,9 @@ import type { Plan } from '@/lib/canvas/stage'
 import { useOnSeen } from '@/lib/seen'
 import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components/canvas/canvas'
 import { Card, Tags, type Status } from '@/components/canvas/card'
-import { Lead, Title, Top } from '@/components/site/text'
-import { Button, button } from '@/components/ui/button'
+import { Part, pill } from '@/components/site/part'
+import { Title } from '@/components/site/text'
+import { Button } from '@/components/ui/button'
 
 const icon: Record<string, LucideIcon> = { alucor: TableProperties, riot: CreditCard, otani1: Building2, otani2: Flower2, opus: Briefcase }
 /** Earlier is quieter. Now is full strength. */
@@ -124,10 +126,11 @@ export function Career() {
   return (
     <section id="career" aria-label="Career" className="scroll-mt-4">
       <div ref={box} className="wrap relative pt-5 pb-12 wide:pt-7.5 wide:pb-14">
-        <Top side={<div className="flex gap-2.5"><Button variant="card" onClick={playing ? stop : play} className="max-wide:hidden">{playing ? <><Pause />Pause</> : <><RotateCcw />Play it again</>}</Button><Link href="/experience" transitionTypes={['nav-forward']} className={button()}>Full experience<ArrowRight aria-hidden /></Link></div>}>
-          <Title>From 2019 to now</Title>
-          <Lead className="wide:max-w-[44rem]">Five roles, from a Django intern to leading two projects at Opus.</Lead>
-        </Top>
+        <Part of="/experience" all="Full experience" more={<a href={site.cv} download className={pill}><Download className="size-4" aria-hidden />My CV</a>}>Five roles since 2019, from a Django intern to leading two projects at Opus.</Part>
+        <div className="mb-4 flex items-center justify-between gap-5">
+          <Title level={3}>From 2019 to now</Title>
+          <Button variant="card" onClick={playing ? stop : play} className="max-wide:hidden">{playing ? <><Pause />Pause</> : <><RotateCcw />Play it again</>}</Button>
+        </div>
 
         <div className="time relative z-20 mb-3 h-8 max-wide:hidden" style={{ '--at': 1 } as React.CSSProperties}>
           <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-(--plate) shadow-[inset_0_0_0_1px_var(--hair)]" aria-hidden>
@@ -168,7 +171,7 @@ export function Career() {
             </Node>
           ))}
         </Canvas>
-        <Tidy stage={stage} className="top-8.5 right-[calc(var(--gutter)+11.5rem)]" />
+        <Tidy stage={stage} className="right-(--gutter) bottom-3" />
       </div>
     </section>
   )

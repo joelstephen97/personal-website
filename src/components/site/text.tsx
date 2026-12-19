@@ -4,11 +4,11 @@ import { cn } from '@/lib/cn'
 import { useSeen } from '@/lib/seen'
 
 /** A section heading. Its words spring up one after another, the first time it is seen. */
-export function Title({ children, className, level = 2 }: { children: string; className?: string; level?: 1 | 2 }) {
+export function Title({ children, className, level = 2 }: { children: string; className?: string; level?: 1 | 2 | 3 }) {
   const Heading = `h${level}` as const
   const ref = useSeen<HTMLHeadingElement>(0.4)
   return (
-    <Heading ref={ref} className={cn('title wdth text-[2.4rem] leading-[1.02] font-[650] tracking-[-.035em] text-balance wide:text-[3rem]', className)}>
+    <Heading ref={ref} className={cn('title wdth text-[2.4rem] leading-[1.02] font-[650] tracking-[-.035em] text-balance wide:text-[3rem]', level === 3 && 'text-[1.75rem] wide:text-[2.125rem]', className)}>
       {children.split(' ').map((w, i) => <Fragment key={i}><span style={{ '--i': i } as React.CSSProperties}>{w}</span> </Fragment>)}
     </Heading>
   )

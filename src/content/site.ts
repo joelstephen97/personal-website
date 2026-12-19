@@ -1,7 +1,7 @@
 export const site = {
   url: 'https://joelstephen.vercel.app',
   name: 'Joel Stephen',
-  role: 'Senior Frontend Engineer at Opus',
+  role: 'Member of Technical Staff at Opus',
   city: 'Abu Dhabi',
   intro: "I build canvases where people and AI work on the same thing at the same time. I've shipped production software since 2019, from React front ends to Python services and AI pipelines.",
   cv: '/Joel-Stephen-CV.pdf',
@@ -11,16 +11,18 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/joelthomasstephen',
   scamshield: 'https://github.com/joelstephen97/scamshield',
   store: 'https://chromewebstore.google.com/detail/fojjjofjimbfoddafoampojopijnlihl',
+  firefox: 'https://addons.mozilla.org/en-US/firefox/addon/scam-phishing-blocker-scamshie/',
   shieldSite: 'https://joelstephen97.github.io/scamshield/',
 } as const
 
+/** Where a visitor can be on the home page. The live server knows these ids, so they stay even when a name changes. */
 export const sections = [
-  { id: 'top', name: 'Start' },
-  { id: 'opus', name: 'Opus' },
-  { id: 'career', name: 'Career' },
-  { id: 'writing', name: 'Writing' },
+  { id: 'top', name: 'the start' },
+  { id: 'opus', name: 'Work' },
   { id: 'scamshield', name: 'ScamShield' },
+  { id: 'career', name: 'Experience' },
   { id: 'skills', name: 'Skills' },
+  { id: 'writing', name: 'Writing' },
   { id: 'contact', name: 'Contact' },
 ] as const
 export type SectionId = (typeof sections)[number]['id']

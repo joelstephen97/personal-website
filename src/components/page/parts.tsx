@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { idOf, type Block, type Page, type Part } from '@/content/pages'
 import { trail } from '@/lib/seo'
+import { Award } from '@/components/site/award'
 import { Code } from './code'
 import { Rich } from './rich'
 
@@ -35,6 +36,7 @@ function Piece({ of: x }: { of: Part }) {
       {(x.by || x.when) && <p className="mt-0.5 text-[.9375rem] font-[540] text-muted-foreground">{[x.by, x.when].filter(Boolean).join(', ')}</p>}
       {!bare && <ul className="points mt-3 grid gap-2">{x.points.map((t) => <li key={t} className={`text-[1rem] leading-[1.5] ${body}`}><Rich text={t} /></li>)}</ul>}
       {x.tools && <Tools of={x.tools} className={bare ? 'mt-2' : 'mt-4'} />}
+      {x.award && <img src="/opus-impact-award-2026.webp" width={450} height={400} loading="lazy" decoding="async" alt="The Opus Impact Award 2026, engraved in a block of glass" className="mt-4 aspect-[16/10] h-auto w-full rounded-[.875rem] object-cover" />}
       {x.more && <Link href={x.more.to} transitionTypes={['nav-forward']} className="group mt-3 inline-flex min-h-11 items-center gap-1.5 text-[1rem] font-[620]"><span className="link">{x.more.text}</span><ArrowRight className="size-4 transition-transform duration-500 ease-(--spring) group-hover:translate-x-1" aria-hidden /></Link>}
     </section>
   )
@@ -71,6 +73,7 @@ export const Chapter = ({ of: b }: { of: Block }) => (
       {b.code && <Code text={b.code} file={b.file} />}
       {b.after?.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
     </div>
+    {b.award && <Award className="mt-6" />}
     {b.tools && <Tools of={b.tools} />}
   </section>
 )

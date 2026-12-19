@@ -1,13 +1,15 @@
 import { ViewTransition, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { ArrowRight, Download, Mail, MapPin } from 'lucide-react'
-import { articles, entriesOf, idOf, page as find, type Page } from '@/content/pages'
+import { Download, MapPin } from 'lucide-react'
+import { articles, entriesOf, idOf, type Page } from '@/content/pages'
 import { site } from '@/content/site'
 import { day } from '@/lib/day'
 import { trail } from '@/lib/seo'
 import { Picture } from '@/components/scenes/scenes'
 import { Dots } from '@/components/site/dots'
+import { Contact } from '@/components/site/contact'
 import { Footer } from '@/components/site/footer'
+import { Steps } from '@/components/site/steps'
 import { Turn } from '@/components/site/turn'
 import { Contents, type Item } from './contents'
 import { Graph } from './graph'
@@ -31,7 +33,7 @@ export function Article({ page: p }: { page: Page }) {
       <Dots />
       <Turn>
         <div>
-          <main id="main" tabIndex={-1} className="wrap relative pt-26 pb-16 sm:pt-18">
+          <main id="main" tabIndex={-1} className="wrap relative pt-26 pb-10 sm:pt-18">
             <Crumbs page={p} />
             {list.length > 0 ? (
               <>
@@ -40,8 +42,9 @@ export function Article({ page: p }: { page: Page }) {
                 <Shelf of={list} className="mt-8 wide:mt-9" />
               </>
             ) : <Whole page={p} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
-            <Next page={p} />
+            <Steps at={p.path} />
           </main>
+          <Contact />
           <Footer at={p.path} className={list.length ? '' : 'max-wide:pb-28'} />
         </div>
       </Turn>
@@ -97,33 +100,11 @@ function PageTop({ page: p, jobs }: { page: Page; jobs: boolean }) {
         {jobs && (
           <p className="mt-5 flex flex-wrap gap-3 text-[.9375rem]">
             <a href={site.cv} download className={`raise h-11 bg-primary px-5 text-primary-foreground ${pill}`}><Download className="size-4" aria-hidden />Download my CV</a>
-            <Link href="/abu-dhabi" transitionTypes={['nav-forward']} className={`raise lift h-11 bg-card px-5 ${pill}`}><MapPin className="size-4 text-person" aria-hidden />See it on a map</Link>
+            <Link href="/abu-dhabi" transitionTypes={['nav-forward']} className={`raise lift h-11 bg-card px-5 ${pill}`}><MapPin className="size-4 text-person" aria-hidden />See it on the map</Link>
           </p>
         )}
       </div>
-      <div className="max-wide:hidden"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div>
+      <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="max-wide:hidden"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div></ViewTransition>
     </header>
-  )
-}
-
-function Next({ page: p }: { page: Page }) {
-  return (
-    <aside aria-label="Where to go next" className="mt-16 wide:mt-20">
-      <h2 className="wdth text-[1.875rem] leading-[1.05] font-[650] tracking-[-.033em] wide:text-[2.25rem]">Where to go next</h2>
-      <ul className={`mt-5 grid gap-4 md:grid-cols-2 ${p.next.length > 3 ? 'wide:grid-cols-4' : p.next.length === 3 ? 'wide:grid-cols-3' : ''}`}>
-        {p.next.map((n) => find(n)!).map((n) => (
-          <li key={n.path} className="flex">
-            <Link href={n.path} transitionTypes={['nav-side']} className="raise lift group flex flex-1 flex-col rounded-[1.125rem] bg-card p-4">
-              <span className="flex items-center gap-2 text-[1.0625rem] font-[640]"><i className="h-4 w-1.5 shrink-0 rounded-full" style={{ background: n.hue }} />{n.name}<ArrowRight className="ml-auto size-4 shrink-0 text-faint transition-transform duration-500 ease-(--spring) group-hover:translate-x-1" aria-hidden /></span>
-              <span className="mt-1.5 text-[.9375rem] leading-[1.4] text-muted-foreground">{n.root.text}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <a href={`mailto:${site.email}`} className={`raise h-12 bg-primary px-6 text-primary-foreground ${pill}`}><Mail className="size-4" aria-hidden />Email me</a>
-        <a href={site.cv} download className={`raise lift h-12 bg-card px-6 ${pill}`}><Download className="size-4" aria-hidden />My CV</a>
-      </div>
-    </aside>
   )
 }

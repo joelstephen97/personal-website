@@ -12,5 +12,5 @@ export const generateStaticParams = () => pages.map((p) => ({ name: file(picture
 export async function GET(_: Request, { params }: { params: Promise<{ name: string }> }) {
   const { name } = await params
   const p = pages.find((x) => file(picture(x)) === name)!
-  return share({ lines: p.share, big: 76, text: `${site.name}, Senior Frontend Engineer`, hue: p.hue, cards: p.cards.slice(0, 4).map((c) => ({ title: c.title, by: c.by, hue: p.hue })) })
+  return share({ lines: p.share, big: 76, text: `${site.name}, ${site.role}`, hue: p.hue, cards: p.cards.slice(0, 4).map((c) => ({ title: c.title, by: c.by, hue: p.hue })) })
 }

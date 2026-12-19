@@ -60,7 +60,7 @@
   html { background: var(--bg); scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
   /* One dial for size. On a wide screen everything is in rem, so the whole page fits the window and text stays sharp. */
   @media (width >= 75rem) {
-    html { font-size: min(1.18vw, clamp(14.4px, 2.0513vh, 21.6px)); scroll-padding-top: 0; }
+    html { font-size: min(1.18vw, clamp(14.4px, 2.0513vh, 21.6px)); scroll-padding-top: 4rem; }
     /* Pages made for reading never go below the size the reader has chosen, so zooming in does what it should. */
     html:has(.reading) { font-size: max(100%, min(1.18vw, clamp(14.4px, 2.0513vh, 21.6px))); }
   }
@@ -214,10 +214,8 @@
   main:focus { outline: none; }
   .top { transition: translate .4s var(--soft); }
   .top::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 1px 0 var(--line); transition: opacity .3s; }
-  .top[data-state="back"]::before, .top:focus-within:not([data-state="top"])::before { opacity: 1; }
-  .top[data-state="away"]:not(:focus-within) { translate: 0 -101%; }
-  /* The names beside the icons: all of them on arrival, and whenever the pointer is near. */
-  .dock[data-names] .hint, .dock:hover .hint, .dock:has(:focus-visible) .hint { opacity: 1 !important; translate: 0 0 !important; scale: 1 !important; transition-delay: calc(var(--i) * 45ms); }
+  .top[data-state="back"]::before, .top[data-state="away"]::before, .top:focus-within:not([data-state="top"])::before { opacity: 1; }
+  @media (width < 75rem) { .top[data-state="away"]:not(:focus-within) { translate: 0 -101%; } }
   .nod { animation: nod 2.2s 2.4s infinite; }
   @keyframes nod { 0%, 45%, 100% { transform: none; } 15% { transform: translateY(.3rem); } 30% { transform: translateY(-.06rem); } }
 
@@ -262,7 +260,7 @@
   .pinpoint > b { position: absolute; right: .875rem; top: -.875rem; padding: .25rem .625rem; border-radius: 999px; font-size: .875rem; font-weight: 640; white-space: nowrap; color: var(--ink); background: var(--node); box-shadow: var(--lift-1); }
   /* On the way to the map, everything flies off the paper, away from what was pressed. */
   html[data-leaving] #top .node > *, html[data-leaving] #top [data-off] { translate: var(--ox, 0) var(--oy, 0); rotate: 8deg; scale: .7; opacity: 0; transition: translate .62s var(--wait, 0s) cubic-bezier(.6, -.1, .9, .5), rotate .62s var(--wait, 0s) ease-in, scale .62s var(--wait, 0s) ease-in, opacity .3s calc(var(--wait, 0s) + .26s) !important; }
-  html[data-leaving] :is(#top .wires, #top .hand, .dock, .guests, footer) { opacity: 0; transition: opacity .2s; }
+  html[data-leaving] :is(#top .wires, #top .hand, .guests, footer) { opacity: 0; transition: opacity .2s; }
 
   .raise { transition: translate .45s var(--spring), scale .3s var(--spring); }
   .raise:hover { translate: 0 -.25rem; }
@@ -343,7 +341,7 @@
 }
 
 @media print {
-  .dots, .dots-near, .ripples, .wires, .hand, .guests, .me, .rail, .skip, .ask-first, .dock, header nav { display: none !important; }
+  .dots, .dots-near, .ripples, .wires, .hand, .guests, .me, .rail, .skip, .ask-first, header nav { display: none !important; }
   .stage { height: auto !important; display: grid !important; grid-template-columns: repeat(3, 1fr); }
   .node { position: static !important; transform: none !important; opacity: 1 !important; width: auto !important; break-inside: avoid; }
   .title > span, .pop-in { opacity: 1 !important; transform: none !important; }

@@ -1,44 +1,34 @@
 'use client'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { ArrowUpRight, Download, Mail, UserRoundSearch, type LucideIcon } from 'lucide-react'
-import { moreIcon } from '@/content/icons'
 import { site } from '@/content/site'
-import { more } from '@/content/work'
 import { count } from '@/lib/count'
 import { cn } from '@/lib/cn'
 import { useSeen } from '@/lib/seen'
 import { GitHubMark, WorkBadge } from '@/components/brand/marks'
 import { Metal } from '@/components/brand/metal'
-import { Card, Note } from '@/components/canvas/card'
-import { CookieChoice } from '@/components/site/google'
-import { Title } from '@/components/site/text'
+import { CookieChoice } from './google'
+import { Lead, Title } from './text'
 
 const ways: { title: string; by: string; href: string; icon?: LucideIcon; work?: boolean }[] = [
+  { title: 'Email', by: site.email, href: `mailto:${site.email}`, icon: Mail },
+  { title: 'LinkedIn', by: 'joelthomasstephen', href: site.linkedin, icon: UserRoundSearch },
   { title: 'GitHub', by: 'joelstephen97, my own projects', href: site.github },
   { title: 'GitHub', by: 'joel-aaico at Opus, private code', href: site.work, work: true },
-  { title: 'LinkedIn', by: 'joelthomasstephen', href: site.linkedin, icon: UserRoundSearch },
-  { title: 'Email', by: site.email, href: `mailto:${site.email}`, icon: Mail },
 ]
-const late = (i: number) => ({ '--d': `${i * 0.06}s` }) as CSSProperties
 
-function Pop({ i, children }: { i: number; children: React.ReactNode }) {
+export function Pop({ i, children }: { i: number; children: ReactNode }) {
   const ref = useSeen<HTMLLIElement>(0.35)
-  return <li ref={ref} className="pop-in" style={late(i)}>{children}</li>
+  return <li ref={ref} className="pop-in" style={{ '--d': `${i * 0.06}s` } as CSSProperties}>{children}</li>
 }
 
-/** Everything else, and how to reach me. */
+/** How to reach me. Every page ends with it, and "Contact" in the menu goes there. */
 export function Contact() {
   return (
-    <section id="contact" aria-label="More, and contact" className="scroll-mt-4">
-      <div className="wrap pt-5 pb-10 wide:pt-6 wide:pb-12">
-        <Title>Also worth knowing</Title>
-        <ul className="mt-6 grid gap-4 md:grid-cols-2 wide:grid-cols-4">
-          {more.map((c, i) => (
-            <Pop key={c.title} i={i}><div className="raise h-full"><Card className="h-full" wrap title={c.title} by={c.by} icon={moreIcon[c.icon]} hue={c.hue}><Note>{c.text}</Note></Card></div></Pop>
-          ))}
-        </ul>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-5 wide:mt-12">
-          <Title>Want the whole story?</Title>
+    <section id="contact" aria-label="Contact">
+      <div className="wrap pt-8 pb-10 wide:pt-10 wide:pb-12">
+        <div className="flex flex-wrap items-center justify-between gap-5">
+          <div><Title>Contact</Title><Lead>Write to me, or take my CV with you.</Lead></div>
           <Metal preset="chromatic">
             <a href={site.cv} download onClick={() => count('cv')} className="group flex h-14 min-w-62 items-center justify-center gap-3 rounded-full px-7 text-[1.09375rem] font-[620]"><Download className="size-5 transition-transform duration-500 ease-(--spring) group-hover:translate-y-1" aria-hidden />Download my CV</a>
           </Metal>

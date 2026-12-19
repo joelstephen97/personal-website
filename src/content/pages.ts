@@ -1,5 +1,6 @@
 import { parts } from './skills'
 import { site } from './site'
+import { hueOf, nameOf, type Path } from './tree'
 
 /**
  * The pages behind the canvas. Each one covers a single piece of work in full.
@@ -7,17 +8,17 @@ import { site } from './site'
  */
 export type PageIcon = 'rocket' | 'users' | 'cpu' | 'layers' | 'blocks' | 'doc' | 'zoom' | 'gauge' | 'plug' | 'mentor' | 'eye' | 'flower' | 'money' | 'pen' | 'database' | 'quiet' | 'store' | 'lock' | 'work' | 'shop' | 'table' | 'map' | 'shield' | 'factory' | 'pin' | 'ticket' | 'chat'
 /** A piece of a job: a project, or a role held there. */
-export type Part = { id: string; title: string; by?: string; when?: string; points: string[]; more?: { to: string; text: string }; tools?: string[] }
+export type Part = { id: string; title: string; by?: string; when?: string; points: string[]; more?: { to: string; text: string }; tools?: string[]; award?: boolean }
 /** `code` comes after the text, and `after` follows the code. `id` is its address on the page, `short` its name in the list of contents. */
-export type Block = { title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[] }
+export type Block = { title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[]; award?: boolean }
 export type SceneName = 'map' | 'graph' | 'factory' | 'flower' | 'scam' | 'drag' | 'crowd'
 /** One thing on a page that lists things. Without `to`, there is no more to read. */
 export type Entry = { title: string; by: string; text: string; scene?: SceneName; hue: string; to?: string; date?: string; minutes?: number }
 export type PageKind = 'about' | 'hub' | 'article' | 'app'
 export type Page = {
-  path: `/${string}`
+  path: Exclude<Path, '/'>
   kind: PageKind
-  /** Its name in links and breadcrumbs. */
+  /** Its name in links and breadcrumbs, from the tree. */
   name: string
   /** For search results. */
   title: string
@@ -38,19 +39,18 @@ export type Page = {
   entries?: Entry[]
   blocks: Block[]
   questions?: { q: string; a: string }[]
-  next: string[]
 }
 export const PUBLISHED = '2026-12-19'
 
-export const pages: Page[] = [
+const written: Omit<Page, 'name' | 'hue'>[] = [
   {
-    path: '/experience', kind: 'about', name: 'Experience', hue: 'var(--person)', updated: PUBLISHED,
-    title: 'Experience | Joel Stephen, Senior Frontend Engineer',
-    description: 'The career of Joel Stephen, senior frontend engineer at Opus in Abu Dhabi: React, Vue and Python, shared canvases and AI products, in production since 2019.',
+    path: '/experience', kind: 'about', updated: PUBLISHED,
+    title: 'Experience | Joel Stephen, Frontend Engineer',
+    description: 'The career of Joel Stephen, frontend engineer at Opus in Abu Dhabi: React, Vue and Python, shared canvases and AI products, in production since 2019.',
     heading: 'My experience as a frontend engineer',
     share: ['My experience', 'as a frontend', 'engineer'],
-    lead: "I'm Joel Stephen, a senior frontend engineer in Abu Dhabi. I've shipped production software since 2019, across five roles. Today I lead two projects at Opus.",
-    root: { title: 'Joel Stephen', by: 'Senior Frontend Engineer', text: 'React and Vue in front, Python services behind, and AI pipelines in between.', icon: 'work' },
+    lead: "I'm Joel Stephen, a frontend engineer in Abu Dhabi and a Member of Technical Staff at Opus. I've shipped production software since 2019, across five roles.",
+    root: { title: 'Joel Stephen', by: 'Member of Technical Staff', text: 'React and Vue in front, Python services behind, and AI pipelines in between.', icon: 'work' },
     cards: [
       { title: 'Opus', by: 'Jun 2025 to now', text: 'I lead Process Discovery and Software Factory.', icon: 'work', to: 'opus' },
       { title: 'Otani Trading', by: 'Sep 2023 to Feb 2025', text: 'From software engineer to leading the flower trade app.', icon: 'flower', to: 'otani-trading' },
@@ -59,22 +59,22 @@ export const pages: Page[] = [
     ],
     blocks: [
       {
-        id: 'opus', title: 'Opus', by: 'Senior Frontend Engineer', place: 'Abu Dhabi', when: 'Jun 2025 to now',
-        text: ['Opus, formerly AppliedAI, is an AI workflow platform. I lead two projects there, led four of its canvases, and look after how the team ships.'],
+        id: 'opus', title: 'Opus', by: 'Member of Technical Staff', place: 'Abu Dhabi', when: 'Jun 2025 to now',
+        text: ['Opus, formerly AppliedAI, is an AI workflow platform. I lead two projects there, led four of its canvases, and look after how the team ships.', 'I joined as a Frontend & AI Product Engineer, and became a Member of Technical Staff in June 2026.'],
         parts: [
           {
             id: 'process-discovery', title: 'Process Discovery', by: 'I lead the engineering',
             points: [
               'An AI chat and a shared canvas that help a company map its own processes. The map feeds Opus workflow generation.',
-              'I took it from prototype to production. It won its team the Opus Impact Award 2026.',
+              'My team took it from a prototype to a production-ready system in 3 months, and won the Opus Impact Award 2026 for it.',
               'I shipped multiplayer editing with version history, first on Yjs, later on a custom conflict-resolution engine.',
               'I built its AI pipelines on Anthropic and OpenAI models, and added ElevenLabs text-to-speech.',
               'I work on it front to back: Next.js and React over FastAPI and Pydantic services on PostgreSQL, connected to the rest of Opus by REST, Kafka and WebSockets.',
             ],
-            more: { to: '/work/process-discovery', text: 'How Process Discovery works' }, tools: ['Next.js', 'React', 'FastAPI', 'PostgreSQL', 'Kafka', 'Yjs'],
+            more: { to: '/work/process-discovery', text: 'How Process Discovery works' }, tools: ['Next.js', 'React', 'FastAPI', 'PostgreSQL', 'Kafka', 'Yjs'], award: true,
           },
           {
-            id: 'canvases', title: 'The canvases', by: 'I led four of them',
+            id: 'canvases', title: 'Opus canvases', by: 'I led four of them',
             points: [
               'Workflow canvas: I proposed starting from an existing open-source project, then led its rewrite in TypeScript and Vue, with undo and redo.',
               'Document canvas: people write the same document together, live, as in Google Docs.',
@@ -140,10 +140,10 @@ export const pages: Page[] = [
         tools: ['Python', 'Django', 'SQLAlchemy'],
       },
       {
-        id: 'own-products', title: 'My own products', short: 'Own products', text: ['Two things I built outside work.'],
+        id: 'own-products', title: 'My own projects', short: 'Own projects', text: ['Two things I build outside work.'],
         parts: [
-          { id: 'scamshield', title: 'ScamShield', by: 'Browser extension', points: ['An open-source extension on the Chrome Web Store that spots scam pages on your own device.', 'I built its threat feed from a source of over 1 million domains, and tuned false alarms against 1.09 million addresses.'], more: { to: '/scamshield', text: 'How ScamShield works' } },
-          { id: 'cursor-for-pms', title: 'Cursor for Product Managers', by: 'Agentic AI product', points: ['An agentic AI product for product managers.', 'Its Y Combinator X26 application reached the top 10%.'] },
+          { id: 'scamshield', title: 'ScamShield', by: 'My own project', when: 'since June 2026', points: ['A free, open-source browser extension that spots scam pages on your own device. It is on the Chrome Web Store and on Firefox.', 'I built its threat feed from a source of over 1 million domains, and tuned false alarms against 1.09 million addresses.'], more: { to: '/scamshield', text: 'How ScamShield works' } },
+          { id: 'cursor-for-pms', title: 'Cursor for Product Managers', by: 'My own project', points: ['An agentic AI product for product managers.', 'Its Y Combinator X26 application reached the top 10%.'] },
         ],
       },
       { id: 'skills', title: 'Skills', text: ['What I work with, from the screen to the server.'], parts: parts.map((p) => ({ id: `skills-${p.id}`, title: p.title, points: [], tools: p.tools })) },
@@ -153,16 +153,15 @@ export const pages: Page[] = [
       },
     ],
     questions: [
-      { q: 'Who is Joel Stephen?', a: "I'm a senior frontend engineer at Opus, formerly AppliedAI, in Abu Dhabi. I build canvases where people and AI work on the same thing at the same time." },
+      { q: 'Who is Joel Stephen?', a: "I'm a frontend engineer in Abu Dhabi, and a Member of Technical Staff at Opus, formerly AppliedAI. I build canvases where people and AI work on the same thing at the same time." },
       { q: 'What do you specialise in?', a: 'Large interactive canvases: workflow editors, process maps and documents that several people edit at once, and that stay quick when they are full.' },
       { q: 'Do you work on the backend too?', a: 'Yes. I write the Python services behind my front ends, in FastAPI and Pydantic, on PostgreSQL, with Kafka and WebSockets between services.' },
       { q: 'Have you put AI into production?', a: 'Yes. Process Discovery runs AI pipelines on Anthropic and OpenAI models. I have also built agents with tool use, run retrieval (RAG), scored model output against test sets and fine-tuned models.' },
       { q: 'What languages do you speak?', a: 'Fluent English, with conversational Hindi and Malayalam.' },
     ],
-    next: ['/work', '/writing', '/scamshield', '/abu-dhabi'],
   },
   {
-    path: '/work', kind: 'hub', name: 'Work', hue: 'var(--ai)', updated: PUBLISHED,
+    path: '/work', kind: 'hub', updated: PUBLISHED,
     title: 'Work | Joel Stephen: workflow canvases and AI products',
     description: 'What Joel Stephen has built: an AI process mapping canvas, a workflow canvas and a document editor at Opus, a flower trade app, and the ScamShield extension.',
     heading: "What I've built",
@@ -171,23 +170,22 @@ export const pages: Page[] = [
     root: { title: 'Joel Stephen', by: 'Projects I led', text: 'Three at Opus, one at Otani Trading, and one of my own.', icon: 'work' },
     cards: [
       { title: 'Process Discovery', by: 'Opus', text: 'An AI chat and a shared canvas that map how a company works.', icon: 'map' },
-      { title: 'The canvases', by: 'Opus', text: 'Workflow, document, blueprint and project.', icon: 'blocks' },
+      { title: 'Opus canvases', by: 'Opus', text: 'Workflow, document, blueprint and project.', icon: 'blocks' },
       { title: 'Software Factory', by: 'Opus', text: 'Ticket in, pull request out.', icon: 'factory' },
       { title: 'Flower trade app', by: 'Otani Trading', text: 'Quality you can check from a photo.', icon: 'flower' },
-      { title: 'ScamShield', by: 'My own extension', text: 'Spots scam pages on your own device.', icon: 'shield' },
+      { title: 'ScamShield', by: 'My own project', text: 'Spots scam pages on your own device.', icon: 'shield' },
     ],
     blocks: [],
     entries: [
       { title: 'Process Discovery', by: 'Opus', scene: 'map', hue: 'var(--pd)', to: '/work/process-discovery', text: 'Companies rarely have one clear picture of how their own work gets done. Process Discovery puts an AI chat next to a shared canvas to build that picture, and the map feeds Opus workflow generation. I lead the engineering.' },
       { title: 'Software Factory', by: 'Opus', scene: 'factory', hue: 'var(--sf)', to: '/work/software-factory', text: 'Give it a ticket, or a whole sprint. AI works on the code, and you get a pull request back. I lead the project, and it is in use inside Opus.' },
-      { title: 'Four canvases', by: 'Opus', scene: 'graph', hue: 'var(--wc)', to: '/work/canvases', text: 'I led the workflow, document, blueprint and project canvases, and made them feel as quick as Figma on large graphs.' },
+      { title: 'Opus canvases', by: 'Opus', scene: 'graph', hue: 'var(--wc)', to: '/work/canvases', text: 'I led the workflow, document, blueprint and project canvases, and made them feel as quick as Figma on large graphs.' },
       { title: 'Flower trade app', by: 'Otani Trading', scene: 'flower', hue: 'var(--sf)', to: '/work/flower-trade-app', text: 'A web app for the international flower trade, with a vision model that checks flowers in photos. I led it from the first requirements to production.' },
-      { title: 'ScamShield', by: 'My own project', scene: 'scam', hue: 'var(--ss)', to: '/scamshield', text: 'A browser extension that warns you about scam pages, with the checking done on your own device. It is open source, and I build it alone.' },
+      { title: 'ScamShield', by: 'My own project', scene: 'scam', hue: 'var(--ss)', to: '/scamshield', text: 'My own browser extension, made outside work. It warns you about scam pages, and does the checking on your device. It is free and open source, and I build it alone.' },
     ],
-    next: ['/experience', '/writing'],
   },
   {
-    path: '/work/process-discovery', kind: 'article', name: 'Process Discovery', hue: 'var(--pd)', updated: PUBLISHED,
+    path: '/work/process-discovery', kind: 'article', updated: PUBLISHED,
     title: 'Process Discovery: AI process mapping | Joel Stephen',
     description: 'How Process Discovery at Opus maps the way a company works, with an AI chat beside a multiplayer canvas. Led from prototype to production by Joel Stephen.',
     heading: 'Process Discovery, an AI canvas for mapping how a company works',
@@ -202,7 +200,7 @@ export const pages: Page[] = [
     ],
     blocks: [
       { title: 'What it does', text: ["Automating a process starts with knowing what the process is. Process Discovery puts an AI chat next to a shared canvas, and people use the two together to map how their company's work gets done.", "The map isn't a picture that gets filed away. It feeds Opus workflow generation, so what people draw becomes the starting point for a workflow that runs."] },
-      { title: 'My part in it', text: ['I lead the engineering. I took Process Discovery from a prototype to a product that runs in production, and the team won the Opus Impact Award 2026 for it. I work on both sides of it: the Next.js and React front end, and the Python services behind it.'] },
+      { title: 'My part in it', text: ['I lead the engineering. I took Process Discovery from a prototype to a product that runs in production, and the team won the Opus Impact Award 2026 for it. I work on both sides of it: the Next.js and React front end, and the Python services behind it.'], award: true },
       { title: 'Many people, one map', text: ['Several people can edit the same map at the same time. The hard part is two people changing the same thing at the same moment, because both changes have to survive or one has to win for a good reason.', 'The first version in production used Yjs, an open-source library built on CRDTs, which are data structures that merge edits without locking anyone out. Later we moved to a custom conflict-resolution engine. Version history sits on top, so a team can see what changed.'], tools: ['Yjs', 'CRDT', 'WebSockets'] },
       { title: 'AI that runs in production', text: ['The AI pipelines run inside the production service, on Anthropic and OpenAI models, and adapt to the situation. ElevenLabs text-to-speech runs there too.'], tools: ['Anthropic', 'OpenAI', 'ElevenLabs'] },
       { title: 'The services behind it', text: ['The APIs are written in FastAPI and Pydantic, on PostgreSQL. REST, Kafka and WebSockets connect Process Discovery to the rest of Opus.'], tools: ['Next.js', 'React', 'FastAPI', 'Pydantic', 'PostgreSQL', 'Kafka'] },
@@ -211,11 +209,10 @@ export const pages: Page[] = [
       { q: 'What is process discovery?', a: 'It is the work of finding out how a process really runs, step by step, before changing or automating it. At Opus, Process Discovery is also the name of the product that helps people do that together.' },
       { q: 'Why put the AI next to a canvas?', a: 'A chat is good for explaining and a map is good for checking. With both on one screen, people can talk a process through and see straight away whether the map is right.' },
     ],
-    next: ['/work/software-factory', '/work/canvases', '/experience'],
     scene: 'map',
   },
   {
-    path: '/work/software-factory', kind: 'article', name: 'Software Factory', hue: 'var(--sf)', updated: '2026-12-19',
+    path: '/work/software-factory', kind: 'article', updated: '2026-12-19',
     title: 'Software Factory: ticket to pull request | Joel Stephen',
     description: 'Software Factory at Opus takes a Jira ticket or a whole sprint, has AI work on the code, and opens a pull request. A project led by Joel Stephen.',
     heading: 'Software Factory, from a ticket to a pull request',
@@ -236,11 +233,10 @@ export const pages: Page[] = [
       { title: 'What it runs on', text: ['The steps are Opus workflows, the thing Opus makes. They orchestrate the tickets, the messages and the pull requests, with a Python service behind them. So Opus uses its own platform to build its own software.'], tools: ['Opus workflows', 'Python'] },
       { title: 'Where it is now', text: ['It is in use inside Opus, and I am still working on it. I keep this page general for that reason.'] },
     ],
-    next: ['/work/process-discovery', '/work/canvases', '/experience'],
     scene: 'factory',
   },
   {
-    path: '/work/canvases', kind: 'article', name: 'Workflow and document canvases', hue: 'var(--wc)', updated: PUBLISHED,
+    path: '/work/canvases', kind: 'article', updated: PUBLISHED,
     title: 'Fast workflow and document canvases | Joel Stephen',
     description: 'How Joel Stephen keeps large workflow canvases fast: virtualization, level of detail, staged loading, GPU transforms, frame batching and layout in a web worker.',
     heading: 'Workflow and document canvases that stay fast when they are full',
@@ -267,11 +263,10 @@ export const pages: Page[] = [
       { q: 'How do you make a workflow canvas fast with thousands of nodes?', a: 'Draw only the nodes in the viewport, simplify them when zoomed out, load the structure before the content, move things with GPU transforms, and run layout in a web worker. Profile first, so you fix the part that is slow.' },
       { q: 'React or Vue for a canvas?', a: 'Either works. I have led canvases in both. What matters more is keeping the framework out of the part that runs on every frame.' },
     ],
-    next: ['/writing/fast-react-canvas', '/work/process-discovery', '/experience'],
     scene: 'graph',
   },
   {
-    path: '/work/flower-trade-app', kind: 'article', name: 'Flower trade app', hue: 'var(--sf)', updated: PUBLISHED,
+    path: '/work/flower-trade-app', kind: 'article', updated: PUBLISHED,
     title: 'Flower trade app with computer vision | Joel Stephen',
     description: 'A web app for the international flower trade, with a YOLO v5 model that checks flower health from a photo. Led end to end by Joel Stephen at Otani Trading.',
     heading: 'A flower trade app that checks quality from a photo',
@@ -290,40 +285,39 @@ export const pages: Page[] = [
       { title: 'From Figma to production', text: ['I led it from requirements and planning onwards. I designed the interface in Figma with shadcn, and chose GraphQL for the data layer, with URQL in the browser and Strawberry on the server. I also owned hosting, Docker, CI/CD and monitoring, and mentored engineers.'], tools: ['Figma', 'shadcn', 'GraphQL', 'Python', 'Docker'] },
       { title: 'The platform before it', text: ['Before that, I shipped 7 major features on a large B2B operations platform at the same company. I built FastAPI services and a GraphQL API on DynamoDB, and tested it end to end with Pytest and Cypress.'], tools: ['FastAPI', 'DynamoDB', 'Pytest', 'Cypress'] },
     ],
-    next: ['/scamshield', '/work/process-discovery', '/experience'],
     scene: 'flower',
   },
   {
-    path: '/scamshield', kind: 'app', name: 'ScamShield', hue: 'var(--ss)', updated: PUBLISHED,
+    path: '/scamshield', kind: 'app', updated: PUBLISHED,
     title: 'ScamShield: scam page blocker extension | Joel Stephen',
     description: 'ScamShield is a free, open-source browser extension by Joel Stephen. It spots scam and phishing pages before you type anything, checking on your own device.',
     heading: 'ScamShield, a browser extension that spots scam pages',
     share: ['ScamShield'],
-    lead: 'A free, open-source extension that warns you about scam pages before you type anything into them. The checking happens on your own device. I build and maintain it alone.',
-    root: { title: 'ScamShield', by: 'My own browser extension', text: 'It checks a page while you are still reading it.', icon: 'shield' },
+    lead: 'ScamShield is my own project. It is a free, open-source browser extension that warns you about scam pages before you type anything into them, and the checking happens on your own device. I build and maintain it alone.',
+    root: { title: 'ScamShield', by: 'My own project, since June 2026', text: 'It checks a page while you are still reading it.', icon: 'shield' },
     cards: [
       { title: 'On your device', by: 'Private by default', text: 'It checks pages on your own computer.', icon: 'lock' },
       { title: 'Threat feed', by: 'Over 1 million domains', text: 'Built from a source of over 1 million domains.', icon: 'database' },
       { title: 'Quiet by design', by: 'Tuned on 1.09 million addresses', text: 'Ordinary pages show nothing.', icon: 'quiet' },
-      { title: 'Open source', by: 'Chrome Web Store, GitHub', text: 'Anyone can read how it decides.', icon: 'store' },
+      { title: 'Open source', by: 'Chrome, Firefox, GitHub', text: 'Anyone can read how it decides.', icon: 'store' },
     ],
     blocks: [
       { title: 'What it does', text: ['A scam page works by looking like a page you trust. ScamShield compares what a page claims to be with where it really is, and warns you when the two don\'t match. An address like paypa1-login.com, with a 1 in place of an l, is a typical case.', 'You can [try it on an address](/#scamshield) on the home page without installing anything.'] },
+      { title: 'Why I built it', text: ['Most scam blockers send the pages you visit to a server and wait for an answer. I wanted the same protection without a record of anyone\'s browsing in someone else\'s database, so I started ScamShield in June 2026, outside work.'] },
       { title: 'Your browsing stays with you', text: ['The checks run on your own computer, so the pages you visit are not sent to me.'] },
       { title: 'Where the warnings come from', text: ['I built its threat feed from a source of over 1 million domains. That covers sites already known to be bad. Checks on the page itself look for new ones.'] },
       { title: 'Fewer false alarms', text: ['A warning only works if people believe it. I tuned ScamShield against 1.09 million addresses so that ordinary pages show nothing at all.'] },
-      { title: 'Get it', text: [`It is free. [Add ScamShield from the Chrome Web Store](${site.store}), see [the ScamShield website](${site.shieldSite}), or [read the code on GitHub](${site.scamshield}).`] },
+      { title: 'Get it', text: [`It is free. Add ScamShield [from the Chrome Web Store](${site.store}) or [to Firefox](${site.firefox}), see [the ScamShield website](${site.shieldSite}), or [read the code on GitHub](${site.scamshield}).`] },
     ],
     questions: [
       { q: 'How can I tell if a page is a scam?', a: 'Read the address, not the page. Look for swapped letters, extra words around a brand name, or an ending you don\'t expect. If a message rushed you there, close the page and type the real address yourself.' },
       { q: 'Does ScamShield send my browsing history anywhere?', a: 'No. It checks pages on your own computer.' },
       { q: 'Is ScamShield free?', a: 'Yes. It is free and open source.' },
     ],
-    next: ['/work', '/work/canvases', '/experience'],
     scene: 'scam',
   },
   {
-    path: '/writing', kind: 'hub', name: 'Writing', hue: 'var(--violet)', updated: '2026-12-19',
+    path: '/writing', kind: 'hub', updated: '2026-12-19',
     title: 'Writing on canvases and live pages | Joel Stephen',
     description: 'Articles by Joel Stephen on building fast canvases and live, shared pages with React and TypeScript, with real code and measured numbers from this website.',
     heading: 'What I learned while building',
@@ -335,10 +329,9 @@ export const pages: Page[] = [
       { title: 'Live cursors', by: 'Cloudflare Workers', text: 'What it takes to show 1,000 visitors to each other.', icon: 'users' },
     ],
     blocks: [],
-    next: ['/work', '/experience'],
   },
   {
-    path: '/writing/fast-react-canvas', kind: 'article', name: 'How to make a React canvas fast', hue: 'var(--wc)', updated: '2026-12-19',
+    path: '/writing/fast-react-canvas', kind: 'article', updated: '2026-12-19',
     title: 'How to make a React canvas fast | Joel Stephen',
     description: 'Keep React out of the motion: one class that moves the cards, one animation loop that stops, and reads before writes. With code from a live website.',
     heading: 'How to make a React canvas fast: keep React out of the motion',
@@ -368,12 +361,11 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
       { title: 'Let the page do the layout on small screens', text: ['On a narrow screen the cards sit in normal page flow, and the engine only draws the lines between them. Scrolling, text selection and zoom work the way the browser already does them.'] },
       { title: "Where I'd start", text: ['Open the performance panel, drag something, and look for React in the recording. If it is there on every frame, move the position out of state first.', `The code is [on GitHub](${site.github}/personal-website/tree/main/src/lib/canvas), and you can [drag the cards on the home page](/).`] },
     ],
-    next: ['/writing/live-cursors', '/work/canvases', '/writing'],
     scene: 'drag',
     teaser: 'Dragging a card should not make React render anything. How the canvases on this site split the work between React and a plain TypeScript class.',
   },
   {
-    path: '/writing/live-cursors', kind: 'article', name: 'Live cursors for 1,000 visitors', hue: 'var(--ss)', updated: '2026-12-19',
+    path: '/writing/live-cursors', kind: 'article', updated: '2026-12-19',
     title: 'Live cursors for 1,000 visitors | Joel Stephen',
     description: 'How this website shows live cursors to a crowd with Cloudflare Workers and Durable Objects: small groups, bundled messages, and test results for 1,000 visitors.',
     heading: 'Live cursors for 1,000 visitors on Cloudflare Workers',
@@ -398,12 +390,11 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
     questions: [
       { q: 'How do you show live cursors to a large number of people?', a: 'Split them into small groups, send one bundle of changes per beat, keep only the latest position of each person, and send nothing for places nobody is looking at.' },
     ],
-    next: ['/writing/fast-react-canvas', '/work/process-discovery', '/writing'],
     scene: 'crowd',
     teaser: 'Sending every movement to everybody stops working long before 1,000 people. What I changed, and what the test showed.',
   },
   {
-    path: '/abu-dhabi', kind: 'about', name: 'Abu Dhabi', hue: 'var(--person)', updated: '2026-12-19',
+    path: '/abu-dhabi', kind: 'about', updated: '2026-12-19',
     title: 'Joel Stephen, frontend engineer in Abu Dhabi: the map',
     description: 'Where Joel Stephen lives and works, on a globe you can turn: Abu Dhabi and Dubai, with every job and the degree placed on the map. Local time included.',
     heading: 'Joel Stephen in Abu Dhabi',
@@ -411,16 +402,16 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
     lead: 'I live in Abu Dhabi and work at Opus. My degree and my first four roles were in Dubai, just up the coast.',
     root: { title: 'Abu Dhabi', by: 'Where I live and work', text: 'A globe made of dots, and my career on the map.', icon: 'pin' },
     cards: [
-      { title: 'Opus', by: 'Abu Dhabi, Jun 2025 to now', text: 'Senior Frontend Engineer.', icon: 'work' },
+      { title: 'Opus', by: 'Abu Dhabi, Jun 2025 to now', text: 'Member of Technical Staff.', icon: 'work' },
       { title: 'Otani Trading', by: 'Dubai, Sep 2023 to Feb 2025', text: 'Software Engineer, then Senior.', icon: 'flower' },
       { title: 'RIOT', by: 'Dubai, Sep 2019 to Feb 2023', text: 'Junior Software Engineer.', icon: 'shop' },
       { title: 'Alucor', by: 'Dubai, Jan to Jul 2019', text: 'SDE Intern.', icon: 'table' },
     ],
     blocks: [],
-    next: ['/experience', '/work', '/writing'],
   },
 ]
 
+export const pages: Page[] = written.map((p) => ({ ...p, name: nameOf(p.path), hue: hueOf(p.path) }))
 export const page = (path: string) => pages.find((p) => p.path === path)
 
 /** A block's address on its page. */

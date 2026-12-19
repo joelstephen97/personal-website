@@ -734,7 +734,7 @@ export class Stage {
 
   #press(e: PointerEvent) {
     const b = this.#find(e.target)
-    if (!b?.shown || b.held === 'guest' || !this.free || e.button || (e.target as Element).closest('a, button, input, textarea')) return
+    if (!b?.shown || b.held === 'guest' || !this.free || e.button || (e.target as Element).closest('a:not([data-cover]), button, input, textarea')) return
     const start = { x: e.clientX, y: e.clientY }
     const touch = e.pointerType === 'touch'
     const quit = new AbortController()
@@ -761,7 +761,10 @@ export class Stage {
       stop()
       if (!this.#drag) return
       // The click that follows a drag belongs to the drag.
-      const swallow = (c: Event) => c.stopPropagation()
+      const swallow = (c: Event) => {
+        c.stopPropagation()
+        c.preventDefault()
+      }
       addEventListener('click', swallow, { capture: true, once: true })
       setTimeout(() => removeEventListener('click', swallow, { capture: true }), 0)
       this.#drop(m.timeStamp)

@@ -1,6 +1,7 @@
 'use client'
 import type { PointerEvent, ReactNode } from 'react'
-import type { LucideIcon } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowUpRight, type LucideIcon } from 'lucide-react'
 import { Beam } from '@/components/brand/late-beam'
 import { cn } from '@/lib/cn'
 
@@ -22,6 +23,8 @@ type CardProps = {
   /** Heading level, to keep the page outline in order. 0 for a card that only illustrates. */
   level?: 0 | 2 | 3
   children?: ReactNode
+  /** The page this card opens. The whole card is the link, and it can still be dragged. */
+  to?: string
 }
 
 /** The edge of the card catches light where the pointer is. */
@@ -31,7 +34,7 @@ const shine = (e: PointerEvent<HTMLElement>) => {
   el.style.setProperty('--py', `${((e.clientY - r.top) / r.height) * 100}%`)
 }
 
-export function Card({ title, by, icon: Icon, hue = 'var(--ink-2)', status = 'idle', doing, wrap, beam, className, level = 3, children }: CardProps) {
+export function Card({ title, by, icon: Icon, hue = 'var(--ink-2)', status = 'idle', doing, wrap, beam, className, level = 3, to, children }: CardProps) {
   const Heading = level ? (`h${level}` as const) : 'p'
   const busy = status === 'running' || status === 'waiting'
   const line = busy ? (doing ?? by) : by
@@ -41,13 +44,14 @@ export function Card({ title, by, icon: Icon, hue = 'var(--ink-2)', status = 'id
       <header className="flex items-center gap-2.5 px-3 pt-2.5 pb-2">
         <Icon className="mt-px size-[1.125rem] shrink-0 self-start text-(--hue) transition-colors duration-300" strokeWidth={2.1} aria-hidden />
         <div className="min-w-0 flex-1">
-          <Heading className={cn('text-[.90625rem] leading-[1.1875rem] font-[640] tracking-[-.012em]', !wrap && 'truncate')}>{title}</Heading>
+          <Heading className={cn('text-[.90625rem] leading-[1.1875rem] font-[640] tracking-[-.012em]', !wrap && 'truncate')}>{to ? <Link href={to} data-cover draggable={false} transitionTypes={['nav-forward']} className="after:absolute after:inset-0 after:z-[1] after:rounded-[inherit]">{title}</Link> : title}</Heading>
           {line && (
             <p className="h-[1.0625rem] overflow-hidden text-[.78125rem] leading-[1.0625rem] text-muted-foreground">
               <span key={line} className="swap block truncate">{line}</span>
             </p>
           )}
         </div>
+        {to && status === 'idle' && <ArrowUpRight className="size-4 shrink-0 self-start text-faint" aria-hidden />}
         <Mark status={status} />
       </header>
       {children}

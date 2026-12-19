@@ -1,10 +1,11 @@
 'use client'
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { ArrowDown, Award } from 'lucide-react'
-import { about, facts, questions, type FactId } from '@/content/facts'
+import { facts, questions, type FactId } from '@/content/facts'
 import { factIcon, projectIcon } from '@/content/icons'
 import { site } from '@/content/site'
+import type { Path } from '@/content/tree'
 import { hue, projects, type ProjectId } from '@/content/work'
 import { ask } from '@/lib/ask/client'
 import { columns, gather, stack, type Edge } from '@/lib/canvas/layout'
@@ -21,6 +22,8 @@ import { Away } from './away'
 import { AskBox, type Result } from './ask-box'
 
 const scene: Record<ProjectId, ReactNode> = { pd: <MapScene />, wc: <GraphScene />, sf: <FactoryScene />, ss: <ScamScene /> }
+/** Each project has a page, and its card is the way there. */
+const page: Record<ProjectId, Path> = { pd: '/work/process-discovery', wc: '/work/canvases', sf: '/work/software-factory', ss: '/scamshield' }
 const trunk: Edge[] = projects.map((p) => ['joel', p.id])
 const slot = (i: number) => `a${i}`
 
@@ -234,8 +237,8 @@ export function Hero({ ai }: { ai: boolean }) {
           </Node>
           {under('joel')}
           {projects.flatMap((p) => [
-            <Node key={p.id} id={p.id} from="joel" hue={hue[p.id]} onPick={() => pick(p.id, about[p.id], p.title)} label={`${p.title}. ${p.by}. Show what came out of it`} className="ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-58">
-              <Card level={0} beam title={p.title} by={p.by} icon={projectIcon[p.id]} hue={hue[p.id]} status={looking === p.id ? 'running' : 'idle'} doing="Agent is looking here">{scene[p.id]}</Card>
+            <Node key={p.id} id={p.id} from="joel" hue={hue[p.id]} label={`${p.title}. ${p.by}`} className="ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-58">
+              <Card level={0} to={page[p.id]} beam title={p.title} by={p.by} icon={projectIcon[p.id]} hue={hue[p.id]} status={looking === p.id ? 'running' : 'idle'} doing="Agent is looking here"><ViewTransition name={`scene${page[p.id].replaceAll('/', '-')}`} share="morph" default="none"><div>{scene[p.id]}</div></ViewTransition></Card>
             </Node>,
             ...under(p.id),
           ])}
@@ -243,7 +246,7 @@ export function Hero({ ai }: { ai: boolean }) {
           <Hand id="agent" name={hands.say} kind="ai" on={hands.on && !moved} press={hands.agent} />
         </Canvas>
         <Tidy stage={stage} className="bottom-20 left-[calc(var(--gutter)+30rem)]" />
-        <a href="#opus" className="enter group absolute bottom-11 left-1/2 z-[3] flex h-11 -translate-x-1/2 items-center gap-2 rounded-full px-4 text-[.90625rem] font-[600] text-muted-foreground transition-colors [--d:1.6s] hover:text-foreground max-wide:hidden"><ArrowDown className="nod size-4" aria-hidden />Scroll for what I do at Opus</a>
+        <a href="#opus" className="enter group absolute bottom-11 left-1/2 z-[3] flex h-11 -translate-x-1/2 items-center gap-2 rounded-full px-4 text-[.90625rem] font-[600] text-muted-foreground transition-colors [--d:1.6s] hover:text-foreground max-wide:hidden"><ArrowDown className="nod size-4" aria-hidden />Scroll to Work</a>
       </div>
     </section>
   )

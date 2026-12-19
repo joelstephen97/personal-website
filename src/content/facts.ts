@@ -75,11 +75,3 @@ export const questions: { q: string; ids: FactId[] }[] = [
   { q: 'How do you make a canvas fast?', ids: ['graphs', 'smooth', 'gauge'] },
   { q: 'Do you work on the backend too?', ids: ['api', 'wired', 'feed'] },
 ]
-
-/** What comes out when someone picks a project on the canvas. */
-export const about: Record<Exclude<Root, 'joel'>, FactId[]> = {
-  pd: ['proto', 'multi', 'pipes'],
-  wc: ['boards', 'graphs', 'smooth'],
-  sf: ['tools', 'inside'],
-  ss: ['device', 'feed', 'quiet'],
-}

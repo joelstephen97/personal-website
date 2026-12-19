@@ -82,8 +82,7 @@ type Pin = { c: Moving; w: number; far: number } & ReturnType<typeof edge>
 /** Everyone who is off the screen, the nearest first on each side. */
 function measure(all: (readonly [Moving, { x: number; y: number } | null])[], wide: number, high: number) {
   const small = wide < 1200
-  // On a small screen the bar with the sections sits along the bottom.
-  const frame = { l: 12, t: 12, r: wide - 12, b: high - (small ? 80 : 14) }
+  const frame = { l: 12, t: 12, r: wide - 12, b: high - (small ? 12 : 14) }
   const out: Pin[] = []
   for (const [c, to] of all) {
     if (!to || (to.x >= 0 && to.x <= wide && to.y >= 0 && to.y <= high)) continue

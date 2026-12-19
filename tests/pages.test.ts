@@ -5,7 +5,8 @@ import sitemap from '@/app/sitemap'
 import { addresses, articles, entriesOf, idOf, page, pages, type Page } from '@/content/pages'
 import { stops } from '@/content/places'
 import { site } from '@/content/site'
-import { place } from '@/content/work'
+import { inside, isPath, nameOf, partOf, parts, paths, steps, type Path } from '@/content/tree'
+import { place, projects } from '@/content/work'
 import { hues } from '@/lib/og'
 import { pieces } from '@/lib/rich'
 import { description, homeJsonLd, jsonLdFor, metadataFor, title } from '@/lib/seo'
@@ -30,9 +31,6 @@ describe('every page', () => {
   it('has its own title, description and heading', () => {
     for (const key of ['title', 'description', 'heading', 'path'] as const) expect(new Set(pages.map((p) => p[key])).size).toBe(pages.length)
   })
-  it('can be reached from the text of another page', () => {
-    for (const p of pages) expect(pages.some((q) => q !== p && (q.next.includes(p.path) || entriesOf(q).some((e) => e.to === p.path))), p.path).toBe(true)
-  })
   it('leads only to parts that exist', () => {
     const ids = (p: Page) => p.blocks.flatMap((b) => [idOf(b), ...(b.parts ?? []).map((x) => x.id)])
     for (const p of pages) {
@@ -49,7 +47,7 @@ describe('every page', () => {
     for (const a of articles) expect(a.scene, a.title).toBeTruthy()
   })
   it('links only to pages that exist', () => {
-    const links = [...pages.flatMap((p) => p.next), ...words.flatMap((t) => pieces(t).flatMap((x) => x.href ?? []))]
+    const links = words.flatMap((t) => pieces(t).flatMap((x) => x.href ?? []))
     for (const to of links.filter((l) => l.startsWith('/'))) {
       const path = to.split('#')[0]!
       expect(path === '/' || page(path), to).toBeTruthy()
@@ -57,11 +55,56 @@ describe('every page', () => {
   })
 })
 
+describe('the way around', () => {
+  const linked = (p: Path) => [...(p === '/' ? parts.flatMap(inside) : inside(p)), ...parts, ...steps(p).map((s) => s.to.split('#')[0]!)]
+  it('gives every page a place in the tree, and every place a page', () => {
+    expect(paths.filter((p) => p !== '/').toSorted()).toEqual(pages.map((p) => p.path).toSorted())
+  })
+  it('lights one part of the menu on every page', () => {
+    for (const p of paths) expect(parts, p).toContain(partOf(p))
+    expect(partOf('/scamshield')).toBe('/work')
+    expect(partOf('/abu-dhabi')).toBe('/experience')
+    expect(partOf('/nowhere')).toBeNull()
+  })
+  it('is never more than two clicks from home to anywhere', () => {
+    const one = new Set(linked('/')), two = new Set([...one].flatMap((p) => linked(p as Path)))
+    for (const p of paths) expect(one.has(p) || two.has(p), p).toBe(true)
+  })
+  it('ends pages with steps to other pages, and to parts of them that exist', () => {
+    const jobs = page('/experience')!.blocks.flatMap((b) => (b.parts ?? []).map((x) => x.id))
+    for (const p of paths.filter((x) => x !== '/')) {
+      const all = steps(p)
+      expect(all.length, p).toBeGreaterThan(0)
+      for (const s of all) {
+        const [to, id] = s.to.split('#')
+        expect(isPath(to!) && to !== p, s.to).toBe(true)
+        if (id) expect(jobs).toContain(id)
+      }
+    }
+  })
+  it('ends every project the same way: its job, the next project, all work', () => {
+    for (const p of inside('/work')) expect(steps(p).map((s) => s.as), p).toEqual(['Back to', 'In my experience', 'Next project'])
+    // Following "next" visits all of them.
+    const seen = new Set<string>()
+    for (let p: string = '/work/process-discovery'; !seen.has(p); p = steps(p as Path)[2]!.to) seen.add(p)
+    expect(seen.size).toBe(inside('/work').length)
+  })
+  it('calls a project the same thing everywhere', () => {
+    expect(entriesOf(page('/work')!).map((e) => [e.to, e.title])).toEqual(inside('/work').map((p) => [p, nameOf(p)]))
+    expect(page('/work')!.cards.map((c) => c.title).toSorted()).toEqual(inside('/work').map(nameOf).toSorted())
+    for (const p of projects) expect(inside('/work').map(nameOf)).toContain(p.title)
+  })
+  it('says that ScamShield is my own project wherever it is listed', () => {
+    const said = [projects.find((p) => p.id === 'ss')!.by, page('/scamshield')!.root.by, page('/scamshield')!.lead, ...entriesOf(page('/work')!).filter((e) => e.to === '/scamshield').map((e) => e.by), page('/experience')!.blocks.flatMap((b) => b.parts ?? []).find((x) => x.id === 'scamshield')!.by]
+    for (const t of said) expect(t).toMatch(/my own project/i)
+  })
+})
+
 describe('the home page', () => {
   it('fits a search result and says who, what and where', () => {
     expect(title.length).toBeLessThanOrEqual(60)
     expect(description.length).toBeLessThanOrEqual(160)
-    for (const t of [title, description]) for (const w of ['joel stephen', 'senior frontend engineer', 'abu dhabi']) expect(t.toLowerCase()).toContain(w)
+    for (const t of [title, description]) for (const w of ['joel stephen', 'frontend engineer', 'abu dhabi']) expect(t.toLowerCase()).toContain(w)
   })
 })
 

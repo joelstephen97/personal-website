@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { about, facts, isFact, questions } from '@/content/facts'
+import { facts, isFact, questions } from '@/content/facts'
 import { parts, tools, uses, type Tool } from '@/content/skills'
 import { rank, reply } from '@/lib/ask/match'
 
@@ -62,7 +62,7 @@ Nice to have: Kubernetes, Go, GraphQL, AWS. You will mentor junior engineers.`
 
 describe('the facts hold together', () => {
   it('only points at facts and tools that exist', () => {
-    for (const id of [...questions.flatMap((q) => q.ids), ...Object.values(about).flat()]) expect(isFact(id)).toBe(true)
+    for (const id of questions.flatMap((q) => q.ids)) expect(isFact(id)).toBe(true)
     const placed = parts.flatMap((p) => p.tools)
     expect(new Set(placed).size).toBe(placed.length)
     expect([...placed].sort()).toEqual(Object.keys(tools).sort())

@@ -1,10 +1,11 @@
 import type { Metadata } from 'next'
-import { entriesOf, HOME_UPDATED, page as find, PUBLISHED, type Page } from '@/content/pages'
+import { entriesOf, HOME_UPDATED, PUBLISHED, type Page } from '@/content/pages'
 import { tools } from '@/content/skills'
 import { site } from '@/content/site'
+import { nameOf, way } from '@/content/tree'
 
-export const title = `${site.name} | Senior Frontend Engineer, Abu Dhabi`
-export const description = 'Joel Stephen is a senior frontend engineer at Opus in Abu Dhabi. I build shared canvases for workflows, documents and AI, with React, Vue and Python.'
+export const title = `${site.name} | Frontend Engineer, Abu Dhabi`
+export const description = 'Joel Stephen is a frontend engineer in Abu Dhabi, on the technical staff at Opus. I build shared canvases for workflows, documents and AI, in React and Python.'
 export const url = (path: string) => (path === '/' ? site.url : `${site.url}${path}`)
 export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.path.split('/').at(-1)}`}.png`
 
@@ -27,7 +28,7 @@ const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url,
 const person = {
   '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen',
   url: site.url, email: `mailto:${site.email}`, description,
-  jobTitle: 'Senior Frontend Engineer', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
+  jobTitle: 'Member of Technical Staff', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
   hasOccupation: { '@type': 'Occupation', name: 'Frontend Engineer', occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills: 'React, Next.js, Vue, TypeScript, Python, workflow canvases, real-time collaboration' },
   address: { '@type': 'PostalAddress', addressLocality: 'Abu Dhabi', addressCountry: 'AE' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'BITS Pilani Dubai Campus' },
@@ -38,7 +39,7 @@ const person = {
 }
 const shield = {
   '@type': 'SoftwareApplication', '@id': `${site.url}/scamshield#app`, name: 'ScamShield', alternateName: 'Scam & Phishing Blocker: ScamShield', applicationCategory: 'BrowserApplication',
-  operatingSystem: 'Chrome, Edge, Brave, Opera', url: url('/scamshield'), installUrl: site.store, sameAs: [site.store, site.scamshield, site.shieldSite],
+  operatingSystem: 'Chrome, Edge, Brave, Opera, Firefox', url: url('/scamshield'), installUrl: site.store, sameAs: [site.store, site.firefox, site.scamshield, site.shieldSite],
   license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, author: me,
 }
 
@@ -50,8 +51,8 @@ export const homeJsonLd = {
   ],
 }
 
-/** Home, then Work or Writing for anything inside them, then the page itself. */
-export const trail = (p: Page) => [{ name: site.name, path: '/' }, ...['/work', '/writing'].filter((h) => p.path.startsWith(`${h}/`)).map((h) => ({ name: find(h)!.name, path: h })), { name: p.name, path: p.path }]
+/** Every step from home down to this page. */
+export const trail = (p: Page) => way(p.path).map((path) => ({ name: path === '/' ? site.name : nameOf(path), path: path as string }))
 
 const type = { about: 'AboutPage', hub: 'CollectionPage', article: 'Article', app: 'WebPage' } as const
 export function jsonLdFor(p: Page) {
