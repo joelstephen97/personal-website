@@ -7,6 +7,14 @@ describe('names', () => {
   it.each(['', '   ', '...', '42', 'Ana (friend)', 'evil.com', 'http://x', 'call 0501234567', '<b>x</b>', 'a\u202Eb', 'a\u200Bb', 'J\u043Eel', 'x'.repeat(21), 'Z\u0351\u0352\u0353\u0354', null, 42, {}])('refuses %j', (v) => expect(cleanName(v)).toBeNull())
 })
 
+describe('names that look like mine or the agent', () => {
+  it.each(['J0el', 'joe1', 'JoeI', 'Jóel', 'J.o.e.l', 'J o e l', 'Joel-', 'Joel 2', 'Joel S', 'J0el Stephen', 'JoelStephen', '5tephen', 'Ag3nt', '4dmin', '\u0408\u043E\u0435\u04CF'])('%s is marked', (v) => {
+    const name = cleanName(v)
+    if (name) expect(name).toMatch(/ \(visitor\)$/)
+  })
+  it.each(['Joelle', 'Noel', 'Sam 2', 'Stephanie', 'Yousef', 'Ana S'])('%s is not', (v) => expect(cleanName(v)).toBe(v))
+})
+
 describe('typing a name', () => {
   it.each([['Ana<3', 'Ana3'], ['  Sam', 'Sam'], ['Sam  2', 'Sam 2'], ['😀Bo', 'Bo'], ['D’Arcy', "D'Arcy"], ['x'.repeat(40), 'x'.repeat(20)], ['a\u202Eb', 'ab'], ['سارة!', 'سارة']])('%s becomes %s', (a, b) => expect(typed(a)).toBe(b))
   it.each([['42', 'letter'], ['evil.com', 'link'], ['Call 0501234', 'number'], ['J\u043Eel', 'mixed']])('%s is refused for being a %s', (v, why) => {

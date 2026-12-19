@@ -1,7 +1,12 @@
 /** Names are the only thing a visitor can write for others to read, so this decides what they can be. */
 export const LONGEST = 20
 
-const TAKEN = /^(?:joel|joel stephen|stephen|agent|thinking|admin|you)$/i
+/** What a name looks like at a glance: no accents, spaces or dots, and lookalikes swapped for the letter they resemble. */
+const ALIKE: Record<string, string> = { 0: 'o', 1: 'l', 3: 'e', 4: 'a', 5: 's', 6: 'g', 7: 't', 8: 'b', 9: 'g', i: 'l', ı: 'l', ј: 'j', о: 'o', е: 'e', ӏ: 'l', і: 'l', ѕ: 's', т: 't', р: 'p', һ: 'h', н: 'h', п: 'n', а: 'a', ԁ: 'd', м: 'm', у: 'y', ϳ: 'j', ο: 'o', ε: 'e', ι: 'l', α: 'a', τ: 't', υ: 'y', ν: 'n', η: 'n' }
+const glance = (v: string) => [...v.toLowerCase().normalize('NFD').replace(/[^\p{L}0-9]/gu, '')].map((c) => ALIKE[c] ?? c).join('')
+const TAKEN = new Set(['joel', 'joel stephen', 'stephen', 'agent', 'thinking', 'admin', 'you'].map(glance))
+/** Also "Joel 2" and "Joel S". */
+const taken = (v: string) => TAKEN.has(glance(v)) || TAKEN.has(glance(v.replace(/[\s.'-]+(?:\d+|\p{L})$/u, '')))
 const MARK = ' (visitor)'
 const SCRIPTS = ['Latin', 'Arabic', 'Devanagari', 'Malayalam', 'Cyrillic', 'Greek', 'Hebrew', 'Tamil', 'Bengali', 'Thai', 'Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul'].map((s) => new RegExp(`^[\\p{Script=${s}}\\p{M}0-9 '.-]+$`, 'u'))
 
@@ -36,7 +41,7 @@ export function check(v: unknown): { name: string } | { why: Why } {
   if (/\.\S/.test(name) && !/^(?:\p{L}\.)+(?: |$)/u.test(name)) return { why: 'link' }
   if (/\p{M}{3}/u.test(name) || !SCRIPTS.some((s) => s.test(name))) return { why: 'mixed' }
   // A visitor can be called Joel too. The label just makes clear which one.
-  return { name: TAKEN.test(name) ? name + MARK : name }
+  return { name: taken(name) ? name + MARK : name }
 }
 export const cleanName = (v: unknown) => {
   const r = check(v)
