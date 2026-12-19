@@ -191,7 +191,7 @@ export function Hero({ ai }: { ai: boolean }) {
     if (f.at !== root) return null
     return (
       <Node key={slot(i)} id={slot(i)} from={f.at} label={`${f.title}. ${f.text}`} hue={hue[f.at]} className={root === 'joel' ? 'ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-58' : 'ml-11 w-[calc(100%-2.75rem)] wide:ml-0 wide:w-58'}>
-        <Card level={2} title={f.title} by={f.at === 'joel' ? '' : projects.find((p) => p.id === f.at)!.title} icon={factIcon[id]} hue={hue[f.at]}>
+        <Card level={0} title={f.title} by={f.at === 'joel' ? '' : projects.find((p) => p.id === f.at)!.title} icon={factIcon[id]} hue={hue[f.at]}>
           <Note><Typed key={id} text={f.text} run={typing === id} /></Note>
         </Card>
       </Node>
@@ -203,7 +203,7 @@ export function Hero({ ai }: { ai: boolean }) {
       <div className="wrap relative md:max-wide:grid md:max-wide:grid-cols-2 md:max-wide:items-start md:max-wide:gap-8 wide:min-h-[max(48.75rem,100svh)]">
         <div className="relative z-[1] flex flex-col justify-center pt-18 pb-8 md:max-wide:sticky md:max-wide:top-0 wide:min-h-[max(48.75rem,100svh)] wide:w-[calc(13.84rem+15.96%)] wide:pt-19 wide:pb-13.5">
           <Name />
-          <div className="enter [--d:.2s]">
+          <div className="rise">
             <p className="mt-5.5 text-[1.375rem] leading-[1.35] font-[620] tracking-[-.01em]">{site.role}</p>
             <p className="mt-2 text-[1.09375rem] leading-[1.5] text-pretty text-muted-foreground">{site.intro}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1">
@@ -212,7 +212,7 @@ export function Hero({ ai }: { ai: boolean }) {
               <WorkGitHub />
             </div>
           </div>
-          <div className="enter mt-5.5 [--d:.32s]">
+          <div className="rise mt-5.5 [--d:.08s]">
             <AskBox busy={busy} topic={topic} picked={picked} result={result} onAsk={(t) => void typed(t)} onPick={(q, ids) => pick(q, ids, 'my work')} onBack={() => setResult(null)} />
           </div>
           <p className="sr-only" aria-live="polite">{said}</p>
@@ -221,7 +221,7 @@ export function Hero({ ai }: { ai: boolean }) {
         <Canvas stage={stage} plan={plan} tall label="Canvas. Arrow keys move between cards. Alt and an arrow key move a card." className="max-w-[30rem] pb-10 md:max-wide:pt-20 wide:max-w-none free:absolute free:inset-y-0 free:right-(--gutter) free:left-(--gutter) free:z-[2] free:pb-0">
           <Wires of={wires} />
           <Node id="joel" first label="Joel. Opus, since June 2025" hue={hue.joel} className="w-full wide:w-58">
-            <Card level={2} title="Joel" by="Opus, since June 2025" icon={projectIcon.joel} hue={hue.joel}>
+            <Card level={0} title="Joel" by="Opus, since June 2025" icon={projectIcon.joel} hue={hue.joel}>
               <StepsScene />
               <div className="flex justify-center px-1.5 pt-1 pb-3">
                 <Metal preset="gold"><span className="flex h-9 w-52 items-center justify-center gap-2 text-[.8125rem] font-[620]"><Award className="size-4" aria-hidden />Opus Impact Award 2026</span></Metal>
@@ -231,7 +231,7 @@ export function Hero({ ai }: { ai: boolean }) {
           {under('joel')}
           {projects.flatMap((p) => [
             <Node key={p.id} id={p.id} from="joel" hue={hue[p.id]} onPick={() => pick(p.id, about[p.id], p.title)} label={`${p.title}. ${p.by}. Show what came out of it`} className="ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-58">
-              <Card level={2} beam title={p.title} by={p.by} icon={projectIcon[p.id]} hue={hue[p.id]} status={looking === p.id ? 'running' : 'idle'} doing="Agent is looking here">{scene[p.id]}</Card>
+              <Card level={0} beam title={p.title} by={p.by} icon={projectIcon[p.id]} hue={hue[p.id]} status={looking === p.id ? 'running' : 'idle'} doing="Agent is looking here">{scene[p.id]}</Card>
             </Node>,
             ...under(p.id),
           ])}

@@ -1,4 +1,5 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
 
@@ -72,12 +73,14 @@ export function Google() {
     if (choice === 'yes') load()
   }, [choice])
   // It waits until the visitor has moved on from the opening, so it never sits on top of the questions there.
+  const path = usePathname()
   const [past, setPast] = useState(false)
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => !e!.isIntersecting && e!.boundingClientRect.bottom < innerHeight && setPast(true), { rootMargin: '0px 0px -50% 0px' })
-    io.observe(document.getElementById('top')!)
+    const opening = document.getElementById('top') ?? document.querySelector('h1')
+    if (opening) io.observe(opening)
     return () => io.disconnect()
-  }, [])
+  }, [path])
   if (!id || choice !== null || !past) return null
   return (
     <aside aria-label="Cookies" className="ask-first enter fixed inset-x-3 bottom-20 z-[55] mx-auto max-w-md rounded-[1.25rem] bg-card p-4 text-[.875rem] leading-[1.3rem] shadow-(--lift-2) wide:inset-x-auto wide:right-4 wide:bottom-4 wide:w-80">

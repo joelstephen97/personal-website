@@ -1,24 +1,76 @@
-import { site } from '@/content/site'
+import type { Metadata } from 'next'
+import { HOME_UPDATED, page as find, PUBLISHED, type Page } from '@/content/pages'
 import { tools } from '@/content/skills'
+import { site } from '@/content/site'
 
-export const title = `${site.name}, ${site.role}`
-export const description = 'I build canvases where people and AI work on the same thing at the same time. React front ends, Python services and AI pipelines, in production since 2019.'
+export const title = `${site.name} | Senior Frontend Engineer, Abu Dhabi`
+export const description = 'Joel Stephen is a senior frontend engineer at Opus in Abu Dhabi. I build shared canvases for workflows, documents and AI, with React, Vue and Python.'
+export const url = (path: string) => (path === '/' ? site.url : `${site.url}${path}`)
+export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.path.split('/').at(-1)}`}.png`
 
-export const jsonLd = {
+/** Next replaces these objects whole instead of merging them, so each page gets a complete set, its own address included. */
+export const metadataFor = (p: Page): Metadata => ({
+  title: p.title,
+  description: p.description,
+  alternates: { canonical: p.path },
+  openGraph: {
+    type: p.kind === 'article' ? 'article' : 'website', url: p.path, siteName: site.name, locale: 'en_US', title: p.title, description: p.description,
+    images: [{ url: picture(p), width: 1200, height: 630, alt: p.heading }],
+    ...(p.kind === 'article' && { publishedTime: PUBLISHED, modifiedTime: p.updated, authors: [site.url] }),
+  },
+  twitter: { card: 'summary_large_image', title: p.title, description: p.description, images: [picture(p)] },
+})
+
+const me = { '@id': `${site.url}/#me` }
+const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, alternateName: 'joelstephen.vercel.app', inLanguage: 'en', author: me, publisher: me }
+/** Spelled out on every page, so each one says by itself who it is about. */
+const person = {
+  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen',
+  url: site.url, email: `mailto:${site.email}`, description,
+  jobTitle: 'Senior Frontend Engineer', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
+  hasOccupation: { '@type': 'Occupation', name: 'Frontend Engineer', occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills: 'React, Next.js, Vue, TypeScript, Python, workflow canvases, real-time collaboration' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Abu Dhabi', addressCountry: 'AE' },
+  alumniOf: { '@type': 'CollegeOrUniversity', name: 'BITS Pilani Dubai Campus' },
+  award: 'Opus Impact Award 2026',
+  knowsLanguage: ['English', 'Hindi', 'Malayalam'],
+  knowsAbout: ['Workflow canvases', 'Real-time collaboration', 'Canvas performance', 'Process mapping', ...Object.keys(tools)],
+  sameAs: [site.github, site.work, site.linkedin],
+}
+const shield = {
+  '@type': 'SoftwareApplication', '@id': `${site.url}/scamshield#app`, name: 'ScamShield', alternateName: 'Scam & Phishing Blocker: ScamShield', applicationCategory: 'BrowserApplication',
+  operatingSystem: 'Chrome, Edge, Brave, Opera', url: url('/scamshield'), installUrl: site.store, sameAs: [site.store, site.scamshield, site.shieldSite],
+  license: 'https://www.gnu.org/licenses/gpl-3.0.html', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, author: me,
+}
+
+export const homeJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, inLanguage: 'en', author: { '@id': `${site.url}/#me` } },
-    { '@type': 'ProfilePage', '@id': `${site.url}/#page`, url: site.url, name: title, mainEntity: { '@id': `${site.url}/#me` } },
-    {
-      '@type': 'Person', '@id': `${site.url}/#me`, name: site.name, url: site.url, email: `mailto:${site.email}`,
-      jobTitle: 'Senior Frontend Engineer', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
-      address: { '@type': 'PostalAddress', addressLocality: 'Abu Dhabi', addressCountry: 'AE' },
-      alumniOf: { '@type': 'CollegeOrUniversity', name: 'BITS Pilani Dubai Campus' },
-      award: 'Opus Impact Award 2026',
-      knowsLanguage: ['English', 'Hindi', 'Malayalam'],
-      knowsAbout: Object.keys(tools),
-      sameAs: [site.github, site.work, site.linkedin],
-    },
-    { '@type': 'SoftwareApplication', name: 'ScamShield', applicationCategory: 'BrowserApplication', operatingSystem: 'Chrome', url: site.scamshield, author: { '@id': `${site.url}/#me` } },
+    website, person, shield,
+    { '@type': 'ProfilePage', '@id': `${site.url}/#page`, url: site.url, name: title, description, inLanguage: 'en', isPartOf: { '@id': website['@id'] }, dateCreated: PUBLISHED, dateModified: HOME_UPDATED, mainEntity: me },
   ],
+}
+
+/** Home, then Work for anything inside it, then the page itself. */
+export const trail = (p: Page) => [{ name: site.name, path: '/' }, ...(p.path.startsWith('/work/') ? [{ name: 'Work', path: '/work' }] : []), { name: p.name, path: p.path }]
+
+const type = { about: 'AboutPage', hub: 'CollectionPage', article: 'Article', app: 'WebPage' } as const
+export function jsonLdFor(p: Page) {
+  const at = url(p.path)
+  const it = {
+    '@type': type[p.kind], '@id': `${at}#page`, url: at, name: p.heading, description: p.description, inLanguage: 'en', isPartOf: { '@id': website['@id'] },
+    image: url(picture(p)), datePublished: PUBLISHED, dateModified: p.updated, author: me, breadcrumb: { '@id': `${at}#trail` },
+  }
+  const more = {
+    about: { mainEntity: me },
+    hub: { mainEntity: { '@type': 'ItemList', itemListElement: p.next.map((path, i) => ({ '@type': 'ListItem', position: i + 1, name: find(path)!.name, url: url(path) })) } },
+    article: { headline: p.heading, publisher: me, mainEntityOfPage: at, about: p.root.title, keywords: [...new Set(p.blocks.flatMap((b) => b.tools ?? []))].join(', ') },
+    app: { mainEntity: { '@id': shield['@id'] } },
+  }[p.kind]
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      website, person, ...(p.kind === 'app' ? [shield] : []), { ...it, ...more },
+      { '@type': 'BreadcrumbList', '@id': `${at}#trail`, itemListElement: trail(p).map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, item: url(t.path) })) },
+    ],
+  }
 }

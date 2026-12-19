@@ -1,6 +1,6 @@
 # joelstephen.vercel.app
 
-My personal site. It's one page, and every part of it is a canvas: cards you can pick up and throw, lines that follow, and an agent that answers questions by placing cards.
+My personal site: [joelstephen.vercel.app](https://joelstephen.vercel.app). The home page is one long canvas: cards you can pick up and throw, lines that follow, and an agent that answers questions by placing cards. Behind it, each piece of work has a page of its own.
 
 ## Run it
 
@@ -33,7 +33,7 @@ On a narrow screen the same cards sit in normal page flow and the engine only dr
 
 **Counting visits.** Vercel counts visits without cookies. Google Analytics only loads after a visitor says yes, and only if an ID is set.
 
-**The content lives in `src/content`.** The page, the structured data and `/llms.txt` are built from it. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
+**The content lives in `src/content`.** Every page, the structured data, the sitemap, the share pictures and `/llms.txt` are built from it. To add a page, add an entry to `pages.ts`; the tests check its title, its description, its links and what it leaves out. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
 
 ## Keyboard
 

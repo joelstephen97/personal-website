@@ -20,8 +20,8 @@ type CardProps = {
   /** A light runs round the edge while the card is busy. */
   beam?: boolean
   className?: string
-  /** Heading level, to keep the page outline in order. */
-  level?: 2 | 3
+  /** Heading level, to keep the page outline in order. 0 for a card that only illustrates. */
+  level?: 0 | 2 | 3
   children?: ReactNode
 }
 
@@ -33,7 +33,7 @@ const shine = (e: PointerEvent<HTMLElement>) => {
 }
 
 export function Card({ title, by, icon: Icon, hue = 'var(--ink-2)', status = 'idle', doing, wrap, beam, className, level = 3, children }: CardProps) {
-  const Heading = `h${level}` as const
+  const Heading = level ? (`h${level}` as const) : 'p'
   const busy = status === 'running' || status === 'waiting'
   const line = busy ? (doing ?? by) : by
   return (

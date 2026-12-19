@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Briefcase, Building2, CreditCard, Flower2, Pause, RotateCcw, TableProperties, type LucideIcon } from 'lucide-react'
 import { jobs, type Job } from '@/content/work'
@@ -125,7 +126,7 @@ export function Career() {
       <div ref={box} className="wrap relative pt-5 pb-12 wide:pt-7.5 wide:pb-14">
         <Top side={<Button onClick={playing ? stop : play} className="max-wide:hidden">{playing ? <><Pause />Pause</> : <><RotateCcw />Play it again</>}</Button>}>
           <Title>From 2019 to now</Title>
-          <Lead className="wide:max-w-[44rem]">Five roles, from a Django intern to leading two projects at Opus.</Lead>
+          <Lead className="wide:max-w-[44rem]">Five roles, from a Django intern to leading two projects at Opus. <Link href="/experience" className="link font-[600] text-foreground">Read my full experience</Link></Lead>
         </Top>
 
         <div className="time relative z-20 mb-3 h-8 max-wide:hidden" style={{ '--at': 1 } as React.CSSProperties}>

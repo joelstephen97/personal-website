@@ -17,16 +17,17 @@ const config: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   headers: async () => [{ source: '/(.*)', headers }],
-  // The old site had a page for each of these. All of it now lives on one page.
+  // Old addresses go to the page that covers the same thing. The old tools have no match, so they are an honest 404.
   redirects: async () => [
-    { source: '/about', destination: '/', permanent: true },
-    { source: '/experience', destination: '/#career', permanent: true },
-    { source: '/work', destination: '/#opus', permanent: true },
-    { source: '/work/opus', destination: '/#opus', permanent: true },
-    { source: '/work/:slug', destination: '/#career', permanent: true },
+    { source: '/about', destination: '/experience', permanent: true },
+    { source: '/work/opus', destination: '/work', permanent: true },
+    { source: '/work/workflow-canvas', destination: '/work/canvases', permanent: true },
+    { source: '/work/flower-meister', destination: '/work/flower-trade-app', permanent: true },
+    { source: '/work/scamshield', destination: '/scamshield', permanent: true },
+    { source: '/project', destination: '/work', permanent: true },
     { source: '/contact', destination: '/#contact', permanent: true },
-    { source: '/project', destination: '/', permanent: true },
-    { source: '/project/:slug', destination: '/', permanent: true },
+    { source: '/cv', destination: '/Joel-Stephen-CV.pdf', permanent: true },
+    { source: '/resume', destination: '/Joel-Stephen-CV.pdf', permanent: true },
     { source: '/joel-stephen-resume.pdf', destination: '/Joel-Stephen-CV.pdf', permanent: true },
   ],
 }

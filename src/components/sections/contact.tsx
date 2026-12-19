@@ -30,7 +30,7 @@ function Pop({ i, children }: { i: number; children: React.ReactNode }) {
 export function Contact() {
   return (
     <section id="contact" aria-label="More, and contact" className="scroll-mt-4">
-      <div className="wrap pt-5 pb-28 wide:pt-6 wide:pb-24">
+      <div className="wrap pt-5 pb-10 wide:pt-6 wide:pb-12">
         <Title>Also worth knowing</Title>
         <ul className="mt-6 grid gap-4 md:grid-cols-2 wide:grid-cols-4">
           {more.map((c, i) => (

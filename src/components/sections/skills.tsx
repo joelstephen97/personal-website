@@ -1,7 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BrainCircuit, Database, Eye, Monitor, PackageCheck, Radio, Server, type LucideIcon } from 'lucide-react'
-import { motion } from 'motion/react'
 import { links, parts, tools, uses, type PartId, type Tool, type Use } from '@/content/skills'
 import { cn } from '@/lib/cn'
 import { columns } from '@/lib/canvas/layout'
@@ -12,6 +11,7 @@ import { wait } from '@/lib/wait'
 import { Logo } from '@/components/brand/logos'
 import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components/canvas/canvas'
 import { Card } from '@/components/canvas/card'
+import { Glide } from '@/components/site/glide'
 import { Lead, Title } from '@/components/site/text'
 
 const icon: Record<PartId, LucideIcon> = { screen: Monitor, live: Radio, api: Server, data: Database, ai: BrainCircuit, vision: Eye, ship: PackageCheck }
@@ -110,7 +110,7 @@ export function Skills() {
               return (
                 <button key={u.id} type="button" aria-pressed={mine} onClick={() => void light(u)} className={cn('relative flex h-11 items-center rounded-full px-[1.125rem] text-[.9375rem] font-[600] transition-colors duration-200', mine ? 'text-card' : used ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
                   <span className="lift absolute inset-0 rounded-full bg-card transition-shadow" style={used ? { boxShadow: `0 0 0 2px ${u.hue}, var(--lift-1)` } : undefined} />
-                  {mine && <motion.span layoutId="use" className="absolute inset-0 rounded-full" initial={false} animate={{ backgroundColor: u.hue }} style={{ background: u.hue }} transition={{ type: 'spring', visualDuration: 0.42, bounce: 0.22 }} />}
+                  {mine && <Glide id="use" className="absolute inset-0 rounded-full" style={{ background: u.hue }} />}
                   <span className="relative">{u.name}</span>
                 </button>
               )
@@ -145,12 +145,12 @@ export function Skills() {
             )
           })}
           {tip && (
-            <motion.div key="tip" className="pointer-events-none absolute top-0 left-0 z-[999] w-65" aria-hidden initial={{ x: tip.x, y: tip.y, opacity: 0, scale: 0.9 }} animate={{ x: tip.x, y: tip.y, opacity: 1, scale: 1 }} transition={{ type: 'spring', visualDuration: 0.26, bounce: 0.18 }}>
+            <div key="tip" className="tip pointer-events-none absolute top-0 left-0 z-[999] w-65" aria-hidden style={{ transform: `translate(${tip.x}px, ${tip.y}px)` }}>
               <div className={cn('absolute -left-1/2 w-full rounded-[.875rem] bg-foreground px-3.5 py-2.5 text-background shadow-xl', tip.below ? 'top-2' : 'bottom-2')}>
                 <p className="text-[.875rem] leading-[1.1875rem] font-[660]">{tip.tool}</p>
                 <p className="text-[.84375rem] leading-[1.1875rem]">{tools[tip.tool].where}</p>
               </div>
-            </motion.div>
+            </div>
           )}
         </Canvas>
         <Tidy stage={stage} className="top-7 right-(--gutter)" />

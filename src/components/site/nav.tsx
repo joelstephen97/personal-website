@@ -1,15 +1,18 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { Briefcase, Download, House, Layers, Mail, Route, ShieldCheck, type LucideIcon } from 'lucide-react'
-import { motion } from 'motion/react'
+import dynamic from 'next/dynamic'
 import { sections, site, type SectionId } from '@/content/site'
 import { cn } from '@/lib/cn'
 import { useRoom } from '@/lib/live/room'
 import { colour } from '@/lib/live/person'
-import { Here } from '@/components/live/here'
+import { Glide } from './glide'
 import { ThemeButton } from './theme-button'
 
 const icon: Record<SectionId, LucideIcon> = { top: House, opus: Briefcase, career: Route, scamshield: ShieldCheck, skills: Layers, contact: Mail }
+
+// Nothing in it can show before the live server answers, so it isn't part of the first load.
+const Here = dynamic(() => import('@/components/live/here').then((m) => m.Here), { ssr: false })
 
 export function Header() {
   return (
@@ -55,7 +58,7 @@ export function Dock() {
           const Icon = icon[s.id], on = here === s.id, there = guests.filter((g) => g.at?.s === s.id)
           return (
             <a key={s.id} href={`#${s.id}`} aria-current={on ? 'location' : undefined} aria-label={there.length ? `${s.name}, ${there.length} here` : s.name} className={cn('group relative flex h-11 items-center justify-center rounded-full px-3 text-[.875rem] font-[600] transition-colors duration-200 wide:size-10 wide:px-0', on ? 'text-background' : 'text-muted-foreground hover:text-foreground')}>
-              {on && <motion.span layoutId="here" className="absolute inset-0 rounded-full bg-foreground" transition={{ type: 'spring', visualDuration: 0.4, bounce: 0.22 }} />}
+              {on && <Glide id="here" className="absolute inset-0 rounded-full bg-foreground" />}
               <Icon className="relative size-[1.125rem]" aria-hidden />
               <span className={cn('relative ml-1.5 wide:hidden', !on && 'hidden')}>{s.name}</span>
               {there.length > 0 && <span className="absolute top-1 right-1 flex -space-x-1" aria-hidden>{there.slice(0, 3).map((g) => <i key={g.id} className="size-2 rounded-full ring-2 ring-card" style={{ background: colour(g.id) }} />)}</span>}

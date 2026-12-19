@@ -191,9 +191,22 @@
   .js .title > span { opacity: 0; transform: translateY(1.6rem); }
   .js .title[data-in] > span { opacity: 1; transform: none; transition: opacity .25s calc(var(--i) * 70ms), transform .75s calc(var(--i) * 70ms) var(--spring); }
   .enter { animation: enter .75s var(--d, 0s) backwards var(--spring); }
+  /* Moves without ever being invisible, so the words count as painted from the first frame. */
+  .rise { animation: rise .75s var(--d, 0s) backwards var(--spring); }
+  @keyframes rise { from { transform: translateY(1.25rem); } }
+  .tip { transition: transform .32s var(--spring); animation: appear .16s; }
   @keyframes enter { from { opacity: 0; transform: translateY(1.5rem) scale(.98); } }
   .js .pop-in { opacity: 0; transform: translateY(2rem) scale(.94); }
   .js .pop-in[data-in] { opacity: 1; transform: none; transition: opacity .2s var(--d, 0s), transform .75s var(--d, 0s) var(--spring); }
+  /* ---- Pages ---- One line runs past every heading, and each heading is plugged into it. */
+  .steps { position: relative; }
+  .step-row { position: relative; display: grid; gap: .75rem; padding: 0 0 3rem 2rem; }
+  .step-row::after { content: ""; position: absolute; left: .21875rem; top: .8rem; bottom: -.8rem; width: .125rem; background: color-mix(in oklab, var(--hue) 60%, var(--bg)); }
+  .step-row:last-child::after { display: none; }
+  .step-row::before { content: ""; position: absolute; z-index: 1; left: 0; top: .3rem; width: .5625rem; height: 1rem; border-radius: .3rem; background: var(--hue); }
+  .step-row:last-child { padding-bottom: 0; }
+  @media (width >= 75rem) { .step-row { grid-template-columns: 21rem 1fr; gap: 4rem; } }
+
   .raise { transition: translate .45s var(--spring), scale .3s var(--spring); }
   .raise:hover { translate: 0 -.25rem; }
   .raise:active { scale: .985; }

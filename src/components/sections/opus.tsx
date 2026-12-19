@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { leafIcon, projectIcon } from '@/content/icons'
 import { hue, opus, type Branch } from '@/content/work'
@@ -12,6 +13,8 @@ import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components
 import { Card, Note, type Status } from '@/components/canvas/card'
 import { Lead, Title, Top } from '@/components/site/text'
 
+/** Where a project has a page of its own. */
+const more: Partial<Record<Branch['id'], string>> = { pd: '/work/process-discovery', wc: '/work/canvases' }
 const leafId = (b: Branch, i: number) => `${b.id}.${i}`
 const wires: WireSpec[] = opus.flatMap((b) => b.leaves.map((_, i) => ({ a: b.id, b: leafId(b, i), hue: hue[b.id] })))
 const edges: Edge[] = wires.map((w) => [w.a, w.b])
@@ -78,7 +81,7 @@ export function Opus() {
           <Wires of={wires} />
           {opus.flatMap((b, n) => [
             <Node key={b.id} id={b.id} first={!n} label={`${b.title}. ${b.by}`} hue={hue[b.id]} className={cn('w-full wide:w-[16.5%]', b.id === 'sf' && 'md:max-wide:break-before-column')}>
-              <Card beam title={b.title} by={b.by} icon={projectIcon[b.id]} hue={hue[b.id]} status={status[b.id]}><Note>{b.text}</Note></Card>
+              <Card beam title={b.title} by={b.by} icon={projectIcon[b.id]} hue={hue[b.id]} status={status[b.id]}><Note>{b.text}</Note>{more[b.id] && <p className="px-3 pb-3 text-[.84375rem]"><Link href={more[b.id]!} className="link font-[600]">{b.id === 'pd' ? 'How it works' : 'How they stay fast'}</Link></p>}</Card>
             </Node>,
             ...b.leaves.map((l, i) => (
               <Node key={leafId(b, i)} id={leafId(b, i)} from={b.id} label={`${l.title}. ${l.text}`} hue={hue[b.id]} className="ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-[calc(30.3%-1.5rem)]">

@@ -45,11 +45,10 @@ export function Name() {
     return () => quit.abort()
   }, [])
   return (
-    <h1 ref={ref} className="text-[min(5rem,19vw)] md:max-wide:text-[min(5rem,9.4vw)] leading-[.92] font-[660] tracking-[-.045em] [font-stretch:108%] wide:text-[5.75rem]">
-      <span className="sr-only">Joel Stephen</span>
+    <h1 ref={ref} aria-label="Joel Stephen" className="text-[min(5rem,19vw)] md:max-wide:text-[min(5rem,9.4vw)] leading-[.92] font-[660] tracking-[-.045em] [font-stretch:108%] wide:text-[5.75rem]">
       {lines.map((t, i) => (
-        <span key={t} className="name" aria-hidden>
-          {[...t].map((c, j) => <span key={j} data-letter style={{ '--i': j + i * 3 } as React.CSSProperties}>{c}</span>)}
+        <span key={t} className="name">
+          {[...t].map((c, j) => <span key={j} data-letter style={{ '--i': j + i * 3 } as React.CSSProperties}>{c}</span>)}{' '}
         </span>
       ))}
     </h1>

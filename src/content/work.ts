@@ -61,7 +61,7 @@ export const jobs: Job[] = [
 export type ShieldIcon = 'cpu' | 'database' | 'quiet' | 'store'
 export const shield: { id: string; title: string; by: string; icon: ShieldIcon; text: string }[] = [
   { id: 's0', title: 'On your device', by: 'Private by default', icon: 'cpu', text: 'It checks pages on your own computer.' },
-  { id: 's1', title: 'Threat feed', by: 'Over 1 million domains', icon: 'database', text: 'I built the feed from a source of that size.' },
+  { id: 's1', title: 'Threat feed', by: 'Over 1 million domains', icon: 'database', text: 'I built its feed from a source of over 1 million domains.' },
   { id: 's2', title: 'Quiet by design', by: 'Version 0.15.0', icon: 'quiet', text: 'Fewer false warnings, so ordinary pages show nothing.' },
   { id: 's3', title: 'Out in the world', by: 'Chrome Web Store', icon: 'store', text: 'Open source. I build and maintain it alone.' },
 ]

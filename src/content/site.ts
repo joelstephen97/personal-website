@@ -10,6 +10,8 @@ export const site = {
   work: 'https://github.com/joel-aaico',
   linkedin: 'https://www.linkedin.com/in/joelthomasstephen',
   scamshield: 'https://github.com/joelstephen97/scamshield',
+  store: 'https://chromewebstore.google.com/detail/fojjjofjimbfoddafoampojopijnlihl',
+  shieldSite: 'https://joelstephen97.github.io/scamshield/',
 } as const
 
 export const sections = [

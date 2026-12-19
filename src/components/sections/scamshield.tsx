@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
+import Link from 'next/link'
 import { ShieldCheck } from 'lucide-react'
 import { shieldIcon } from '@/content/icons'
 import { site } from '@/content/site'
@@ -83,10 +84,13 @@ export function ScamShield() {
           <div className="mt-5">
             <p className="text-[.9375rem] font-[600]">Try it on an address</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {tries.map((t) => <button key={t} type="button" aria-pressed={address === t} onClick={() => void scan(t)} className="raise lift h-10 rounded-full bg-card px-4 text-[.875rem] font-[560] aria-pressed:text-(--ss)">{t}</button>)}
+              {tries.map((t) => <button key={t} type="button" aria-pressed={address === t} onClick={() => void scan(t)} className="raise lift h-10 rounded-full bg-card px-4 text-[.875rem] font-[560] aria-pressed:shadow-[0_0_0_2px_var(--ss)]">{t}</button>)}
             </div>
           </div>
-          <a className="link mt-4 inline-flex min-h-11 items-center text-base font-[600]" href={site.scamshield}>See the code on GitHub</a>
+          <p className="mt-4 flex flex-wrap gap-x-5 text-base font-[600]">
+            <Link className="link inline-flex min-h-11 items-center" href="/scamshield">How ScamShield works</Link>
+            <a className="link inline-flex min-h-11 items-center" href={site.scamshield}>See the code</a>
+          </p>
         </div>
         <Canvas stage={stage} plan={plan} tall label="How ScamShield works. Arrow keys move between cards. Alt and an arrow key move a card." className="free:absolute free:inset-y-6 free:right-(--gutter) free:left-(--gutter) free:z-[2]">
           <Wires of={wires} />

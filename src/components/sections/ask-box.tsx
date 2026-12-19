@@ -2,7 +2,6 @@
 import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowRight, ArrowUp, ArrowLeft } from 'lucide-react'
-import { motion } from 'motion/react'
 import { facts, questions, type FactId } from '@/content/facts'
 import { site } from '@/content/site'
 import { cn } from '@/lib/cn'
@@ -10,6 +9,7 @@ import { isJob } from '@/lib/ask/match'
 import type { Answer } from '@/lib/ask/client'
 import { setJob } from '@/lib/job'
 import { useTheme } from '@/lib/theme'
+import { Glide } from '@/components/site/glide'
 import { Button } from '@/components/ui/button'
 
 const Orb = dynamic(() => import('thinking-orbs').then((m) => m.ThinkingOrb), { ssr: false, loading: () => <span className="size-2 rounded-full bg-ai" /> })
@@ -72,7 +72,7 @@ export function AskBox({ busy, topic, picked, result, onAsk, onPick, onBack }: P
               {questions.map(({ q, ids }) => (
                 <li key={q}>
                   <button type="button" onClick={() => onPick(q, ids)} className="group relative flex h-11 w-full items-center justify-between wide:h-10 rounded-xl px-3 text-left text-[.90625rem] font-[540]">
-                    {picked === q && <motion.span layoutId="picked" className="absolute inset-0 rounded-xl bg-ai/12" transition={{ type: 'spring', visualDuration: 0.4, bounce: 0.25 }} />}
+                    {picked === q && <Glide id="picked" className="absolute inset-0 rounded-xl bg-ai/12" />}
                     <span className={cn('relative transition-colors', busy && picked !== q && 'text-muted-foreground')}>{q}</span>
                     <ArrowRight className="relative size-4 text-muted-foreground transition-transform duration-300 ease-(--spring) group-hover:translate-x-1" aria-hidden />
                   </button>

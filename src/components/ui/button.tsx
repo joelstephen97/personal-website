@@ -1,6 +1,5 @@
 import type { ComponentProps } from 'react'
 import { cva, type VariantProps } from 'class-variance-authority'
-import { Slot } from 'radix-ui'
 import { cn } from '@/lib/cn'
 
 const button = cva(
@@ -18,7 +17,6 @@ const button = cva(
   },
 )
 
-export function Button({ className, variant, size, asChild = false, ...props }: ComponentProps<'button'> & VariantProps<typeof button> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : 'button'
-  return <Comp data-slot="button" type={asChild ? undefined : 'button'} className={cn(button({ variant, size }), className)} {...props} />
+export function Button({ className, variant, size, ...props }: ComponentProps<'button'> & VariantProps<typeof button>) {
+  return <button data-slot="button" type="button" className={cn(button({ variant, size }), className)} {...props} />
 }

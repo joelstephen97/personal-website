@@ -9,17 +9,18 @@ import { description, title } from '@/lib/seo'
 import { boot } from '@/lib/boot'
 import './globals.css'
 
-const sans = localFont({ src: '../fonts/canvas-sans.woff2', weight: '200 900', variable: '--font-canvas', display: 'swap', declarations: [{ prop: 'font-stretch', value: '75% 125%' }] })
+const sans = localFont({ src: '../fonts/canvas-sans.woff2', weight: '400 900', variable: '--font-canvas', display: 'swap', declarations: [{ prop: 'font-stretch', value: '100% 125%' }] })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title,
   description,
-  alternates: { canonical: '/' },
+  applicationName: site.name,
+  creator: site.name,
+  // Search and AI answers may quote as much of the text as they like.
+  robots: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large', 'max-video-preview': -1 },
   icons: { icon: [{ url: '/icon.svg', type: 'image/svg+xml' }, { url: '/favicon.ico', sizes: '48x48' }], apple: '/apple-touch-icon.png' },
   authors: [{ name: site.name, url: site.url }],
-  openGraph: { type: 'profile', url: '/', siteName: site.name, title, description, firstName: 'Joel', lastName: 'Stephen' },
-  twitter: { card: 'summary_large_image', title, description },
 }
 export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#eceff5' }, { media: '(prefers-color-scheme: dark)', color: '#0c121f' }] }
 
