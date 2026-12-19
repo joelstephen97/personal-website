@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Joel Stephen, Senior Frontend Engineer</title>
+<meta name="author" content="Joel Stephen">
+<style>
+  @font-face { font-family: 'Canvas Sans'; src: url(../src/fonts/canvas-sans-text.ttf); font-weight: 400; }
+  @font-face { font-family: 'Canvas Sans'; src: url(../src/fonts/canvas-sans-strong.ttf); font-weight: 600; }
+  @font-face { font-family: 'Canvas Sans Name'; src: url(../src/fonts/canvas-sans-name.ttf); }
+  :root { --ink: #141c2e; --ink-2: #4c566d; --line: #dfe3ec; --person: #cc4410; }
+  @page { size: A4; margin: 10mm 14mm 9mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 400 8.6pt/1.36 'Canvas Sans', sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  a { color: inherit; text-decoration: none; }
+  header { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 10mm; padding-bottom: 3.4mm; border-bottom: .5mm solid var(--ink); }
+  h1 { font: 400 27pt/.95 'Canvas Sans Name', sans-serif; letter-spacing: -.035em; word-spacing: .12em; }
+  header p { font-size: 10.6pt; font-weight: 600; margin-top: 1.8mm; }
+  address { font-style: normal; text-align: right; font-size: 8.5pt; line-height: 1.5; color: var(--ink-2); }
+  address b { color: var(--ink); font-weight: 600; }
+  h2 { font-size: 11pt; font-weight: 600; letter-spacing: -.012em; color: var(--person); margin: 2.9mm 0 .7mm; break-after: avoid; }
+  .role { margin-top: 1.6mm; break-inside: avoid; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+  h3 { font-size: 9.6pt; font-weight: 600; }
+  h3 span { font-weight: 400; color: var(--ink-2); }
+  .when { font-size: 8.4pt; font-weight: 600; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  ul { padding-left: 3.6mm; margin-top: .6mm; }
+  li { margin-top: .4mm; text-wrap: pretty; }
+  li::marker { color: var(--person); }
+  strong { font-weight: 600; }
+  .skills { display: grid; grid-template-columns: 30mm 1fr; row-gap: .8mm; }
+  .skills dt { font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Joel Stephen</h1>
+    <p>Senior Frontend Engineer</p>
+  </div>
+  <address>
+    <b>Abu Dhabi, UAE</b><br>
+    <a href="mailto:joel.stephen.work@gmail.com">joel.stephen.work@gmail.com</a><br>
+    <a href="https://joelstephen.vercel.app">joelstephen.vercel.app</a><br>
+    <a href="https://www.linkedin.com/in/joelthomasstephen">linkedin.com/in/joelthomasstephen</a><br>
+    <a href="https://github.com/joelstephen97">github.com/joelstephen97</a>, work: <a href="https://github.com/joel-aaico">joel-aaico</a>
+  </address>
+</header>
+
+<h2>Summary</h2>
+<p>I build canvases where people and AI work on the same thing at the same time, and I have shipped production software since 2019. At Opus (formerly AppliedAI) I lead the engineering on Process Discovery, which I took from prototype to production and which won its team the Opus Impact Award 2026, and I lead Software Factory. I work in React and Next.js over Python services, with AI pipelines on Anthropic and OpenAI models.</p>
+
+<h2>Experience</h2>
+<section class="role">
+  <div class="head"><h3>Senior Frontend Engineer, <span>Opus (formerly AppliedAI), Abu Dhabi</span></h3><p class="when">Jun 2025 to now</p></div>
+  <ul>
+    <li>Lead the engineering on <strong>Process Discovery</strong>, an AI chat and a shared canvas that help a company map its own processes. The map feeds Opus workflow generation. Took it from prototype to production.</li>
+    <li>Lead <strong>Software Factory</strong>, an internal project that points Opus workflow automation at engineering work. It connects GitHub, Jira and Slack and is in use inside Opus.</li>
+    <li>Shipped multiplayer editing with version history, first on Yjs (CRDT), later on a custom conflict-resolution engine.</li>
+    <li>Build the product front to back: Next.js and React over FastAPI and Pydantic services on PostgreSQL, connected to other Opus services through REST, Kafka and WebSockets.</li>
+    <li>Built the AI pipelines into the production service on Anthropic and OpenAI models, plus ElevenLabs text-to-speech.</li>
+    <li>Proposed starting the workflow canvas from an existing open-source project, then led its rewrite in TypeScript and Vue, including canvas speed and undo and redo on large graphs.</li>
+    <li>Set up the team's code review practice, quality standards and the CI/CD pipeline that runs the test bench.</li>
+    <li>Built role-based access for the enterprise app, and an internal SDK for settings and feature flags across services.</li>
+    <li>Mentor junior and mid-level engineers, and coached the frontend team on Claude Code, Cursor and Codex. Join discovery calls and technical demos with sales.</li>
+  </ul>
+</section>
+<section class="role">
+  <div class="head"><h3>Senior Software Engineer, <span>Otani Trading, Dubai</span></h3><p class="when">Jul 2024 to Feb 2025</p></div>
+  <ul>
+    <li>Led a web app for the international flower trade, from requirements and planning to hosting, Docker, CI/CD and monitoring.</li>
+    <li>Fine-tuned YOLO v5 in PyTorch on photos I labelled, and used OpenCV to find flower health and defects. Growers could prove quality with a photo, which enabled bulk deals worth millions.</li>
+    <li>Chose GraphQL for the data layer (URQL, Strawberry), designed the interface in Figma with shadcn, and mentored engineers.</li>
+  </ul>
+</section>
+<section class="role">
+  <div class="head"><h3>Software Engineer, <span>Otani Trading, Dubai</span></h3><p class="when">Sep 2023 to Jul 2024</p></div>
+  <ul>
+    <li>Worked directly with vendors, merchants and admins on a large B2B operations platform, and shipped 7 major features.</li>
+    <li>Built services with FastAPI and Pydantic and a GraphQL API on DynamoDB. Wrote end-to-end tests with Pytest and Cypress.</li>
+  </ul>
+</section>
+<section class="role">
+  <div class="head"><h3>Junior Software Engineer, <span>RIOT, Dubai</span></h3><p class="when">Sep 2019 to Feb 2023</p></div>
+  <ul><li>Integrated 3 payment gateways into a commerce platform and moved its data to a new TypeScript, React and Node.js site.</li></ul>
+</section>
+<section class="role">
+  <div class="head"><h3>SDE Intern, <span>Alucor, Dubai</span></h3><p class="when">Jan to Jul 2019</p></div>
+  <ul><li>Replaced a critical Excel workflow with a Django app, with REST APIs, LDAP login and SQLAlchemy.</li></ul>
+</section>
+
+<h2>Projects</h2>
+<ul>
+  <li><strong>ScamShield</strong>, an open-source browser extension on the Chrome Web Store that spots scam pages on your own device. Built its threat feed from a source of over 1 million domains, and tuned false alarms against 1.09 million addresses. <a href="https://github.com/joelstephen97/scamshield">github.com/joelstephen97/scamshield</a></li>
+  <li><strong>Cursor for Product Managers</strong>, an agentic AI product. Its Y Combinator X26 application reached the top 10%.</li>
+</ul>
+
+<h2>Skills</h2>
+<dl class="skills">
+  <dt>Front end</dt><dd>React, Next.js, TypeScript, Vue, Zustand, Tailwind CSS, shadcn, Figma, Yjs, WebSockets</dd>
+  <dt>Back end and data</dt><dd>Python, FastAPI, Pydantic, Django, SQLAlchemy, Node.js, GraphQL, Kafka, PostgreSQL, MySQL, DynamoDB, Redis</dd>
+  <dt>AI</dt><dd>Anthropic and OpenAI APIs, agents with tool use, RAG, evaluation, fine-tuning, ElevenLabs, PyTorch, OpenCV</dd>
+  <dt>Delivery</dt><dd>Docker, AWS, Azure, Vercel, CI/CD, Pytest, Cypress, Claude Code, Cursor, Codex</dd>
+</dl>
+
+<h2>Education</h2>
+<div class="head"><h3>Bachelor of Engineering in Computer Science Engineering (Hons), <span>BITS Pilani Dubai Campus</span></h3><p class="when">2015 to 2019</p></div>
+<p>16 certifications listed on LinkedIn. AWS Cloud Practitioner in progress. Fluent English, conversational Hindi and Malayalam.</p>
+</body>
+</html>

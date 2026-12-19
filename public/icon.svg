@@ -1,21 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="black"/>
-  <text
-    x="256"
-    y="200"
-    font-family="'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive"
-    font-size="110"
-    font-style="italic"
-    fill="white"
-    text-anchor="middle"
-  >Joel</text>
-  <text
-    x="256"
-    y="340"
-    font-family="'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive"
-    font-size="110"
-    font-style="italic"
-    fill="white"
-    text-anchor="middle"
-  >Stephen</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#111827"/>
+  <path d="M41 17v19a11 11 0 0 1-11 11h-3" fill="none" stroke="#fb6b3c" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="41" cy="17" r="8" fill="#fb6b3c"/>
+  <circle cx="23" cy="47" r="8" fill="#fb6b3c"/>
+  <circle cx="23" cy="47" r="3.2" fill="#111827"/>
+  <circle cx="41" cy="17" r="3.2" fill="#111827"/>
 </svg>
