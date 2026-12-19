@@ -28,10 +28,10 @@ const scale = (perDegree: number, u: number) => (perDegree * u * 180) / Math.PI
 const BOTH = 150, CITY = 1850, LENS = 1100
 /** Where Abu Dhabi ends up on a wide canvas, so that both emirates fit between the words and the cards. Everything else on the map follows from it. */
 const spot = (W: number, H: number) => ({ x: W * 0.585, y: H * 0.5 })
-/** The middle of each close view, and how far it can be dragged. */
+/** The middle of each close view. */
 const close = {
-  ad: { lon: 54.46, lat: 24.462, w: 54.2, e: 54.75, s: 24.28, n: 24.68 },
-  dxb: { lon: 55.2, lat: 25.172, w: 55.02, e: 55.42, s: 25.02, n: 25.34 },
+  ad: { lon: 54.46, lat: 24.462 },
+  dxb: { lon: 55.2, lat: 25.172 },
 } as const
 const ISLAND = 'Abu Dhabi Island'
 const zoom = 'grid size-11 place-items-center transition-colors hover:bg-accent disabled:text-faint disabled:hover:bg-transparent'
@@ -292,8 +292,13 @@ export function Place() {
       const k = 57 / s.view.r, dx = e.clientX - p.x, dy = e.clientY - p.y
       Object.assign(p, { x: e.clientX, y: e.clientY })
       if (isCity(phase)) {
-        const b = close[phase], at = s.view
-        return s.set({ lon: Math.max(b.w, Math.min(b.e, at.lon - (dx * k) / Math.cos((at.lat * Math.PI) / 180))), lat: Math.max(b.s, Math.min(b.n, at.lat + dy * k)) })
+        // The pin never leaves the screen, so nobody gets lost at sea.
+        const { clientWidth: w, clientHeight: h } = sheet.current!, at = s.view, pin = cities[phase].at, wide = at.r / 57.3 * Math.cos((pin.lat * Math.PI) / 180), tall = at.r / 57.3
+        const keep = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
+        return s.set({
+          lon: keep(at.lon - dx / wide, pin.lon - (w * 0.9 - at.x) / wide, pin.lon - (w * (stage.free ? 0.34 : 0.1) - at.x) / wide),
+          lat: keep(at.lat + dy / tall, pin.lat - (at.y - h * 0.15) / tall, pin.lat + (h * 0.85 - at.y) / tall),
+        })
       }
       s.set({ lon: s.view.lon - dx * k, lat: Math.max(-70, Math.min(70, s.view.lat + dy * k)) })
       p.speed = Math.max(-220, Math.min(220, -dx * k * 45))
@@ -309,7 +314,7 @@ export function Place() {
 
   return (
     <section ref={section} id="map" aria-label="Where I live and work" className="relative wide:min-h-[max(46rem,100svh)]" data-phase={phase}>
-      <div className={`overflow-hidden max-wide:relative max-wide:mt-24 max-wide:h-[64svh] max-wide:min-h-96 wide:absolute wide:inset-0 ${globe ? '' : 'hidden'}`}>
+      <div className={`select-none overflow-hidden max-wide:relative max-wide:mt-24 max-wide:h-[64svh] max-wide:min-h-96 wide:absolute wide:inset-0 ${globe ? '' : 'hidden'}`}>
         <div ref={halo} className="halo" aria-hidden />
         <canvas ref={sheet} {...drag} aria-hidden className={cn('sheet-map absolute inset-0 size-full', phase === 'space' && 'cursor-grab touch-pan-y active:cursor-grabbing', isCity(phase) && 'cursor-grab touch-none active:cursor-grabbing')} />
         <svg className="pointer-events-none absolute inset-0 size-full" aria-hidden><path ref={cone} className="fill-[color-mix(in_oklab,var(--person)_7%,transparent)] stroke-person" strokeWidth="1.25" /></svg>

@@ -31,7 +31,7 @@ describe('the map', () => {
     expect(area).toBeLessThan(100)
   })
   it('never fades out between two levels of detail', () => {
-    for (let r = 300; r < 200_000; r *= 1.02) expect(Math.max(...strength(r)), `at ${r}`).toBeGreaterThan(0.6)
+    for (const dpr of [1, 1.5, 2]) for (let r = 300; r < 200_000; r *= 1.02) expect(Math.max(...strength(r, dpr)), `at ${r}, ${dpr}`).toBeGreaterThan(0.6)
   })
   it('draws north up and east to the right, at true proportions', () => {
     const v = { ...ABU_DHABI, r: 100_000, x: 0, y: 0, curl: 1, glass: 0 }, d = project(DUBAI, v)

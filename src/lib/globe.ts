@@ -54,12 +54,12 @@ function world() {
   return new Float32Array(out)
 }
 /** Nearer the ground the dots stand in rows, like the paper they came from. The sea needs only a few of them. */
-function rows(sea: number, ...grids: Land[]) {
+function rows(sea: number, grids: Land[], every = 1) {
   const out = new Float32Array(grids.reduce((n, g) => n + g.cols * g.rows * 3, 0))
   let n = 0
   for (const g of grids) {
     const kinds = cells(g)
-    for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+    for (let r = 0; r < g.rows; r += every) for (let c = 0; c < g.cols; c += every) {
       const kind = kinds[r * g.cols + c]!
       if (!kind && (r % sea || c % sea)) continue
       out[n++] = g.lon + (c + 0.5) * g.wide
@@ -70,21 +70,27 @@ function rows(sea: number, ...grids: Land[]) {
   return out.subarray(0, n)
 }
 /** From the whole earth down to the streets of the two cities. */
-const LEVELS = [world, () => rows(1, land.region), () => rows(2, land.gulf), () => rows(3, emirates.both), () => rows(3, emirates.shore), () => rows(3, emirates.abuDhabi, emirates.dubai)]
+const LEVELS = [world, () => rows(1, [land.region]), () => rows(2, [land.gulf]), () => rows(3, [emirates.both]), () => rows(3, [emirates.shore]), () => rows(6, [emirates.abuDhabi, emirates.dubai], 2), () => rows(3, [emirates.abuDhabi, emirates.dubai])]
 /** The distance between neighbouring dots in each level, as a share of the radius. */
-const GAPS = [Math.sqrt((4 * Math.PI) / 26_000), ...[land.region, land.gulf, emirates.both, emirates.shore, emirates.abuDhabi].map((g) => g.step * DEG)]
+const GAPS = [Math.sqrt((4 * Math.PI) / 26_000), ...[land.region, land.gulf, emirates.both, emirates.shore].map((g) => g.step * DEG), emirates.abuDhabi.step * 2 * DEG, emirates.abuDhabi.step * DEG]
 const ramp = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
 /** Where each level comes in: the radius at which it starts to show, and at which it is all there. */
-const STEPS = [[0, 0], [700, 1500], [1500, 2500], [2600, 4000], [16_000, 24_000], [26_000, 39_000]] as const
-/** One level fades into the next. This is the level of detail I use on large canvases, on a planet. */
-export const strength = (r: number) => STEPS.map(([from, full], i) => {
-  const next = STEPS[i + 1]
-  // A level leaves a little after the next has started, so there is never a thin moment in between.
-  return (i ? ramp(from, full, r) : 1) * (next ? 1 - ramp(next[0] * 1.15, next[1] * 1.15, r) : 1)
-})
+const STEPS = [[0, 0], [700, 1500], [1500, 2500], [2600, 4000], [16_000, 24_000], [24_000, 34_000], [56_000, 70_000]] as const
+/**
+ * One level fades into the next. This is the level of detail I use on large canvases, on a planet.
+ * The finest one needs three pixels between its dots, or they make patterns of their own, so sharp screens get it sooner.
+ */
+export const strength = (r: number, dpr = 1) => {
+  const steps = STEPS.map(([from, full], i) => i === STEPS.length - 1 ? [from / dpr, full / dpr] as const : [from, full] as const)
+  return steps.map(([from, full], i) => {
+    const next = steps[i + 1]
+    // A level leaves a little after the next has started, so there is never a thin moment in between.
+    return (i ? ramp(from, full, r) : 1) * (next ? 1 - ramp(next[0] * 1.15, next[1] * 1.15, r) : 1)
+  })
+}
 
 /* ---- The drawing ---- */
 
@@ -211,7 +217,7 @@ export function painter(canvas: HTMLCanvasElement) {
     gl.uniform1f(u.radius, v.r)
     gl.uniform1f(u.curl, v.curl)
     gl.uniform1f(u.near, ramp(20_000, 50_000, v.r))
-    strength(v.r).forEach((fade, i) => {
+    strength(v.r, dpr).forEach((fade, i) => {
       if (fade < 0.01) return
       gl.uniform1f(u.fade, fade)
       gl.uniform1f(u.level, i ? 0 : 1)
