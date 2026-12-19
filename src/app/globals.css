@@ -148,7 +148,6 @@
   /* The visitor's own pointer is drawn by the system, so it never lags. Only the name follows. */
   @media (hover: hover) and (pointer: fine) {
     html[data-me]:not([data-dragging]) { cursor: var(--me), auto; }
-    html[data-me]:not([data-dragging]) .node:not([data-up]) { cursor: var(--me), grab; }
   }
 
   /* ---- Small parts ---- */

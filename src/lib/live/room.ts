@@ -42,6 +42,7 @@ let tries = 0
 let retry = 0
 let last: Spot | null = null
 let dragging = false
+let hold = 0
 const held = new Map<number, { s: Section; c: string }>()
 
 const send = (m: Say) => {
@@ -84,13 +85,14 @@ function spot(x: number, y: number): Spot | null {
 }
 
 export function point(x: number, y: number, tap = false) {
-  if (!ws) return
+  // While a card is being dragged, its own messages say where everything is.
+  if (!ws || (dragging && !tap)) return
   const at = spot(x, y)
   if (!at) return
   last = at
   if (tap) {
     if (state.guests.length) send({ t: 'tap', ...at })
-  } else if (!dragging) stream({ t: 'at', ...at })
+  } else stream({ t: 'at', ...at })
 }
 export function away() {
   last = null
@@ -101,7 +103,12 @@ export function away() {
 /** The visitor moved a card. */
 function moved(m: Say) {
   dragging = m.t === 'move'
-  if (dragging) return stream(m)
+  clearInterval(hold)
+  if (dragging) {
+    // A card held still is still held, so keep saying so.
+    hold = window.setInterval(() => stream(m), 1500)
+    return stream(m)
+  }
   drop()
   if (state.guests.length) send(m)
 }
@@ -226,6 +233,7 @@ export function start() {
     clearTimeout(rest)
     clearTimeout(retry)
     share.listen(null)
+    clearInterval(hold)
     const line = ws
     ws = null
     line?.close()
