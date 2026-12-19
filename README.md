@@ -1,98 +1,44 @@
-# personal-website
+# joelstephen.vercel.app
 
-My portfolio site: https://joelstephen.vercel.app. A Nuxt 3 single-page app with my experience and work pages, 19 interactive side projects that run entirely in the browser, and a chat agent that answers questions about me using Groq.
+My personal site. It's one page, and every part of it is a canvas: cards you can pick up and throw, lines that follow, and an agent that answers questions by placing cards.
 
-![Vue](https://img.shields.io/badge/Nuxt-3-00DC82) ![License](https://img.shields.io/badge/license-MIT-green)
-
-## Why
-
-I started this in mid-2024 as a plain portfolio and kept adding to it: the project pages became a place to try browser-side ML (Transformers.js, TensorFlow.js, Whisper), the Web APIs I wanted to learn (View Transitions, Web Share, EyeDropper, Screen Capture, File System Access), and in 2026 an LLM chat that recruiters can ask about my background instead of reading the whole site. It doubles as my playground for motion design (motion-v) and a glassmorphism design system on Tailwind.
-
-## What is on the site
-
-- Home, About, Experience, Work (case studies), Contact (EmailJS form), resume PDF.
-- Projects: aim trainer, pathfinding and sorting visualizers, Game of Life, regex tester, JSON diff, cron parser, hash generator, colour palette, markdown previewer, audio visualiser, eye dropper, screen capture and annotation, local file editor, R6 Siege operator randomiser, plus three ML demos that run in-browser with no server: background remover (BodyPix), image captioning (Transformers.js) and speech to text (Whisper).
-- "Ask about Joel" chat agent, see below.
-- PWA install, dark mode, sitemap, OG/Twitter meta, CSP headers, Vercel Analytics.
-
-## The chat agent
-
-`server/api/chat.post.ts` is a Nitro route that forwards the conversation to Groq's OpenAI-compatible endpoint (`llama-3.3-70b-versatile` by default; the list is in `server/utils/chat-models.ts`) with a system prompt built from:
-
-- `server/utils/joel-context.ts`: a long plain-text dossier about my experience, projects, skills and preferences. The model is told to answer only from this and to say so when something is not in it.
-- `server/utils/chat-personalities.ts`: three voices the visitor can pick (Yoda, Tony Stark, Dr. House) wrapped around the same grounding and refusal rules.
-- `server/utils/chat-guardrails.ts`: regex-based detection of prompt-injection attempts, input sanitising, XML-escaping of user text inside `<untrusted_user_input>` tags, and a check on the model's output before it is returned.
-
-The client side is `composables/useJoelAgent.ts` and `components/JoelAgentChat.vue`: message history in localStorage, personality selection, a typing animation. Responses are capped at 512 tokens, temperature 0.5. If `GROQ_API_KEY` is not set the endpoint returns 503 and the chat shows it is unavailable.
-
-## Quickstart
-
-Requires Node 20+ and pnpm.
+## Run it
 
 ```bash
-git clone https://github.com/joelstephen97/personal-website.git
-cd personal-website
 pnpm install
-cp .env.example .env      # then put your Groq key in GROQ_API_KEY
 pnpm dev
 ```
 
-Open http://localhost:3000. Everything except the chat works without any keys. A free Groq key from https://console.groq.com enables the chat.
-
-`pnpm dev` runs Node with a 12 GB heap because the ML dependencies are large; lower `--max-old-space-size` in `package.json` if your machine has less RAM.
-
-## Scripts
-
-```bash
-pnpm dev        # dev server
-pnpm build      # production build (Vercel preset in production, prerenders the listed routes)
-pnpm generate   # full static generation
-pnpm preview    # serve the build locally
-pnpm lint       # eslint + prettier check
-pnpm lintfix    # fix both
-pnpm pwa:generate   # regenerate PWA icons from public/icon.svg
-```
-
-## Deploy on Vercel
-
-Import the repo in Vercel, framework preset Nuxt, build command `pnpm build`. Add environment variables:
-
-| Variable                                                  | Purpose                                                                 |
-| --------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `GROQ_API_KEY`                                            | required for the chat agent                                             |
-| `NUXT_PUBLIC_SITE_URL`                                    | canonical URL for sitemap and meta (defaults to joelstephen.vercel.app) |
-| `NUXT_PUBLIC_GOOGLE_SITE_VERIFICATION`                    | optional Search Console meta tag                                        |
-| `NUXT_PUBLIC_TWITTER_CREATOR`, `NUXT_PUBLIC_TWITTER_SITE` | optional card attribution                                               |
+`pnpm check` runs the types, the linter and the tests.
 
 ## How it works
 
-- `ssr: false`: the app is a client-rendered SPA, with the main routes prerendered to static HTML by Nitro so crawlers get real markup. The chat route is the only server code.
-- Design tokens are CSS variables in `assets/css/main.css`, registered as Tailwind colours in `tailwind.config.js`; components use semantic classes (`bg-glass`, `text-foreground`).
-- Browser ML goes through `composables/useTransformersClient.ts` (lazy import of `@huggingface/transformers`, models fetched from the Hugging Face CDN on first use).
-- Security: CSP and other headers in `nuxt.config.ts` `routeRules`, Trusted Types via a DOMPurify plugin, sanitised chat input on the server.
+**The text is ordinary HTML.** React renders every card in reading order on the server, so the page reads properly without JavaScript, in a screen reader and in search.
 
-## Project structure
+**The canvas is a small engine, not a library** (`src/lib/canvas`). `Stage` takes the rendered cards, asks [dagre](https://github.com/dagrejs/dagre) where each one belongs, and moves them itself with springs. React takes no part in the motion. All stages share one animation loop, which stops when nothing is moving.
 
-```
-pages/            routes (about, experience, work/*, project/*, contact)
-components/       UI, aim-trainer/, JoelAgentChat, motion pieces
-composables/      useJoelAgent, useSeo, useTransformersClient, useWhisperTranscriber, ...
-server/api/       chat.post.ts (Groq proxy)
-server/utils/     joel-context, chat-personalities, chat-guardrails, chat-models
-layouts/          default, project-detail
-plugins/          trusted-types, vercel analytics, whisper preload
-assets/           main.css, work images
-public/           icons, resume PDF, llms.txt, robots.txt
-```
+| File | Job |
+| --- | --- |
+| `stage.ts` | Cards, lines and cursors on one canvas: dragging, throwing, keyboard control |
+| `spring.ts`, `loop.ts` | The spring maths, and the shared loop |
+| `layout.ts` | Turns a graph into positions |
+| `room.ts` | Works out how neighbours step aside for a card that is being held |
+| `wire.ts` | Picks which side of a card a line uses, and draws it |
 
-## Status and limitations
+On a narrow screen the same cards sit in normal page flow and the engine only draws the lines.
 
-- Live and maintained; it is my current portfolio.
-- The chat is only as accurate as `joel-context.ts`, which I update by hand. Guardrails are regex heuristics plus prompt rules, not a guarantee.
-- The ML demos download model weights (tens to hundreds of MB) on first use and need a modern browser with WebGL or WASM.
-- The contact form uses an EmailJS public key that is mine; swap it in `pages/contact.vue` if you fork this.
-- Not set up for `npm`; the lockfile is pnpm's.
+**The agent can't make things up.** Everything it can say is in `src/content/facts.ts`. A question picks facts from that list. With a Cloudflare Workers AI key set, a small open model does the picking (`src/app/api/ask`). Without one, or if it is slow, matching in the browser does (`src/lib/ask`). The page says which one answered. A pasted job post is only ever read in the browser.
 
-## License
+**The content lives in `src/content`.** The page, the structured data and `/llms.txt` are built from it. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
 
-MIT, see [LICENSE](LICENSE). The content about me (text, images, resume) is not covered by the license.
+## Keyboard
+
+Tab reaches a canvas. Arrow keys walk between its cards, and Alt with an arrow key moves the card you're on.
+
+## Built with
+
+Next.js, React, TypeScript, Tailwind CSS, Motion, Animate UI, shadcn conventions, [Libraries.dev](https://libraries.dev) effects, dagre, Lucide and Simple Icons. Set in a cut of Mona Sans (OFL, see `src/fonts`).
+
+## Licence
+
+The code is under the licence in `LICENSE`. The words about me, and the CV, are mine.
