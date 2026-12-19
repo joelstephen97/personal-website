@@ -9,7 +9,11 @@ const headers = [
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
 ]
 
+// Not a secret. The live server only accepts the real site, so other builds stay solo unless told otherwise.
+const live = process.env.VERCEL_ENV === 'production' ? 'wss://site-live.joelstephen.workers.dev/live' : ''
+
 const config: NextConfig = {
+  env: { NEXT_PUBLIC_LIVE_URL: process.env.NEXT_PUBLIC_LIVE_URL || live },
   reactCompiler: true,
   poweredByHeader: false,
   headers: async () => [{ source: '/(.*)', headers }],

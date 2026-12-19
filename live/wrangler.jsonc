@@ -5,6 +5,6 @@
   "compatibility_date": "2026-08-20",
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
-  // Only pages on these addresses may connect.
-  "vars": { "ORIGINS": "https://joelstephen.vercel.app,https://personal-website-git-rewrite-canvas-joelstephen97s-projects.vercel.app" }
+  // Only pages on these addresses may connect. Separate more with commas.
+  "vars": { "ORIGINS": "https://joelstephen.vercel.app" }
 }
