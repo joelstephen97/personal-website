@@ -6,6 +6,7 @@ import { site } from '@/content/site'
 import { day } from '@/lib/day'
 import { trail } from '@/lib/seo'
 import { Picture } from '@/components/scenes/scenes'
+import { Try } from '@/components/board/try'
 import { Career } from '@/components/sections/career'
 import { ScamShield } from '@/components/sections/scamshield'
 import { Skills } from '@/components/sections/skills'
@@ -66,7 +67,7 @@ function Whole({ page: p, back }: { page: Page; back: { name: string; path: stri
   ]
   return (
     <article>
-      {p.path.startsWith('/writing/') ? <PostTop page={p} /> : p.kind === 'app' ? <ScamShield page={p} /> : <PageTop page={p} jobs={jobs} />}
+      {p.path.startsWith('/writing/') ? <PostTop page={p} /> : p.kind === 'app' ? <ScamShield page={p} /> : p.path === '/work/canvases/try' ? <><header><h1 className={big}>{p.heading}</h1><p className="mt-4 max-w-[46rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p></header><Try /></> : <PageTop page={p} jobs={jobs} />}
       {jobs && <Career />}
       <div className="mt-11 wide:mt-14 wide:grid wide:grid-cols-[15.5rem_minmax(0,1fr)] wide:gap-14">
         <Contents of={items} back={back} />

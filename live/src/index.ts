@@ -18,6 +18,8 @@ const BEAT = 66
 /** A card nobody has moved for this long is free again, even if the message that let go of it was lost. */
 const HOLD = 4000
 const ROOMS = 200
+/** How many moved steps a room remembers. */
+const STEPS = 300
 
 export default {
   async fetch(req, env) {
@@ -70,7 +72,7 @@ export class Lobby extends DurableObject<Env> {
   }
 }
 
-/** Up to thirty people who see each other. It passes news on in one small bundle per beat, and stores nothing. */
+/** Up to thirty people who see each other. It passes news on in one small bundle per beat. All it stores is where steps on the big canvas were moved to, until the last person leaves. */
 export class Room extends DurableObject<Env> {
   #people = new Map<WebSocket, Person>()
   #room = -1
@@ -82,6 +84,9 @@ export class Room extends DurableObject<Env> {
   #places = new Map<number, News>()
   #moves = new Map<number, News>()
   #beat: ReturnType<typeof setTimeout> | null = null
+  /** Steps moved on the big canvas. Kept while anyone is here, so whoever comes later sees the same. */
+  #moved = new Map<string, [number, number]>()
+  #saving: ReturnType<typeof setTimeout> | null = null
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -94,6 +99,9 @@ export class Room extends DurableObject<Env> {
       this.#people.set(ws, this.#person(ws, kept.seat))
     }
     this.#look()
+    void ctx.blockConcurrencyWhile(async () => {
+      if (this.#people.size) this.#moved = new Map(await ctx.storage.get<[string, [number, number]][]>('moved'))
+    })
   }
 
   #person = (ws: WebSocket, seat: Seat): Person => ({ ws, seat, left: BURST, spoke: Date.now(), named: 0, eyes: '', own: [] })
@@ -145,6 +153,7 @@ export class Room extends DurableObject<Env> {
         seat.see = said.s
         // Whoever scrolls to a section gets the people who are already there.
         for (const { seat: o } of this.#people.values()) if (o !== seat && o.at && fresh.includes(o.at.s)) p.own.push(JSON.stringify({ t: 'at', id: o.id, ...o.at }))
+        if (fresh.includes('board') && this.#moved.size) p.own.push(JSON.stringify({ t: 'moved', all: [...this.#moved].map(([c, [x, y]]) => [c, x, y]) } satisfies Hear))
         this.#look()
         this.#keep(p)
         return this.#soon()
@@ -189,9 +198,22 @@ export class Room extends DurableObject<Env> {
         }
         // Where a card ends up matters to everyone, whatever they are looking at now.
         this.#moves.delete(id)
+        if (said.s === 'board') this.#remember(said.c, said.x, said.y)
         return this.#tell(id, { ...said, id })
       }
     }
+  }
+
+  /** The oldest is forgotten first. Saved in one piece, at most every few seconds. */
+  #remember(c: string, x: number, y: number) {
+    this.#moved.delete(c)
+    this.#moved.set(c, [x, y])
+    if (this.#moved.size > STEPS) this.#moved.delete(this.#moved.keys().next().value!)
+    this.#saving ??= setTimeout(() => {
+      this.#saving = null
+      // Over the daily allowance it is only kept in memory, which is good enough.
+      if (this.#people.size) void this.ctx.storage.put('moved', [...this.#moved]).catch(() => {})
+    }, 4000)
   }
 
   #place(seat: Seat, { s, c, x, y }: Spot) {
@@ -209,6 +231,10 @@ export class Room extends DurableObject<Env> {
     if (!p) return
     this.#people.delete(ws)
     ws.serializeAttachment(null)
+    if (!this.#people.size && this.#moved.size) {
+      this.#moved.clear()
+      this.ctx.waitUntil(this.ctx.storage.delete('moved').catch(() => false))
+    }
     const { id } = p.seat
     this.#places.delete(id)
     this.#moves.delete(id)

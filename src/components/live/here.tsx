@@ -1,5 +1,6 @@
 'use client'
 import { useId, useRef, useState, type FormEvent } from 'react'
+import { usePathname } from 'next/navigation'
 import { Check } from 'lucide-react'
 import { Popover } from 'radix-ui'
 import { sections } from '@/content/site'
@@ -14,7 +15,7 @@ const kinds = ['Hiring', 'An engineer', 'Just looking'] as const
 
 /** Who is on the page, and a way to put a name on your own cursor. Nobody has to. */
 export function Here() {
-  const { on, me, name, guests, all: everyone } = useRoom()
+  const { on, me, name, guests, all: everyone } = useRoom(), at = usePathname()
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const going = useRef(false)
@@ -41,10 +42,10 @@ export function Here() {
           {guests.length > 0 && (
             <ul className="mt-4 grid max-h-44 gap-0.5 overflow-y-auto border-t pt-3">
               {guests.map((g) => {
-                const s = sections.find((x) => x.id === g.at?.s)
+                const s = g.at?.s === 'board' ? { name: 'the big canvas', to: '/work/canvases/try' } : sections.flatMap((x) => (x.id === g.at?.s ? [{ name: x.name, to: `${at === '/' ? '' : '/'}#${x.id}` }] : []))[0]
                 return (
                   <li key={g.id}>
-                    <a href={s ? `#${s.id}` : undefined} onClick={() => { going.current = Boolean(s); setOpen(false) }} className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 [&[href]]:hover:bg-accent">
+                    <a href={s?.to} onClick={() => { going.current = Boolean(s); setOpen(false) }} className="flex min-h-11 items-center gap-2.5 rounded-lg px-2 [&[href]]:hover:bg-accent">
                       <i className="size-3 shrink-0 rounded-full" style={{ background: colour(g.id) }} />
                       <bdi className="min-w-0 flex-1 truncate font-[600]">{called(g)}</bdi>
                       <span className="text-muted-foreground">{s ? `At ${s.name}` : 'Looking away'}</span>

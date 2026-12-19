@@ -100,6 +100,14 @@ export function point(x: number, y: number, tap = false) {
     if (state.guests.length) send({ t: 'tap', ...at })
   } else stream({ t: 'at', ...at })
 }
+/** Where the pointer is on the big canvas, which knows its own steps. Null when it leaves. */
+export function aim(at: Spot | null) {
+  if (!ws || dragging) return
+  if (!at) return away()
+  last = at
+  stream({ t: 'at', ...at })
+}
+export const who = (id: number) => state.guests.find((g) => g.id === id)
 export function away() {
   last = null
   told = null
@@ -118,7 +126,8 @@ function moved(m: Say) {
     return stream(on)
   }
   drop()
-  if (state.guests.length) send(m)
+  // The big canvas is remembered for whoever comes next, so it counts when nobody is here yet.
+  if (state.guests.length || ('s' in m && m.s === 'board')) send(m)
 }
 
 let answer: ((why: 'rude' | 'soon' | null) => void) | null = null
@@ -175,6 +184,12 @@ function hear(m: Hear) {
       if (fresh && last) stream({ t: 'at', ...last })
       return
     }
+    case 'moved':
+      for (const [c, x, y] of m.all) {
+        share.kept.set(c, [x, y])
+        share.stage('board')?.carry(c, x, y, true)
+      }
+      return
     case 'yes':
       save(m.name)
       return answer?.(null)
@@ -211,6 +226,7 @@ function hear(m: Hear) {
       if (m.t === 'move') held.set(id, { s: m.s, c: m.c })
       else held.delete(id)
       share.stage(m.s)?.carry(m.c, m.x, m.y, m.t === 'drop')
+      if (m.s === 'board') share.kept.set(m.c, [m.x, m.y])
       // Their cursor stays on the card it is holding.
       const at = places.get(id), same = at?.s === m.s && at.c === m.c
       place(id, { s: m.s, c: m.c, x: same ? at.x : 0.5, y: same ? at.y : 0.2 })
@@ -290,6 +306,7 @@ export function start() {
     ws = null
     line?.close()
     places.clear()
+    share.kept.clear()
     set(alone)
   }
 }

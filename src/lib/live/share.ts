@@ -7,6 +7,8 @@ const stages = new Map<string, Shared>()
 let tell: ((m: Say) => void) | null = null
 
 export const share = {
+  /** Steps others have moved on the big canvas. It may load after the news does. */
+  kept: new Map<string, [x: number, y: number]>(),
   join(section: string, stage: Shared) {
     stages.set(section, stage)
     return () => {

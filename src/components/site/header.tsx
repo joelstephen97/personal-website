@@ -63,7 +63,7 @@ export function Header() {
               <li><a href="#contact" className={cn(item, 'text-muted-foreground hover:text-foreground')}>Contact</a></li>
             </ul>
           </nav>
-          <div className="flex items-center max-sm:ml-auto">{home && <Here />}<ThemeButton className="-mr-2.5 hover:bg-card" /></div>
+          <div className="flex items-center max-sm:ml-auto">{(home || at === '/work/canvases/try') && <Here />}<ThemeButton className="-mr-2.5 hover:bg-card" /></div>
         </div>
       </header>
     </ViewTransition>
