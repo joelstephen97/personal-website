@@ -5,7 +5,8 @@ import { links, parts, tools, uses, type PartId, type Tool, type Use } from '@/c
 import { cn } from '@/lib/cn'
 import { columns } from '@/lib/canvas/layout'
 import type { Plan } from '@/lib/canvas/stage'
-import { useJob } from '@/lib/job'
+import { fromLink } from '@/lib/ask/job'
+import { setJob, useJob, type Job } from '@/lib/job'
 import { useOnSeen } from '@/lib/seen'
 import { wait } from '@/lib/wait'
 import { Logo } from '@/components/brand/logos'
@@ -13,12 +14,15 @@ import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components
 import { Card } from '@/components/canvas/card'
 import { Glide } from '@/components/site/glide'
 import { Lead, Title } from '@/components/site/text'
+import { Match } from './match'
 
 const icon: Record<PartId, LucideIcon> = { screen: Monitor, live: Radio, api: Server, data: Database, ai: BrainCircuit, vision: Eye, ship: PackageCheck }
 const col = Object.fromEntries(parts.map((p) => [p.id, p.col])) as Record<PartId, number>
 const LAST = Math.max(...parts.map((p) => p.col))
 const plan: Plan = ({ W, box, boxes }) => columns(boxes(...parts.map((p) => p.id)), links, { x: 0, y: 0, across: (W - box('screen').w * 4) / 3, between: 14 })
 const touches = (u: Use, id: PartId) => parts.find((p) => p.id === id)!.tools.some((t) => u.on.includes(t))
+
+const toolsOf = (j: Job) => j.used.flatMap((u) => u.tool ?? [])
 
 type Tip = { tool: Tool; x: number; y: number; below: boolean }
 
@@ -32,7 +36,7 @@ export function Skills() {
   const runs = useRef(0)
   const opened = useRef<Promise<void> | null>(null)
 
-  const all: Use[] = job ? [{ id: 'job', name: 'Your job', hue: 'var(--person)', text: job.missing.length ? `The tools your job names that I have used. Not here: ${job.missing.join(', ')}.` : 'The tools your job names that I have used.', on: job.have }, ...uses] : uses
+  const all: Use[] = job ? [{ id: 'job', name: 'Your job', hue: 'var(--person)', text: 'The tools your job names that I have used.', on: toolsOf(job) }, ...uses] : uses
   const use = all.find((u) => u.id === pick) ?? uses[0]!
   const on = new Set(use.on)
 
@@ -64,9 +68,21 @@ export function Skills() {
       }
       await wait(320)
     })()
-    void opened.current.then(() => light(job ? { id: 'job', name: 'Your job', hue: 'var(--person)', text: '', on: job.have } : uses[0]!))
+    void opened.current.then(() => light(job ? { id: 'job', name: 'Your job', hue: 'var(--person)', text: '', on: toolsOf(job) } : uses[0]!))
   }, 0.2)
 
+  // Someone may come with a link to a match. It holds names of tools, and nothing from the post.
+  useEffect(() => {
+    const look = () => {
+      const found = fromLink(location.hash)
+      if (!found) return
+      setJob(found)
+      document.getElementById('skills')?.scrollIntoView({ behavior: 'instant' })
+    }
+    look()
+    addEventListener('hashchange', look)
+    return () => removeEventListener('hashchange', look)
+  }, [])
   // A job pasted into the question box lights up here too.
   const shown = useRef(job)
   useEffect(() => {
@@ -75,7 +91,7 @@ export function Skills() {
     const go = async () => {
       while (!opened.current) await wait(120)
       await opened.current
-      await light({ id: 'job', name: 'Your job', hue: 'var(--person)', text: '', on: job.have })
+      await light({ id: 'job', name: 'Your job', hue: 'var(--person)', text: '', on: toolsOf(job) })
     }
     void go()
   }, [job, light])
@@ -103,6 +119,7 @@ export function Skills() {
       <div ref={box} className="relative pt-5 pb-12 wide:pt-8 wide:pb-11">
         <Title level={2}>What I work with</Title>
         <Lead className="wide:max-w-[58rem]">My tools, as one working system. Pick a project, or point at a tool, to see where I used it.</Lead>
+        {job && <Match of={job} />}
         <div className="mt-6 wide:mt-4 wide:flex wide:items-center wide:gap-7">
           <div className="flex shrink-0 flex-wrap gap-1.5" role="group" aria-label="Show what a project used">
             {all.map((u) => {

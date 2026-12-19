@@ -96,33 +96,35 @@ const list = (words: string[]) => new Intl.ListFormat('en', { type: 'conjunction
 
 function Found({ text, answer, onBack }: Result & { onBack: () => void }) {
   const router = useRouter()
-  const { ids, have, missing, job, by } = answer
+  const { ids, missing, job, by, match, personal } = answer
+  const used = match?.used ?? [], near = match?.near ?? []
   const none = !ids.length
   const gone = missing.length ? `${list(missing)} ${missing.length > 1 ? "aren't" : "isn't"} shown here.` : ''
   return (
     <div className="swap flex min-w-0 flex-col px-3 pt-2 pb-1 text-[.875rem] leading-[1.35rem]" role="status">
       {job ? (
         <>
-          <p className="font-[640]">{have.length ? `${have.length} of the tools it names ${have.length > 1 ? 'are' : 'is'} in my stack` : 'It names no tools I recognise'}</p>
-          <ul className="my-2 flex max-h-[3.4rem] flex-wrap gap-1.5 overflow-hidden">{have.map((t) => <li key={t} className="tag text-foreground">{t}</li>)}</ul>
-          {gone && <p className="line-clamp-2 text-muted-foreground">{gone}</p>}
+          <p className="font-[640]">{used.length ? `I have used ${used.length} of the ${used.length + near.length + missing.length} tools it names` : near.length + missing.length ? 'I have not used the tools it names' : 'It names no tools I recognise'}</p>
+          <ul className="my-2 flex max-h-[3.4rem] flex-wrap gap-1.5 overflow-hidden">{used.map((u) => <li key={u.name} className="tag text-foreground">{u.name}</li>)}</ul>
+          {near.length > 0 && <p className="truncate text-muted-foreground">Something close to {list(near.map((n) => n.name))}.</p>}
+          {gone && <p className="truncate text-muted-foreground">{gone}</p>}
         </>
       ) : (
         <>
           <p className="truncate font-[640]">{text}</p>
           <p className="mt-1 text-muted-foreground">
-            {none ? <>{gone || "That isn't shown here."} <a href={`mailto:${site.email}`} className="link font-[600] text-foreground">Email me</a> and I'll answer it myself.</> : <>{gone} On the canvas: {list(ids.map((id) => facts[id].title))}.</>}
+            {none ? <>{personal ? 'That is better by email.' : gone || "That isn't shown here."} <a href={`mailto:${site.email}`} className="link font-[600] text-foreground">Email me</a> and I'll answer it myself.</> : <>{gone} On the canvas: {list(ids.map((id) => facts[id].title))}.</>}
           </p>
           {!none && <p className="mt-1 text-[.8125rem] text-faint">{by === 'ai' ? 'Chosen by AI from facts I wrote.' : 'Matched by keyword to facts I wrote.'}</p>}
         </>
       )}
       <div className="mt-auto flex items-center gap-2 pt-2">
         <Button size="sm" variant="ghost" onClick={onBack} className="-ml-2 px-2.5"><ArrowLeft />Ask something else</Button>
-        {job && have.length > 0 && (
+        {match && used.length + near.length > 0 && (
           <Button size="sm" onClick={() => {
-            setJob({ have, missing })
+            setJob(match)
             router.push('/experience#skills', { transitionTypes: ['nav-forward'] })
-          }}>See them in my stack</Button>
+          }}>See where I used them</Button>
         )}
       </div>
     </div>

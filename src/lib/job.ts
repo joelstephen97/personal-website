@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react'
-import type { Tool } from '@/content/skills'
+import type { Match } from './ask/job'
 
 /** The job post someone pasted, shared between the question box and the skills. It never leaves the page. */
-export type Job = { have: Tool[]; missing: string[] }
+export type Job = Match
 
 let job: Job | null = null
 const listeners = new Set<() => void>()

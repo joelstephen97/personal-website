@@ -54,7 +54,7 @@ Nice to have: Kubernetes, Go, GraphQL, AWS. You will mentor junior engineers.`
   const r = reply(post)
   it('is recognised as a job', () => expect(r.job).toBe(true))
   it('lists what matches', () => expect(r.have).toEqual(expect.arrayContaining(['React', 'TypeScript', 'Next.js', 'Python', 'FastAPI', 'GraphQL', 'AWS'])))
-  it('lists what does not', () => expect(r.missing).toEqual(['Kubernetes', 'Go']))
+  it('lists what does not', () => expect([r.missing, r.match!.near.map((n) => n.name)]).toEqual([['Go'], ['Kubernetes']]))
   it('never mistakes JavaScript for Java, or a verb for a language', () => {
     expect(reply('You know JavaScript and are ready to go').missing).toEqual([])
   })
@@ -84,7 +84,10 @@ Design, build and ship features with the team.`
   it('finds every tool that is named, however it is spelled', () => {
     expect(reply(post).have.toSorted()).toEqual(['Django', 'Evaluation', 'FastAPI', 'Kafka', 'Next.js', 'PostgreSQL', 'Python', 'RAG', 'React', 'Redis', 'TypeScript'])
   })
-  it('says which are not here', () => expect(reply(post).missing).toEqual(expect.arrayContaining(['Kubernetes', 'Terraform'])))
+  it('says which are not here, and which are close', () => {
+    expect(reply(post).missing).toContain('Terraform')
+    expect(reply(post).match!.near.map((n) => n.name)).toContain('Kubernetes')
+  })
   it('counts only what is named, not what it implies', () => {
     expect(reply('We build LLM products on SQL and NoSQL databases.\nOur services are event-driven and real-time, with computer vision and text-to-speech.').have).toEqual([])
   })

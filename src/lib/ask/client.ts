@@ -9,7 +9,7 @@ export type Answer = Reply & { by: 'ai' | 'words' }
  */
 export async function ask(text: string, ai: boolean): Promise<Answer> {
   const plain: Answer = { ...reply(text), by: 'words' }
-  if (!ai || plain.job) return plain
+  if (!ai || plain.job || plain.personal) return plain
   try {
     const res = await fetch('/api/ask', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ q: text }), signal: AbortSignal.timeout(5000) })
     if (!res.ok) return plain

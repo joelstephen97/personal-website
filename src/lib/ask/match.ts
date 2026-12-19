@@ -1,11 +1,14 @@
 import { facts, questions, type FactId } from '@/content/facts'
-import { elsewhere, tools, type Tool } from '@/content/skills'
+import { elsewhere, related, tools, type Tool } from '@/content/skills'
+import { readJob, type Match } from './job'
 
 /**
  * Answers a question without any AI, in the browser, instantly.
  * It can only pick facts that are already written, so it can never claim something that isn't true.
  */
-export type Reply = { ids: FactId[]; missing: string[]; have: Tool[]; job: boolean }
+/** `match` is there for a job post. `personal` is something to settle in an email, not on a web page. */
+export type Reply = { ids: FactId[]; missing: string[]; have: Tool[]; job: boolean; match?: Match; personal?: boolean }
+const PERSONAL = /\b(?:salar(?:y|ies)|compensation|day rate|hourly rate|expected pay|notice period|start date|availab(?:le|ility)|visas?|sponsorship|relocat(?:e|ion|ing))\b/i
 
 const same: [RegExp, string][] = [
   [/real[\s-]?time/g, 'realtime'], [/front[\s-]?end/g, 'frontend'], [/back[\s-]?end/g, 'backend'], [/full[\s-]?stack/g, 'fullstack'],
@@ -55,12 +58,17 @@ export function rank(text: string, most = 3): FactId[] {
 export const isJob = (text: string) => text.length > 180 || (text.length > 90 && /\n/.test(text.trim()))
 
 export function reply(text: string): Reply {
-  const job = isJob(text)
+  if (isJob(text)) {
+    const match = readJob(text)
+    return { ids: rank(text), missing: match.gone.map((g) => g.name), have: match.used.flatMap((u) => u.tool ?? []), job: true, match }
+  }
+  const job = false
   const have = (Object.keys(tools) as Tool[]).filter((t) => tools[t].find.test(text))
-  const missing = Object.keys(elsewhere).filter((t) => elsewhere[t]!.test(text))
+  const missing = [...Object.keys(related).filter((t) => related[t]!.find.test(text)), ...Object.keys(elsewhere).filter((t) => elsewhere[t]!.test(text))]
   const known = questions.find((q) => tidy(q.q) === tidy(text.trim()))
   if (known) return { ids: known.ids, missing: [], have, job }
+  if (PERSONAL.test(text)) return { ids: [], missing: [], have: [], job, personal: true }
   // Asked only about something that isn't here, the honest answer is no.
-  if (!job && missing.length && !have.length) return { ids: [], missing, have, job }
+  if (missing.length && !have.length) return { ids: [], missing, have, job }
   return { ids: rank(text), missing, have, job }
 }
