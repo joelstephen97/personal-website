@@ -35,6 +35,10 @@ On a narrow screen the same cards sit in normal page flow and the engine only dr
 
 **The content lives in `src/content`.** Every page, the structured data, the sitemap, the share pictures and `/llms.txt` are built from it. To add a page, add an entry to `pages.ts`; the tests check its title, its description, its links and what it leaves out. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
 
+## Publishing
+
+A push to `main` publishes everything. Vercel builds the site, and GitHub Actions (`.github/workflows/ci.yml`) runs the checks, publishes the Worker in `live/` to Cloudflare, then makes sure a visitor can connect. Pull requests only run the checks. It needs two repository secrets: `CLOUDFLARE_API_TOKEN`, made from Cloudflare's "Edit Cloudflare Workers" template, and `CLOUDFLARE_ACCOUNT_ID`.
+
 ## Keyboard
 
 Tab reaches a canvas. Arrow keys walk between its cards, and Alt with an arrow key moves the card you're on.

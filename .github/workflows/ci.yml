@@ -1,0 +1,95 @@
+name: CI
+
+# Vercel builds and publishes the site by itself on every push to main.
+# This checks the code, and publishes the live-visitors Worker to Cloudflare.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Check the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+
+  worker:
+    name: Check the Worker
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: live/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-workspace
+        working-directory: live
+      - run: pnpm typecheck
+        working-directory: live
+      - run: pnpm exec wrangler deploy --dry-run
+        working-directory: live
+
+  cloudflare:
+    name: Publish the Worker
+    needs: [site, worker]
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Never two at once, and never stop one half way.
+    concurrency:
+      group: cloudflare
+      cancel-in-progress: false
+    environment:
+      name: Cloudflare
+      url: https://site-live.joelstephen.workers.dev
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: live/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile --ignore-workspace
+        working-directory: live
+      - name: Publish
+        working-directory: live
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::The CLOUDFLARE_API_TOKEN secret is missing, so the Worker was not published."
+            exit 1
+          fi
+          pnpm exec wrangler deploy --message "${GITHUB_SHA::7}"
+      - name: Make sure a visitor can connect
+        run: |
+          for i in 1 2 3 4 5; do
+            code=$(curl -s --http1.1 -m 5 -o /dev/null -w '%{http_code}' \
+              -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
+              -H "Sec-WebSocket-Key: $(openssl rand -base64 16)" -H 'Origin: https://joelstephen.vercel.app' \
+              https://site-live.joelstephen.workers.dev/live || true)
+            echo "Try $i: $code"
+            [ "$code" = 101 ] && exit 0
+            sleep 3
+          done
+          echo "::error::The Worker was published but does not accept connections."
+          exit 1
