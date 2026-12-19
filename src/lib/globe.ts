@@ -1,3 +1,4 @@
+import { emirates } from '@/content/emirates'
 import { land, type Land } from '@/content/land'
 import { run } from './canvas/loop'
 
@@ -6,55 +7,75 @@ import { run } from './canvas/loop'
  * Plain WebGL: every dot is one point, and the graphics card does all of the moving. Nothing is drawn while nothing moves.
  */
 const DEG = Math.PI / 180
-export const ABU_DHABI = { lon: 54.377, lat: 24.453 }
-export const DUBAI = { lon: 55.271, lat: 25.205 }
-type Place = { lon: number; lat: number }
+/** The middle of Abu Dhabi island, and of the city of Dubai, as OpenStreetMap has them. */
+export const ABU_DHABI = { lon: 54.3941, lat: 24.4688 }
+export const DUBAI = { lon: 55.2924, lat: 25.2647 }
+export type Place = { lon: number; lat: number }
 
-/** What the camera sees. `r` is the radius of the earth in pixels, `x` and `y` its middle on the canvas, and `curl` goes from flat paper (0) to a ball (1). */
-export type View = { lon: number; lat: number; r: number; x: number; y: number; curl: number }
-export type Colours = { dot: string; land: string; here: string }
+/** What the camera sees. `r` is the radius of the earth in pixels, `x` and `y` its middle on the canvas, `curl` goes from flat paper (0) to a ball (1), and `glass` says how far the magnifier is open. */
+export type View = { lon: number; lat: number; r: number; x: number; y: number; curl: number; glass: number }
+export type Colours = { dot: string; land: string; here: string; there: string }
+/** A round piece of the canvas that shows one place much closer: its middle, its size, and the radius of the earth inside it. */
+export type Glass = Place & { x: number; y: number; size: number; r: number }
 
 /* ---- The dots ---- */
 
-const open = (g: Land) => {
-  const bits = Uint8Array.from(atob(g.bits), (c) => c.charCodeAt(0))
-  return (lon: number, lat: number) => {
-    const c = Math.floor((lon - g.lon) / g.step), r = Math.floor((lat - g.lat) / g.step)
-    if (c < 0 || r < 0 || c >= g.cols || r >= g.rows) return false
-    const i = r * g.cols + c
-    return Boolean((bits[i >> 3]! >> (i & 7)) & 1)
+/** Unpacks the runs: 0 is sea, 1 land, 2 the emirate of Abu Dhabi, 3 the emirate of Dubai, 4 Abu Dhabi island. */
+export function cells(g: Land) {
+  const bytes = Uint8Array.from(atob(g.runs), (c) => c.charCodeAt(0)), out = new Uint8Array(g.cols * g.rows)
+  for (let i = 0, at = 0; i < bytes.length;) {
+    const kind = bytes[i]! & 7
+    let n = bytes[i++]! >> 3
+    if (n === 31) {
+      n = bytes[i]! | (bytes[i + 1]! << 8)
+      i += 2
+    }
+    out.fill(kind, at, at + n)
+    at += n
+  }
+  return out
+}
+/** What lies at a place, according to one of the grids. */
+export function lookup(g: Land) {
+  const kinds = cells(g)
+  return ({ lon, lat }: Place) => {
+    const c = Math.floor((lon - g.lon) / g.wide), r = Math.floor((lat - g.lat) / g.step)
+    return c < 0 || r < 0 || c >= g.cols || r >= g.rows ? 0 : kinds[r * g.cols + c]!
   }
 }
-/** Each dot is a longitude, a latitude, and 0 for sea, 1 for land or 2 for the country I live in. */
+/** Each dot is a longitude, a latitude and a kind. */
 function dots() {
-  const onLand = open(land.world), onRegion = open(land.region), onGulf = open(land.gulf), home = open(land.uae)
-  const kind = (is: boolean, lon: number, lat: number) => (home(lon, lat) ? 2 : is ? 1 : 0)
   // Spread like the seeds of a sunflower, so the poles are no more crowded than the equator.
-  const world: number[] = [], N = 26_000, turn = Math.PI * (3 - Math.sqrt(5))
+  const at = lookup(land.world), world: number[] = [], N = 26_000, turn = Math.PI * (3 - Math.sqrt(5))
   for (let i = 0; i < N; i++) {
-    const lat = Math.asin(1 - (2 * (i + 0.5)) / N) / DEG, lon = (((i * turn) / DEG + 180) % 360) - 180
-    const is = onLand(lon, lat)
-    if (is || i % 3 === 0) world.push(lon, lat, kind(is, lon, lat))
+    const lat = Math.asin(1 - (2 * (i + 0.5)) / N) / DEG, lon = (((i * turn) / DEG + 180) % 360) - 180, kind = at({ lon, lat })
+    if (kind || i % 3 === 0) world.push(lon, lat, kind)
   }
-  // Nearer the ground the dots stand in rows, like the paper they came from.
-  const grid = (g: Land, on: (lon: number, lat: number) => boolean) => {
-    const out: number[] = []
-    for (let r = 0; r < g.rows; r++) {
-      const lat = g.lat + (r + 0.5) * g.step, step = g.step / Math.cos(lat * DEG), first = Math.ceil((g.lon - ABU_DHABI.lon) / step)
-      for (let lon = ABU_DHABI.lon + first * step; lon < g.lon + g.cols * g.step; lon += step) out.push(lon, lat, kind(on(lon, lat), lon, lat))
+  // Nearer the ground the dots stand in rows, like the paper they came from. The sea needs only a few of them.
+  const grid = (g: Land, sea = 3) => {
+    const kinds = cells(g), out: number[] = []
+    for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
+      const kind = kinds[r * g.cols + c]!
+      if (kind || (r % sea === 0 && c % sea === 0)) out.push(g.lon + (c + 0.5) * g.wide, g.lat + (r + 0.5) * g.step, kind)
     }
     return out
   }
-  return [world, grid(land.region, onRegion), grid(land.gulf, onGulf)].map((l) => new Float32Array(l))
+  return [world, grid(land.region, 1), grid(land.gulf, 2), grid(emirates.both), grid(emirates.shore), [...grid(emirates.abuDhabi), ...grid(emirates.dubai)]].map((l) => new Float32Array(l))
 }
-/** Pixels between neighbouring dots, per pixel of radius, in each level. */
-const GAPS = [Math.sqrt((4 * Math.PI) / 26_000), land.region.step * DEG, land.gulf.step * DEG]
+/** The distance between neighbouring dots in each level, as a share of the radius. */
+const GAPS = [Math.sqrt((4 * Math.PI) / 26_000), ...[land.region, land.gulf, emirates.both, emirates.shore, emirates.abuDhabi].map((g) => g.step * DEG)]
 const ramp = (a: number, b: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - a) / (b - a)))
   return t * t * (3 - 2 * t)
 }
+/** Where each level comes in: the radius at which it starts to show, and at which it is all there. */
+const STEPS = [[0, 0], [700, 1500], [1500, 2500], [2600, 4000], [16_000, 24_000], [26_000, 39_000]] as const
 /** One level fades into the next. This is the level of detail I use on large canvases, on a planet. */
-const strength = (r: number) => [1 - ramp(900, 2400, r), ramp(700, 1700, r) * (1 - ramp(4200, 8200, r)), ramp(3000, 6500, r)]
+export const strength = (r: number) => STEPS.map(([from, full], i) => {
+  const next = STEPS[i + 1]
+  // A level leaves a little after the next has started, so there is never a thin moment in between.
+  return (i ? ramp(from, full, r) : 1) * (next ? 1 - ramp(next[0] * 1.15, next[1] * 1.15, r) : 1)
+})
 
 /* ---- The drawing ---- */
 
@@ -62,11 +83,11 @@ const VERTEX = `#version 300 es
 precision highp float;
 in vec3 spot;
 uniform vec2 size, middle;
-uniform float radius, curl, width, level;
+uniform float radius, curl, width, level, near;
 uniform vec2 eye;
 uniform vec3 sun;
 uniform ivec2 paper;
-uniform vec3 ink, ground, here;
+uniform vec3 ink, ground, here, there;
 out vec4 colour;
 void main() {
   float lon = radians(spot.x - eye.x), lat = radians(spot.y), tilt = radians(eye.y);
@@ -90,19 +111,24 @@ void main() {
   // Real daylight, for this very minute. It matters less and less on the way down.
   float n = radians(spot.x), day = smoothstep(-.12, .22, dot(vec3(cos(lat) * cos(n), cos(lat) * sin(n), sin(lat)), sun));
   float lit = mix(1., mix(.42, 1., day), level);
-  float strong = spot.z > .5 ? 1. : .3;
-  vec3 c = spot.z > 1.5 ? here : spot.z > .5 ? ground : ink;
+  // The island I live on stands out from the rest of its emirate.
+  float strong = spot.z > 3.5 ? 1. : spot.z > 1.5 ? mix(1., .62, near) : spot.z > .5 ? .62 : .3;
+  vec3 c = spot.z > 3.5 ? here : spot.z > 2.5 ? there : spot.z > 1.5 ? here : spot.z > .5 ? ground : ink;
   float a = strong * lit * mix(.1, 1., front);
   colour = vec4(mix(ink, c, t), mix(first * .75, a, t));
   gl_PointSize = width * mix(1., spot.z > .5 ? 1. : .72, t);
 }`
 
 const FRAGMENT = `#version 300 es
-precision mediump float;
+precision highp float;
 in vec4 colour;
 uniform float fade;
+// The magnifier: its middle and radius, and whether this is the drawing inside it or the one around it.
+uniform vec3 glass;
+uniform float inside;
 out vec4 result;
 void main() {
+  if (glass.z > 0. && (distance(gl_FragCoord.xy, glass.xy) < glass.z) != (inside > .5)) discard;
   float d = length(gl_PointCoord - .5);
   float a = colour.a * fade * (1. - smoothstep(.36, .5, d));
   result = vec4(colour.rgb * a, a);
@@ -144,7 +170,7 @@ export function painter(canvas: HTMLCanvasElement) {
   gl.enable(gl.BLEND)
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
   const at = (name: string) => gl.getUniformLocation(program, name)
-  const u = { size: at('size'), middle: at('middle'), radius: at('radius'), curl: at('curl'), width: at('width'), level: at('level'), eye: at('eye'), sun: at('sun'), paper: at('paper'), ink: at('ink'), ground: at('ground'), here: at('here'), fade: at('fade') }
+  const u = { size: at('size'), middle: at('middle'), radius: at('radius'), curl: at('curl'), width: at('width'), level: at('level'), eye: at('eye'), sun: at('sun'), paper: at('paper'), ink: at('ink'), ground: at('ground'), here: at('here'), there: at('there'), near: at('near'), fade: at('fade'), glass: at('glass'), inside: at('inside') }
   const spot = gl.getAttribLocation(program, 'spot')
   const levels = dots().map((data) => {
     const vao = gl.createVertexArray()
@@ -156,14 +182,31 @@ export function painter(canvas: HTMLCanvasElement) {
     return { vao, n: data.length / 3 }
   })
   gl.uniform3f(u.sun, ...sunlight())
+  const scene = (v: View, inside: 0 | 1, dpr: number) => {
+    gl.uniform1f(u.inside, inside)
+    gl.uniform2f(u.middle, v.x, v.y)
+    gl.uniform2f(u.eye, v.lon, v.lat)
+    gl.uniform1f(u.radius, v.r)
+    gl.uniform1f(u.curl, v.curl)
+    gl.uniform1f(u.near, ramp(20_000, 50_000, v.r))
+    strength(v.r).forEach((fade, i) => {
+      if (fade < 0.01) return
+      gl.uniform1f(u.fade, fade)
+      gl.uniform1f(u.level, i ? 0 : 1)
+      gl.uniform1f(u.width, dpr * Math.min(5.5, Math.max(1.8, v.r * GAPS[i]! * (i > 2 ? 0.6 : 0.42))))
+      gl.bindVertexArray(levels[i]!.vao)
+      gl.drawArrays(gl.POINTS, 0, levels[i]!.n)
+    })
+  }
 
   return {
     colour(c: Colours) {
       gl.uniform3f(u.ink, ...rgb(c.dot))
       gl.uniform3f(u.ground, ...rgb(c.land))
       gl.uniform3f(u.here, ...rgb(c.here))
+      gl.uniform3f(u.there, ...rgb(c.there))
     },
-    draw(v: View) {
+    draw(v: View, glass?: Glass) {
       const dpr = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight
       if (!w || !h) return
       if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
@@ -174,19 +217,11 @@ export function painter(canvas: HTMLCanvasElement) {
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.uniform2f(u.size, w, h)
-      gl.uniform2f(u.middle, v.x, v.y)
-      gl.uniform2f(u.eye, v.lon, v.lat)
-      gl.uniform1f(u.radius, v.r)
-      gl.uniform1f(u.curl, v.curl)
       gl.uniform2i(u.paper, Math.ceil(w / 24), Math.ceil(h / 24))
-      strength(v.r).forEach((fade, i) => {
-        if (fade < 0.01) return
-        gl.uniform1f(u.fade, fade)
-        gl.uniform1f(u.level, i ? 0 : 1)
-        gl.uniform1f(u.width, dpr * Math.min(5.5, Math.max(1.8, v.r * GAPS[i]! * 0.42)))
-        gl.bindVertexArray(levels[i]!.vao)
-        gl.drawArrays(gl.POINTS, 0, levels[i]!.n)
-      })
+      const size = glass ? glass.size * v.glass : 0
+      gl.uniform3f(u.glass, (glass?.x ?? 0) * dpr, (h - (glass?.y ?? 0)) * dpr, size * dpr)
+      scene(v, 0, dpr)
+      if (glass && size > 1) scene({ ...v, ...glass, curl: 1 }, 1, dpr)
     },
     // Browsers allow only a few of these at once, so it is given back, but only once the canvas has really left the page.
     stop: () => void setTimeout(() => canvas.isConnected || gl.getExtension('WEBGL_lose_context')?.loseContext()),

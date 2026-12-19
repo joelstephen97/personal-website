@@ -27,3 +27,6 @@ docs/superpowers
 CLAUDE.md
 AGENTS.md
 .claude
+
+# Map data, downloaded by scripts/build-land.mjs
+scripts/.cache

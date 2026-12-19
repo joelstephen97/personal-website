@@ -12,3 +12,15 @@ export const stops: Record<'ad' | 'dxb', Stop[]> = {
     { id: 'bits', title: 'BITS Pilani Dubai Campus', by: 'Computer Science Engineering (Hons)', when: '2015 to 2019', icon: 'degree', to: '/experience#education' },
   ],
 }
+
+/** Names on the map, read up close. Each one lies on its island, or in the water beside it where it would hide the shape. */
+export type Label = { name: string; lon: number; lat: number; of: 'ad' | 'dxb' }
+export const labels: Label[] = [
+  { name: 'Al Reem', lon: 54.4087, lat: 24.4925, of: 'ad' },
+  { name: 'Saadiyat', lon: 54.425, lat: 24.566, of: 'ad' },
+  { name: 'Yas', lon: 54.603, lat: 24.515, of: 'ad' },
+  { name: 'Al Jubail', lon: 54.4958, lat: 24.5252, of: 'ad' },
+  { name: 'Hudayriyat', lon: 54.3921, lat: 24.3771, of: 'ad' },
+  { name: 'Palm Jumeirah', lon: 55.085, lat: 25.15, of: 'dxb' },
+  { name: 'The World', lon: 55.115, lat: 25.262, of: 'dxb' },
+]

@@ -247,7 +247,7 @@
   /* ---- The globe ---- */
   .halo { position: absolute; left: -100px; top: -100px; width: 200px; height: 200px; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle closest-side, color-mix(in oklab, var(--ai) 9%, transparent) 55%, color-mix(in oklab, var(--ai) 24%, transparent) 99%, transparent 100%); box-shadow: 0 0 16px color-mix(in oklab, var(--ai) 26%, transparent); }
   /* The dots make room for the words and the menu. */
-  .sheet-map { mask-image: linear-gradient(90deg, rgb(0 0 0 / .1) 27%, #000 38%), linear-gradient(rgb(0 0 0 / .2) 3.5rem, #000 7rem); mask-composite: intersect; }
+  .sheet-map { mask-image: linear-gradient(90deg, rgb(0 0 0 / .1) 22%, #000 29%), linear-gradient(rgb(0 0 0 / .2) 3.5rem, #000 7rem); mask-composite: intersect; }
   @media (width < 75rem) { .sheet-map { mask-image: linear-gradient(#000 80%, transparent); } }
   /* Pins pop up at full strength. Fading in would leave their names too faint to read for a moment. */
   .pinpoint { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; }
@@ -258,6 +258,18 @@
   .pinpoint > i { position: absolute; left: -.375rem; top: -.375rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--hue); }
   .pinpoint > i:first-child { background: transparent; }
   .pinpoint > b { position: absolute; right: .875rem; top: -.875rem; padding: .25rem .625rem; border-radius: 999px; font-size: .875rem; font-weight: 640; white-space: nowrap; color: var(--ink); background: var(--node); box-shadow: var(--lift-1); }
+  /* A name that stands off the coast, with a line to its pin, so it hides none of the land. */
+  .pinpoint > .led { right: 11.5rem; }
+  .pinpoint > .led::after { content: ""; position: absolute; left: 100%; top: 50%; width: 11rem; height: 1.5px; background: var(--hue); }
+  /* Names lie on the map, right on their islands. */
+  .place-name { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .35s; }
+  .place-name[data-on] { opacity: 1; }
+  .place-name > b { position: absolute; translate: -50% -50%; padding: .125rem .5rem; border-radius: 999px; font-size: .84375rem; font-weight: 620; white-space: nowrap; color: var(--ink); background: color-mix(in oklab, var(--bg) 86%, transparent); }
+  /* The magnifier. What is inside it is drawn by the globe; this is its rim, and a button. */
+  .lens { position: absolute; left: 0; top: 0; visibility: hidden; border-radius: 50%; cursor: zoom-in; outline: none; box-shadow: 0 0 0 2.5px var(--person), 0 0 0 7px color-mix(in oklab, var(--person) 20%, transparent), var(--lift-2); transition: box-shadow .25s; }
+  .lens:hover, .lens:focus-visible { box-shadow: 0 0 0 3.5px var(--person), 0 0 0 11px color-mix(in oklab, var(--person) 30%, transparent), var(--lift-2); }
+  .lens > .pinpoint { left: 50%; top: 50%; }
+  .lens-name { position: absolute; left: 50%; bottom: -.75rem; translate: -50% 0; padding: .1875rem .75rem; border-radius: 999px; font-size: .84375rem; font-weight: 660; white-space: nowrap; color: var(--node); background: var(--person); }
   /* On the way to the map, everything flies off the paper, away from what was pressed. */
   html[data-leaving] #top .node > *, html[data-leaving] #top [data-off] { translate: var(--ox, 0) var(--oy, 0); rotate: 8deg; scale: .7; opacity: 0; transition: translate .62s var(--wait, 0s) cubic-bezier(.6, -.1, .9, .5), rotate .62s var(--wait, 0s) ease-in, scale .62s var(--wait, 0s) ease-in, opacity .3s calc(var(--wait, 0s) + .26s) !important; }
   html[data-leaving] :is(#top .wires, #top .hand, .guests, footer) { opacity: 0; transition: opacity .2s; }
