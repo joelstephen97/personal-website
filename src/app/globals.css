@@ -1,0 +1,253 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 48rem;
+  /* From here up there is room for a real canvas. Below it, cards sit in page flow. Stage uses the same width. */
+  --breakpoint-wide: 75rem;
+}
+@theme inline {
+  --font-sans: var(--font-canvas), system-ui, sans-serif;
+  --color-background: var(--bg); --color-foreground: var(--ink);
+  --color-card: var(--node); --color-muted-foreground: var(--ink-2); --color-faint: var(--ink-3);
+  --color-primary: var(--ink); --color-primary-foreground: var(--bg);
+  --color-accent: var(--well); --color-accent-foreground: var(--ink);
+  --color-border: var(--line); --color-ring: var(--ai);
+  --color-person: var(--person); --color-ai: var(--ai); --color-well: var(--well); --color-on: var(--node);
+}
+
+/* Palette: cool paper by day, deep ink by night, and six signal colours.
+   Picked for contrast and to stay apart for colour-blind viewers, not only by eye. */
+:root {
+  color-scheme: light;
+  --person: oklch(.578 .185 38); --ai: oklch(.48 .2 267);
+  --pd: oklch(.565 .22 348); --wc: oklch(.5 .085 215); --sf: oklch(.64 .135 72); --ss: oklch(.59 .13 158);
+  --bg: oklch(.957 .009 262); --node: #fff; --well: oklch(.968 .008 262); --line: oklch(.25 .05 264 / .11); --line-2: oklch(.25 .05 264 / .18);
+  --ink: oklch(.235 .045 264); --ink-2: oklch(.45 .04 264); --ink-3: oklch(.51 .038 264); --dot: oklch(.25 .05 264 / .17); --edge: oklch(.75 .03 264);
+  --sheen: rgb(255 255 255 / .9); --shell-a: #fff; --shell-b: oklch(.988 .004 262); --plate: oklch(.98 .005 262); --sink: oklch(.25 .05 264 / .07); --hair: oklch(.25 .05 264 / .06);
+  --chip: #fff; --chip-line: oklch(.25 .05 264 / .15); --stop: oklch(.52 .2 22); --bad: #c9252d; --tint: 9%;
+  --lift-1: 0 0 0 1px oklch(.25 .05 264 / .07), 0 1px 2px oklch(.25 .05 264 / .06), 0 8px 18px -8px oklch(.25 .07 264 / .18);
+  --lift-2: 0 0 0 1px oklch(.25 .05 264 / .09), 0 4px 8px oklch(.25 .05 264 / .07), 0 28px 44px -14px oklch(.25 .07 264 / .34);
+
+  /* Real springs, sampled into curves. The same feel as the canvas engine. */
+  --spring: linear(0, .053, .176, .327, .481, .62, .738, .832, .903, .954, .988, 1.009, 1.02, 1.025, 1.025, 1.023, 1.019, 1.015, 1.012, 1.008, 1.006, 1.003, 1.002, 1.001, 1);
+  --bouncy: linear(0, .076, .252, .468, .678, .855, .987, 1.072, 1.115, 1.126, 1.115, 1.093, 1.065, 1.039, 1.017, 1.001, .99, .985, .984, .986, .989, .992, .995, .998, 1);
+  --soft: linear(0, .044, .144, .265, .389, .505, .606, .693, .763, .821, .866, .901, .927, .948, .963, .974, .982, .988, .992, .995, .997, .999, 1);
+  --gutter: clamp(1.25rem, 5vw, 2.5rem);
+}
+@media (width >= 75rem) { :root { --gutter: clamp(3rem, min(100vw, 97.5rem) * .0727 - 3.09rem, 4rem); } }
+.dark {
+  color-scheme: dark;
+  --person: oklch(.7 .185 38); --ai: oklch(.69 .155 264);
+  --pd: oklch(.7 .19 348); --wc: oklch(.79 .125 218); --sf: oklch(.84 .155 82); --ss: oklch(.83 .165 160);
+  --bg: oklch(.19 .03 264); --node: oklch(.258 .034 264); --well: oklch(.31 .036 264); --line: oklch(.92 .03 264 / .11); --line-2: oklch(.92 .03 264 / .2);
+  --ink: oklch(.968 .008 264); --ink-2: oklch(.79 .028 264); --ink-3: oklch(.71 .032 264); --dot: oklch(.85 .05 264 / .15); --edge: oklch(.47 .045 264);
+  --sheen: rgb(255 255 255 / .09); --shell-a: oklch(.285 .036 264); --shell-b: oklch(.25 .034 264); --plate: oklch(.17 .027 264); --sink: rgb(0 0 0 / .5); --hair: oklch(.92 .03 264 / .06);
+  --chip: oklch(.31 .036 264); --chip-line: oklch(.92 .03 264 / .17); --stop: oklch(.58 .21 20); --bad: #ff8a8f; --tint: 11%;
+  --lift-1: 0 0 0 1px oklch(.92 .03 264 / .07), 0 1px 2px rgb(0 0 0 / .35), 0 12px 22px -10px rgb(0 0 0 / .55);
+  --lift-2: 0 0 0 1px oklch(.92 .03 264 / .13), 0 6px 12px rgb(0 0 0 / .3), 0 34px 54px -16px rgb(0 0 0 / .75);
+}
+
+@layer base {
+  * { border-color: var(--line); }
+  html { background: var(--bg); scroll-padding-top: 1.5rem; -webkit-text-size-adjust: 100%; }
+  /* One dial for size. On a wide screen everything is in rem, so the whole page fits the window and text stays sharp. */
+  @media (width >= 75rem) {
+    html { font-size: min(1.18vw, clamp(14.4px, 2.0513vh, 21.6px)); scroll-padding-top: 0; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  body { margin: 0; font-family: var(--font-sans); font-synthesis: none; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  button, [role="button"], summary { cursor: pointer; }
+  button:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; }
+  ::selection { background: color-mix(in oklab, var(--ai) 28%, transparent); }
+  h1, h2, h3 { font-weight: inherit; }
+}
+
+@layer components {
+  /* ---- Page ---- */
+  .page { position: relative; overflow-x: clip; }
+  .wrap { width: 100%; max-width: 97.5rem; margin-inline: auto; padding-inline: var(--gutter); }
+  /* Each section keeps its layers to itself, so the one being dragged in can come in front as a whole. */
+  main > section { position: relative; z-index: 0; }
+
+  .dots { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle at center, var(--dot) 1px, transparent 1.4px); background-size: 24px 24px; }
+  /* The dots near the pointer glow. They hold still on the page while their window moves over them. */
+  .dots-near { position: absolute; left: 0; top: 0; width: 440px; height: 440px; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .3s; mask-image: radial-gradient(circle closest-side, black, transparent); }
+  .dots-near > i { position: absolute; inset: 0 -24px -24px 0; background-image: radial-gradient(circle at center, var(--ink-3) 1.3px, transparent 1.9px); background-size: 24px 24px; }
+  .ripples { position: absolute; left: 0; top: 0; pointer-events: none; }
+
+  /* ---- Canvas ---- */
+  .stage { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+  .node { position: relative; max-width: 100%; border-radius: 1.125rem; outline: none; }
+  .js .node { opacity: 0; }
+  .js .node:not([data-shown]) { pointer-events: none; }
+  .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; display: none; }
+  .js .wires { display: block; }
+  @media (width >= 75rem) {
+    .js .stage { display: block; pointer-events: none; }
+    .js .node { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .js .node[data-up] { cursor: grabbing; }
+  }
+  html[data-dragging], html[data-dragging] * { cursor: grabbing !important; }
+  .node:focus-visible { outline: none; }
+  .node:focus-visible > .card { outline: 2.5px solid var(--ai); outline-offset: 3px; }
+
+  .card { position: relative; display: flow-root; border-radius: 1.125rem; background: linear-gradient(var(--shell-a), var(--shell-b)); box-shadow: inset 0 1px 0 var(--sheen), inset 0 0 0 1px var(--hair), var(--lift-1); transition: box-shadow .28s var(--soft), opacity .25s; text-align: left; }
+  .node[data-up] > .card { box-shadow: inset 0 1px 0 var(--sheen), inset 0 0 0 1px var(--hair), var(--lift-2); }
+  .node[data-dim] > .card { opacity: .45; }
+  /* The edge of a card catches light where the pointer is. */
+  .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(8rem circle at var(--px, 50%) var(--py, 0%), var(--hue, var(--ink-2)), transparent); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .card:hover::after { opacity: 1; }
+  /* Lights up for a moment when a spark arrives. */
+  .glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 1.5px var(--hue), 0 0 1.5rem -.25rem var(--hue); }
+  .beam { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: appear .3s; }
+  .beam > * { height: 100%; }
+  /* A recessed screen. Its corner is the card's corner minus the margin. */
+  .plate { margin: 0 .375rem .375rem; border-radius: .75rem; overflow: hidden; background: color-mix(in oklab, var(--hue, var(--ink-2)) var(--tint), var(--plate)); box-shadow: inset 0 1px 2px var(--sink), inset 0 0 0 1px var(--hair); }
+  .lift { box-shadow: var(--lift-1); transition: box-shadow .28s var(--soft); }
+
+  .wire { --rest: color-mix(in oklab, var(--hue) 60%, var(--bg)); transition: opacity .2s; }
+  .wire path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .wire .line { stroke: var(--rest); stroke-width: .125rem; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; transition: stroke .25s, stroke-dashoffset .3s, opacity .15s .15s; }
+  .wire[data-drawn] .line { stroke-dashoffset: 0; opacity: 1; transition: stroke .25s, stroke-dashoffset .5s cubic-bezier(.3, .7, .2, 1), opacity .1s; }
+  .wire .stream { stroke: var(--node); stroke-width: .125rem; stroke-dasharray: 2 12; display: none; animation: stream .55s linear infinite; }
+  .wire .spark { stroke: var(--hue); stroke-width: .22rem; opacity: 0; }
+  .wire rect { fill: var(--rest); scale: 0; transition: fill .25s, scale .2s; }
+  .wire[data-drawn] rect { scale: 1; transition: fill .25s, scale .45s var(--bouncy); }
+  .wire[data-drawn] g:last-of-type rect { transition-delay: 0s, .4s; }
+  .wire[data-dim] { opacity: .2; }
+  .wire:is([data-lit], [data-live]) .line { stroke: var(--hue); }
+  .wire:is([data-lit], [data-live]) rect { fill: var(--hue); }
+  .wire:is([data-lit], [data-live])[data-drawn] .stream { display: block; }
+  @keyframes stream { to { stroke-dashoffset: -14; } }
+
+  .hand { position: absolute; left: 0; top: 0; z-index: 9999; pointer-events: none; transform-origin: 2px 2px; display: none; }
+  .js .hand { display: block; }
+  .hand > span { display: block; transform-origin: 2px 2px; opacity: 0; scale: .5; transition: opacity .2s, scale .35s var(--spring); }
+  .hand[data-on] > span { opacity: 1; scale: 1; }
+  .hand[data-on][data-press] > span { scale: .86; }
+
+  /* ---- Small parts ---- */
+  .tag { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 .5rem; border-radius: .4375rem; font-size: .78125rem; font-weight: 560; color: var(--ink-2); background: color-mix(in oklab, var(--hue, var(--ink-2)) var(--tint), var(--plate)); box-shadow: inset 0 0 0 1px var(--hair); }
+  .link { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .25em; text-decoration-color: var(--edge); transition: text-decoration-color .2s; }
+  .link:hover { text-decoration-color: currentColor; }
+  /* The work account carries my colour, so it never passes for the personal one. */
+  .work { background: color-mix(in oklab, var(--person) 10%, var(--node)); box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--person) 62%, transparent); transition: background-color .25s, box-shadow .25s; }
+  .work:hover { background: color-mix(in oklab, var(--person) 18%, var(--node)); box-shadow: inset 0 0 0 1.5px var(--person); }
+  .now { box-shadow: 0 0 0 2px var(--hue, var(--person)); animation: now 1.8s infinite cubic-bezier(.2, .6, .3, 1); }
+  @keyframes now { 0% { transform: none; opacity: .9; } 80%, 100% { transform: scale(1.65); opacity: 0; } }
+  @keyframes appear { from { opacity: 0; } }
+  @keyframes swap { from { opacity: 0; transform: translateY(.75rem); } }
+  .swap { animation: swap .45s var(--spring); }
+
+  /* A tool in the stack. Off: quiet. On: takes the project's colour, one just after another. */
+  .skill { display: flex; align-items: center; gap: .5rem; width: 100%; height: 2.75rem; padding: 0 .6875rem; border-radius: .5625rem; font-size: .90625rem; font-weight: 590; letter-spacing: -.008em; text-align: left; color: var(--ink-3); cursor: default; box-shadow: inset 0 0 0 1px transparent; transition: color .3s calc(var(--i) * 32ms), background-color .3s calc(var(--i) * 32ms), box-shadow .3s calc(var(--i) * 32ms); }
+  @media (width >= 75rem) { .skill { height: 2rem; padding: 0 .5rem; font-size: .84375rem; } }
+  .skill[data-on="true"] { color: var(--ink); background: color-mix(in oklab, var(--hue) 15%, var(--chip)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--hue) 42%, transparent); }
+  .skill[data-on="true"] svg { color: var(--hue); animation: pip .55s calc(var(--i) * 32ms) backwards var(--bouncy); }
+  .skill:hover, .skill:focus-visible { background: var(--chip); color: var(--ink); transition-delay: 0s; box-shadow: inset 0 0 0 1px var(--chip-line); }
+  .skill[data-on="true"]:hover { background: color-mix(in oklab, var(--hue) 26%, var(--chip)); }
+  @keyframes pip { from { transform: scale(.4) rotate(-14deg); } }
+
+  /* Content that opens by growing. On a narrow screen it keeps its height and only fades, so nothing below it moves. */
+  .grow { display: grid; grid-template-rows: 1fr; transition: opacity .3s; }
+  .grow > * { min-height: 0; }
+  .grow[data-open="false"] { opacity: 0; }
+  @media (width >= 75rem) {
+    .grow { transition: grid-template-rows .42s var(--soft), opacity .2s; }
+    .grow > * { overflow: hidden; }
+    .grow[data-open="false"] { grid-template-rows: 0fr; }
+    [data-measure] .grow { grid-template-rows: 1fr !important; transition: none; }
+  }
+
+  /* ---- Headings ---- */
+  .name { display: block; overflow: clip; padding: .04em .06em .14em; margin: -.04em -.06em -.14em; }
+  .name > span { display: inline-block; animation: letter .85s calc(var(--i) * 34ms) backwards var(--spring); }
+  @keyframes letter { from { transform: translateY(108%) rotate(9deg); } }
+  .title > span { display: inline-block; }
+  .js .title > span { opacity: 0; transform: translateY(1.6rem); }
+  .js .title[data-in] > span { opacity: 1; transform: none; transition: opacity .25s calc(var(--i) * 70ms), transform .75s calc(var(--i) * 70ms) var(--spring); }
+  .enter { animation: enter .75s var(--d, 0s) backwards var(--spring); }
+  @keyframes enter { from { opacity: 0; transform: translateY(1.5rem) scale(.98); } }
+  .js .pop-in { opacity: 0; transform: translateY(2rem) scale(.94); }
+  .js .pop-in[data-in] { opacity: 1; transform: none; transition: opacity .2s var(--d, 0s), transform .75s var(--d, 0s) var(--spring); }
+  .raise { transition: translate .45s var(--spring), scale .3s var(--spring); }
+  .raise:hover { translate: 0 -.25rem; }
+  .raise:active { scale: .985; }
+}
+
+@layer utilities { .tnum { font-variant-numeric: tabular-nums; } .wdth { font-stretch: 106%; } }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.metal-fx-root { background-color: var(--node) !important; }
+.digits * { font-variant-numeric: normal !important; }
+
+/* ---- Live scenes inside cards. They pause whenever they are off screen. ---- */
+.viz svg * { transform-box: fill-box; transform-origin: center; }
+.viz:not([data-live]) * { animation-play-state: paused !important; }
+.viz .pop { animation: pop 11s var(--d) infinite backwards; }
+@keyframes pop { 0% { opacity: 0; transform: scale(.4); animation-timing-function: cubic-bezier(.2, 1.5, .4, 1); } 3.3%, 72% { opacity: 1; transform: none; } 75%, 100% { opacity: 0; transform: scale(.92); } }
+.viz .draw { stroke-dasharray: 1; animation: draw 11s var(--d) infinite backwards; }
+@keyframes draw { 0% { stroke-dashoffset: 1; opacity: 1; animation-timing-function: cubic-bezier(.3, .7, .2, 1); } 4%, 70% { stroke-dashoffset: 0; opacity: 1; } 73% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+.viz .cur-ai, .viz .cur-me { transform-box: view-box; transform-origin: 0 0; }
+.viz .cur-ai { transform: translate(206px, 48px); animation: curai 11s infinite cubic-bezier(.5, 0, .15, 1); }
+@keyframes curai { 0%, 5% { transform: translate(90px, 72px); opacity: 0; } 9% { transform: translate(118px, 50px); opacity: 1; } 15% { transform: translate(168px, 28px); } 20% { transform: translate(168px, 72px); } 28%, 92% { transform: translate(202px, 50px); opacity: 1; } 97%, 100% { transform: translate(202px, 60px); opacity: 0; } }
+.viz .cur-me { transform: translate(168px, 72px); animation: curme 11s infinite cubic-bezier(.5, 0, .15, 1); }
+@keyframes curme { 0%, 29% { transform: translate(90px, 92px); opacity: 0; } 35% { transform: translate(164px, 68px); opacity: 1; } 39%, 92% { transform: translate(170px, 72px); opacity: 1; } 97%, 100% { transform: translate(176px, 92px); opacity: 0; } }
+.viz .nudge { animation: nudge 11s infinite cubic-bezier(.5, 0, .15, 1); }
+@keyframes nudge { 0%, 37% { transform: none; } 39% { transform: scale(.94); } 43%, 100% { transform: none; } }
+.viz .lit { opacity: 0; animation: lit 4.4s var(--d) infinite both; }
+@keyframes lit { 0% { opacity: 0; transform: scale(.7); animation-timing-function: cubic-bezier(.2, 1.6, .4, 1); } 7%, 50% { opacity: 1; transform: none; } 60%, 100% { opacity: 0; transform: none; } }
+.viz .flow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: flow 4.4s var(--d) infinite both; }
+@keyframes flow { 0% { stroke-dashoffset: 1; opacity: 1; } 6%, 45% { stroke-dashoffset: 0; opacity: 1; } 55% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+.viz .thump { animation: thump 1.2s 1s infinite; }
+@keyframes thump { 0% { transform: none; } 12% { transform: scale(1.12, .92); } 30% { transform: scale(.97, 1.04); } 46%, 100% { transform: none; } }
+.viz .parcel { transform-box: view-box; transform-origin: 0 0; offset-rotate: 0deg; animation: parcel 3.6s var(--d) infinite both; }
+@keyframes parcel { 0% { offset-distance: 0%; opacity: 0; animation-timing-function: cubic-bezier(.4, 0, .3, 1); } 4% { opacity: 1; } 24% { opacity: 1; } 28%, 100% { offset-distance: 100%; opacity: 0; } }
+.viz .ship { animation: ship 3.6s var(--d) infinite backwards; }
+@keyframes ship { 0% { opacity: 0; transform: translateX(-26px) scale(.5); animation-timing-function: cubic-bezier(.2, 1.35, .4, 1); } 11%, 27% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(.6, 0, .8, .4); } 33%, 100% { opacity: 0; transform: translateX(14px); } }
+.viz .sweep { animation: sweep 7s infinite cubic-bezier(.45, 0, .3, 1); }
+@keyframes sweep { 0%, 4% { transform: none; } 22%, 100% { transform: translateX(250px); } }
+.viz .bad { fill: var(--bad); font-weight: 760; animation: bad 7s infinite; }
+@keyframes bad { 0%, 12% { fill: var(--ink); } 14%, 95% { fill: var(--bad); } 99%, 100% { fill: var(--ink); } }
+.viz .stamp { transform-origin: left center; animation: stamp 7s infinite; }
+@keyframes stamp { 0%, 18% { opacity: 0; transform: scale(.6) translateY(-6px); animation-timing-function: cubic-bezier(.2, 1.6, .4, 1); } 23%, 95% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: scale(.96); } }
+.viz .step { transform-origin: bottom; animation: step .7s var(--d) backwards var(--spring); }
+@keyframes step { from { transform: scaleY(0); } }
+/* The steps rise once the card itself is on the canvas. */
+.js .node:not([data-shown]) .viz .step, .js .node:not([data-shown]) .viz .walk { animation: none; }
+.viz .walk { transform: translate(164px, -47px); animation: walk 6s 1.2s infinite both; }
+@keyframes walk { 0% { transform: none; opacity: 0; } 4%, 8% { transform: none; opacity: 1; } 14%, 20% { transform: translate(41px, -11.75px); } 26%, 32% { transform: translate(82px, -23.5px); } 38%, 44% { transform: translate(123px, -35.25px); } 52%, 94% { transform: translate(164px, -47px); opacity: 1; } 100% { transform: translate(164px, -47px); opacity: 0; } }
+
+/* A light passes down the page while ScamShield checks it. */
+.scan { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; animation: appear .2s; }
+.scan::after { content: ""; position: absolute; inset-inline: 0; top: 0; height: 34%; background: linear-gradient(transparent, color-mix(in oklab, var(--ss) 42%, transparent)); border-bottom: 2px solid var(--ss); animation: scan 1.05s infinite alternate cubic-bezier(.45, 0, .55, 1); }
+@keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(194%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+  .viz *, .now, .scan::after, .wire .stream { animation: none !important; }
+  .viz .lit { opacity: 1; }
+  .viz .ship ~ .ship, .viz .parcel, .viz .sweep { display: none; }
+}
+
+@media print {
+  .dots, .dots-near, .ripples, .wires, .hand, .dock, header nav { display: none !important; }
+  .stage { height: auto !important; display: grid !important; grid-template-columns: repeat(3, 1fr); }
+  .node { position: static !important; transform: none !important; opacity: 1 !important; width: auto !important; break-inside: avoid; }
+  .title > span, .pop-in { opacity: 1 !important; transform: none !important; }
+}
+
+/* The career slider. The whole strip can be grabbed, and the thumb is the only part that shows. */
+.slider { width: 100%; height: 100%; margin: 0; appearance: none; background: transparent; cursor: ew-resize; outline: none; }
+.slider::-webkit-slider-runnable-track { height: 100%; background: transparent; }
+.slider::-moz-range-track { height: 100%; background: transparent; }
+.slider::-webkit-slider-thumb { appearance: none; width: 1.375rem; height: 1.375rem; margin-top: .3125rem; border-radius: 50%; border: .3125rem solid var(--person); background: var(--node); box-shadow: var(--lift-1); transition: scale .35s var(--spring); cursor: grab; }
+.slider::-moz-range-thumb { box-sizing: border-box; width: 1.375rem; height: 1.375rem; border-radius: 50%; border: .3125rem solid var(--person); background: var(--node); box-shadow: var(--lift-1); cursor: grab; }
+.slider:hover::-webkit-slider-thumb { scale: 1.15; }
+.slider:active::-webkit-slider-thumb { scale: 1.28; cursor: grabbing; }
+.slider:focus-visible::-webkit-slider-thumb { outline: 2.5px solid var(--ai); outline-offset: 2px; }

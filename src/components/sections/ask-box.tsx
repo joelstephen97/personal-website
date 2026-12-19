@@ -1,0 +1,124 @@
+'use client'
+import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
+import dynamic from 'next/dynamic'
+import { ArrowRight, ArrowUp, ArrowLeft } from 'lucide-react'
+import { motion } from 'motion/react'
+import { facts, questions, type FactId } from '@/content/facts'
+import { site } from '@/content/site'
+import { cn } from '@/lib/cn'
+import { isJob } from '@/lib/ask/match'
+import type { Answer } from '@/lib/ask/client'
+import { setJob } from '@/lib/job'
+import { useTheme } from '@/lib/theme'
+import { Button } from '@/components/ui/button'
+
+const Orb = dynamic(() => import('thinking-orbs').then((m) => m.ThinkingOrb), { ssr: false, loading: () => <span className="size-2 rounded-full bg-ai" /> })
+const Beam = dynamic(() => import('@/components/brand/beam'), { ssr: false })
+
+export type Result = { text: string; answer: Answer }
+type Props = {
+  busy: boolean
+  topic: string
+  picked: string | null
+  result: Result | null
+  onAsk: (text: string) => void
+  onPick: (q: string, ids: FactId[]) => void
+  onBack: () => void
+}
+
+export function AskBox({ busy, topic, picked, result, onAsk, onPick, onBack }: Props) {
+  const theme = useTheme()
+  const [text, setText] = useState('')
+  const field = useRef<HTMLTextAreaElement>(null)
+  const send = (t: string) => {
+    if (!t.trim()) return
+    setText('')
+    onAsk(t.trim())
+  }
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault()
+    send(text)
+  }
+  const key = (e: KeyboardEvent) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e)
+  }
+  // A pasted job post is answered straight away. There's nothing to add to it.
+  const paste = (e: ClipboardEvent) => {
+    const t = e.clipboardData.getData('text')
+    if (!isJob(t)) return
+    e.preventDefault()
+    send(t)
+  }
+  const hint = busy ? `Looking through ${topic}` : 'Ask me anything, or paste a job'
+  return (
+    <div className="lift relative rounded-[1.25rem]">
+      <div className="card rounded-[1.25rem] p-2 shadow-none [--hue:var(--ai)]">
+        <form onSubmit={submit} className="group/ask relative flex min-h-12 items-center gap-3 rounded-xl pr-1 pl-3 transition-colors focus-within:bg-well">
+          <span className="grid size-6 shrink-0 place-items-center text-ai" aria-hidden><Orb state="searching" speed={busy ? 1 : 0.35} size={20} color={theme === 'dark' ? '#9dbcff' : '#2f4fd0'} /></span>
+          <label className="relative flex min-w-0 flex-1 items-center">
+            <span className="sr-only">Ask me anything, or paste a job</span>
+            {!text && <span key={hint} className="swap pointer-events-none absolute left-0 -right-11 truncate text-[.9375rem] font-[600] group-focus-within/ask:text-muted-foreground" aria-hidden>{hint}</span>}
+            <textarea
+              ref={field} rows={1} value={text} maxLength={8000} enterKeyHint="send" autoComplete="off"
+              onChange={(e) => setText(e.target.value)} onKeyDown={key} onPaste={paste}
+              className="field-sizing-content block max-h-24 min-h-6 w-full resize-none bg-transparent text-base leading-6 font-[560] outline-none wide:text-[.9375rem]"
+            />
+          </label>
+          <Button type="submit" size="icon" aria-label="Ask" disabled={!text.trim()} className={cn('size-9 rounded-[.625rem] bg-ai text-on transition-[opacity,scale] duration-300 ease-(--spring) hover:bg-ai/90', !text.trim() && 'scale-50 opacity-0 disabled:opacity-0')}><ArrowUp strokeWidth={2.4} /></Button>
+        </form>
+        <div className="grid min-h-44 wide:min-h-40 *:col-start-1 *:row-start-1">
+          {result ? <Found key="found" {...result} onBack={() => { onBack(); field.current?.focus() }} /> : (
+            <ul key="questions" className="swap">
+              {questions.map(({ q, ids }) => (
+                <li key={q}>
+                  <button type="button" onClick={() => onPick(q, ids)} className="group relative flex h-11 w-full items-center justify-between wide:h-10 rounded-xl px-3 text-left text-[.90625rem] font-[540]">
+                    {picked === q && <motion.span layoutId="picked" className="absolute inset-0 rounded-xl bg-ai/12" transition={{ type: 'spring', visualDuration: 0.4, bounce: 0.25 }} />}
+                    <span className={cn('relative transition-colors', busy && picked !== q && 'text-muted-foreground')}>{q}</span>
+                    <ArrowRight className="relative size-4 text-muted-foreground transition-transform duration-300 ease-(--spring) group-hover:translate-x-1" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      {busy && <Beam radius={1.25} />}
+    </div>
+  )
+}
+
+const list = (words: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(words)
+
+function Found({ text, answer, onBack }: Result & { onBack: () => void }) {
+  const { ids, have, missing, job, by } = answer
+  const none = !ids.length
+  const gone = missing.length ? `${list(missing)} ${missing.length > 1 ? "aren't" : "isn't"} shown here.` : ''
+  return (
+    <div className="swap flex min-w-0 flex-col px-3 pt-2 pb-1 text-[.875rem] leading-[1.35rem]" role="status">
+      {job ? (
+        <>
+          <p className="font-[640]">{have.length ? `${have.length} of the tools it names ${have.length > 1 ? 'are' : 'is'} in my stack` : 'It names no tools I recognise'}</p>
+          <ul className="my-2 flex max-h-[3.4rem] flex-wrap gap-1.5 overflow-hidden">{have.map((t) => <li key={t} className="tag text-foreground">{t}</li>)}</ul>
+          {gone && <p className="line-clamp-2 text-muted-foreground">{gone}</p>}
+        </>
+      ) : (
+        <>
+          <p className="truncate font-[640]">{text}</p>
+          <p className="mt-1 text-muted-foreground">
+            {none ? <>{gone || "That isn't shown here."} <a href={`mailto:${site.email}`} className="link font-[600] text-foreground">Email me</a> and I'll answer it myself.</> : <>{gone} On the canvas: {list(ids.map((id) => facts[id].title))}.</>}
+          </p>
+          {!none && <p className="mt-1 text-[.8125rem] text-faint">{by === 'ai' ? 'Chosen by AI from facts I wrote.' : 'Matched by keyword to facts I wrote.'}</p>}
+        </>
+      )}
+      <div className="mt-auto flex items-center gap-2 pt-2">
+        <Button size="sm" variant="ghost" onClick={onBack} className="-ml-2 px-2.5"><ArrowLeft />Ask something else</Button>
+        {job && have.length > 0 && (
+          <Button size="sm" onClick={() => {
+            setJob({ have, missing })
+            document.getElementById('skills')?.scrollIntoView()
+          }}>See them in my stack</Button>
+        )}
+      </div>
+    </div>
+  )
+}
