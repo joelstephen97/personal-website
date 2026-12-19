@@ -10,14 +10,14 @@ import { ThemeButton } from '@/components/site/theme-button'
 import { Graph } from './graph'
 import { Rich } from './rich'
 
-const menu = ['/experience', '/work', '/scamshield'].map((p) => find(p)!)
+const menu = ['/experience', '/work', '/writing', '/scamshield'].map((p) => find(p)!)
 
 function Bar({ at }: { at: string }) {
   return (
     <header className="wrap relative z-20 flex items-center justify-between gap-3 py-3 wide:py-4">
       <Link href="/" className="flex h-11 items-center text-[1.0625rem] font-[680] tracking-[-.02em] whitespace-nowrap">{site.name}</Link>
       <nav aria-label="Pages" className="ml-auto flex items-center">
-        {menu.map((p) => <Link key={p.path} href={p.path} aria-current={at === p.path ? 'page' : undefined} className="flex h-11 items-center rounded-full px-2.5 text-[.90625rem] font-[560] text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground max-sm:last:hidden sm:px-3">{p.name}</Link>)}
+        {menu.map((p) => <Link key={p.path} href={p.path} aria-current={at === p.path ? 'page' : undefined} className="flex h-11 items-center rounded-full px-2.5 text-[.90625rem] font-[560] text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground max-sm:nth-[n+3]:hidden sm:px-3">{p.name}</Link>)}
       </nav>
       <ThemeButton className="-mr-2.5 hover:bg-card" />
     </header>
@@ -60,6 +60,7 @@ export function Article({ page: p }: { page: Page }) {
             <div>
               <h1 className="wdth mt-2 text-[2.5rem] leading-[1.02] font-[660] tracking-[-.038em] text-balance wide:mt-0 wide:text-[3.5rem]">{p.heading}</h1>
               <p className="mt-5 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
+              {p.path.startsWith('/writing/') && <p className="mt-4 text-[.9375rem] font-[560] text-muted-foreground">By <Link href="/experience" rel="author" className="link text-foreground">{site.name}</Link>, <time dateTime={p.updated}>{new Date(p.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>}
             </div>
             <div className="max-wide:mt-9"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div>
           </div>
@@ -67,7 +68,11 @@ export function Article({ page: p }: { page: Page }) {
           <div className="steps mt-14 wide:mt-16">
             {p.blocks.map((b) => (
               <Step key={b.title + b.when} title={b.title} when={b.when}>
-                <div className="grid gap-4">{b.text.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}</div>
+                <div className="grid gap-4">
+                  {b.text.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
+                  {b.code && <pre tabIndex={0} className="raise overflow-x-auto rounded-[.875rem] bg-card p-4 font-mono text-[.875rem] leading-[1.6] text-foreground"><code>{b.code}</code></pre>}
+                  {b.after?.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
+                </div>
                 {b.tools && <ul aria-label="Tools" className="mt-4 flex flex-wrap gap-1.5">{b.tools.map((t) => <li key={t} className="tag">{t}</li>)}</ul>}
               </Step>
             ))}

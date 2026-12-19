@@ -5,7 +5,7 @@ import { ImageResponse } from 'next/og'
 export const size = { width: 1200, height: 630 }
 // Satori reads neither CSS variables nor oklch, so this is the dark palette written out.
 const c = { bg: '#0c121f', node: '#1c2638', line: '#2c374c', ink: '#f3f5fb', soft: '#b0b9cb' }
-const hues: Record<string, string> = { 'var(--person)': '#ff7043', 'var(--ai)': '#7f9dff', 'var(--pd)': '#f472b6', 'var(--wc)': '#4cc9ee', 'var(--sf)': '#fbbf45', 'var(--ss)': '#4ade9b' }
+export const hues: Record<string, string> = { 'var(--person)': '#ff7043', 'var(--ai)': '#7f9dff', 'var(--pd)': '#f472b6', 'var(--wc)': '#4cc9ee', 'var(--sf)': '#fbbf45', 'var(--ss)': '#4ade9b', 'var(--violet)': '#c49bff' }
 const font = (name: string) => readFile(join(process.cwd(), `src/fonts/canvas-sans-${name}.ttf`))
 
 const X = 768, W = 372, H = 92, GAP = 24

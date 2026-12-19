@@ -50,8 +50,8 @@ export const homeJsonLd = {
   ],
 }
 
-/** Home, then Work for anything inside it, then the page itself. */
-export const trail = (p: Page) => [{ name: site.name, path: '/' }, ...(p.path.startsWith('/work/') ? [{ name: 'Work', path: '/work' }] : []), { name: p.name, path: p.path }]
+/** Home, then Work or Writing for anything inside them, then the page itself. */
+export const trail = (p: Page) => [{ name: site.name, path: '/' }, ...['/work', '/writing'].filter((h) => p.path.startsWith(`${h}/`)).map((h) => ({ name: find(h)!.name, path: h })), { name: p.name, path: p.path }]
 
 const type = { about: 'AboutPage', hub: 'CollectionPage', article: 'Article', app: 'WebPage' } as const
 export function jsonLdFor(p: Page) {

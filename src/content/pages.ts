@@ -5,7 +5,8 @@ import { site } from './site'
  * Text may use [words](address) for a link. Change `updated` only when the words change: search engines are told that date.
  */
 export type PageIcon = 'rocket' | 'users' | 'cpu' | 'layers' | 'blocks' | 'doc' | 'zoom' | 'gauge' | 'plug' | 'mentor' | 'eye' | 'flower' | 'money' | 'pen' | 'database' | 'quiet' | 'store' | 'lock' | 'work' | 'shop' | 'table' | 'map' | 'shield' | 'factory'
-export type Block = { title: string; when?: string; text: string[]; tools?: string[] }
+/** `code` comes after the text, and `after` follows the code. */
+export type Block = { title: string; when?: string; text: string[]; code?: string; after?: string[]; tools?: string[] }
 export type PageKind = 'about' | 'hub' | 'article' | 'app'
 export type Page = {
   path: `/${string}`
@@ -161,13 +162,13 @@ export const pages: Page[] = [
       { title: 'Keep every frame short', text: ['At 60 frames a second, a frame has under 17 milliseconds for everything. Panning and zooming move the canvas with GPU transforms, so nothing has to be laid out again. Changes that arrive in the same frame are applied together.', 'Moving one node should never redraw the others, so nodes are memoized. Automatic layout is heavy arithmetic, so it runs in a web worker, away from the thread that answers the mouse.'], tools: ['GPU transforms', 'Frame batching', 'Memoization', 'Web Workers'] },
       { title: 'Send small updates', text: ['When several people edit at once, sending the whole graph for each change would swamp everyone. Only what changed is sent, in small batches.'], tools: ['Delta sync'] },
       { title: 'Measure before fixing', text: ['I profile load time and frame rate, then fix the slowest part, then measure again. Guessing usually improves something that was never the problem.'], tools: ['Profiling'] },
-      { title: 'Try one', text: [`This website runs on a small canvas engine I wrote for it. You can [pick up the cards on the home page](/), throw them, and watch the lines follow. [The code is on GitHub](${site.github}/personal-website).`] },
+      { title: 'Try one', text: [`This website runs on a small canvas engine I wrote for it. You can [pick up the cards on the home page](/), throw them, and watch the lines follow. [How it works](/writing/fast-react-canvas) is an article of its own.`] },
     ],
     questions: [
       { q: 'How do you make a workflow canvas fast with thousands of nodes?', a: 'Draw only the nodes in the viewport, simplify them when zoomed out, load the structure before the content, move things with GPU transforms, and run layout in a web worker. Profile first, so you fix the part that is slow.' },
       { q: 'React or Vue for a canvas?', a: 'Either works. I have led canvases in both. What matters more is keeping the framework out of the part that runs on every frame.' },
     ],
-    next: ['/work/process-discovery', '/experience', '/scamshield'],
+    next: ['/writing/fast-react-canvas', '/work/process-discovery', '/experience', '/scamshield'],
   },
   {
     path: '/work/flower-trade-app', kind: 'article', name: 'Flower trade app', hue: 'var(--sf)', updated: PUBLISHED,
@@ -218,6 +219,85 @@ export const pages: Page[] = [
       { q: 'Is ScamShield free?', a: 'Yes. It is free and open source.' },
     ],
     next: ['/work', '/work/canvases', '/experience'],
+  },
+  {
+    path: '/writing', kind: 'hub', name: 'Writing', hue: 'var(--violet)', updated: '2026-12-19',
+    title: 'Writing on canvases and live pages | Joel Stephen',
+    description: 'Articles by Joel Stephen on building fast canvases and live, shared pages with React and TypeScript, with real code and measured numbers from this website.',
+    heading: 'What I learned while building',
+    share: ['What I learned', 'while building'],
+    lead: 'Short articles on canvases and live pages. The code in them runs on this website, and the numbers come from my own tests.',
+    root: { title: 'Writing', by: 'Joel Stephen', text: 'Short articles with working code and measured numbers.', icon: 'pen' },
+    cards: [
+      { title: 'A fast React canvas', by: 'React, TypeScript', text: 'Keep React out of the motion.', icon: 'gauge' },
+      { title: 'Live cursors', by: 'Cloudflare Workers', text: 'What it takes to show 1,000 visitors to each other.', icon: 'users' },
+    ],
+    blocks: [
+      { title: 'How to make a React canvas fast', when: '19 December 2026', text: ['Dragging a card should not make React render anything. How the canvases on this site split the work between React and a plain TypeScript class. [Read about the canvas](/writing/fast-react-canvas).'] },
+      { title: 'Live cursors for 1,000 visitors', when: '19 December 2026', text: ["Sending every movement to everybody stops working long before 1,000 people. What I changed, and what the test showed. [Read about the cursors](/writing/live-cursors)."] },
+    ],
+    next: ['/writing/fast-react-canvas', '/writing/live-cursors', '/work/canvases', '/experience'],
+  },
+  {
+    path: '/writing/fast-react-canvas', kind: 'article', name: 'A fast React canvas', hue: 'var(--wc)', updated: '2026-12-19',
+    title: 'How to make a React canvas fast | Joel Stephen',
+    description: 'Keep React out of the motion: one class that moves the cards, one animation loop that stops, and reads before writes. With code from a live website.',
+    heading: 'How to make a React canvas fast: keep React out of the motion',
+    share: ['How to make', 'a React canvas', 'fast'],
+    lead: "Drag a card across many React canvases and every mouse move sets state. React renders, compares, and writes one new position. With a few cards you won't notice. With a full canvas, you will.",
+    root: { title: 'A fast canvas', by: 'React, TypeScript', text: 'React writes the cards. A plain class moves them.', icon: 'gauge' },
+    cards: [
+      { title: 'React writes', by: 'Once per card', text: 'Each card is normal HTML.', icon: 'doc' },
+      { title: 'A class moves', by: 'No renders while dragging', text: 'Positions go straight to the element.', icon: 'layers' },
+      { title: 'One loop', by: 'It stops at rest', text: 'A still canvas costs no frames.', icon: 'quiet' },
+      { title: 'Read, then write', by: 'Once per frame', text: 'So the browser lays the page out once.', icon: 'zoom' },
+    ],
+    blocks: [
+      { title: 'React writes the cards, a class moves them', text: ['My own site is a set of small canvases, and React never takes part in the movement. It renders each card once, as normal HTML. A plain TypeScript class called Stage gets a reference to each element and takes over from there. It keeps every position in its own memory and writes it to the element as a transform.', 'Dragging a card causes no React renders at all. React only hears about changes a person would call a change. One example is whether any card has been moved, so the button that tidies up can appear.'], code: `subscribe = (f: () => void) => {
+  this.#listeners.add(f)
+  return () => void this.#listeners.delete(f)
+}
+isMoved = () => this.#moved`, after: ['A component reads that with useSyncExternalStore. Sixty position changes a second stay out of it.'] },
+      { title: 'One loop for the whole page, and it stops', text: ['Every canvas on the page shares one requestAnimationFrame loop. Each moving thing registers a function, and that function returns false when it has come to rest. When nothing is left, the loop ends.'], code: `function frame(now: number) {
+  const dt = Math.min(0.034, (now - last) / 1000)
+  last = now
+  for (const tick of live) if (!tick(dt, now)) live.delete(tick)
+  raf = live.size ? requestAnimationFrame(frame) : 0
+}`, after: ["A canvas at rest costs no frames, which matters on a phone battery. The cap on dt helps too: if the browser pauses the tab, the cards carry on from where they were and don't leap."] },
+      { title: 'Read everything, then write everything', text: ["Asking for an element's position right after moving another one can make the browser lay the page out again. Do that for each of thirty items and you pay for it thirty times in a frame.", "So the code that draws [visitors' cursors](/writing/live-cursors) works in two passes. The first measures each card it needs, once per frame. The second moves the cursors. With 28 other cursors moving at once on my desktop, the middle frame took 6.1 milliseconds. A 60 Hz screen gives you 16.7."] },
+      { title: 'Draw only what can be seen', text: ["A cursor that is off the screen is hidden and skipped. When it comes back, it appears where it is now and doesn't fly in from its old place.", "Larger canvases need more of this: only render the nodes in view, and show less detail when zoomed out. My site doesn't have enough cards to need either, so it has neither. I describe both in [how I keep a large canvas fast](/work/canvases)."] },
+      { title: 'Let the page do the layout on small screens', text: ['On a narrow screen the cards sit in normal page flow, and the engine only draws the lines between them. Scrolling, text selection and zoom work the way the browser already does them.'] },
+      { title: "Where I'd start", text: ['Open the performance panel, drag something, and look for React in the recording. If it is there on every frame, move the position out of state first.', `The code is [on GitHub](${site.github}/personal-website/tree/main/src/lib/canvas), and you can [drag the cards on the home page](/).`] },
+    ],
+    next: ['/writing/live-cursors', '/work/canvases', '/writing', '/experience'],
+  },
+  {
+    path: '/writing/live-cursors', kind: 'article', name: 'Live cursors for 1,000 visitors', hue: 'var(--ss)', updated: '2026-12-19',
+    title: 'Live cursors for 1,000 visitors | Joel Stephen',
+    description: 'How this website shows live cursors to a crowd with Cloudflare Workers and Durable Objects: small groups, bundled messages, and test results for 1,000 visitors.',
+    heading: 'Live cursors for 1,000 visitors on Cloudflare Workers',
+    share: ['Live cursors', 'for 1,000', 'visitors'],
+    lead: "My site shows other visitors' cursors. The first version had one room with 40 places, and sent every movement to everybody in it. That is fine for five people. For 1,000 it can't work.",
+    root: { title: 'Live cursors', by: 'Cloudflare Workers, WebSockets', text: 'Show people to each other without drowning anyone.', icon: 'users' },
+    cards: [
+      { title: 'Groups of 30', by: 'One Durable Object each', text: 'You see your group, and a count of everyone.', icon: 'users' },
+      { title: 'Bundles', by: 'Every 66 milliseconds', text: 'Only the latest position is kept.', icon: 'layers' },
+      { title: 'Only what you see', by: 'By section', text: 'Nothing is sent for places nobody is looking at.', icon: 'eye' },
+      { title: 'A slower pace', by: 'As it fills up', text: 'From 80 to 700 milliseconds between positions.', icon: 'gauge' },
+    ],
+    blocks: [
+      { title: 'The sum that breaks', text: ['If 1,000 people each send 16 positions a second, and each one goes to the 999 others, the server has to send about 16 million messages a second. No clever code saves that design.'] },
+      { title: 'Nobody can follow 1,000 cursors', text: ['So visitors are put in groups of 30. You see the people in your group, and a count of everyone on the page. A small lobby knows how many people each room holds, and fills the rooms in order.', 'That changes the sum more than any faster code could. Each message now has at most 29 places to go.'] },
+      { title: 'Bundle what happens', text: ['The server collects everything that happens within 66 milliseconds and sends it as one message. Positions are special, because only the latest one matters. If someone moves four times before the bundle goes out, three of those are thrown away.', 'In the test with 1,000 visitors, each browser received 8.7 messages and 1.9 KB a second.'] },
+      { title: "Don't send what nobody can see", text: ["Each browser tells the server which sections are on its screen. The server answers with the sections other people can see. If nobody else is looking at yours, your browser stops sending as you move around in it.", 'When you scroll somewhere new, you get the people who are already there.'] },
+      { title: 'Slow down as it fills up', text: ['With ten people or fewer, each browser sends a position at most every 80 milliseconds. With 1,000, it is every 700. Cursors glide from one point to the next, so a busy page still looks calm.', 'On the page, [the cursors are moved outside React](/writing/fast-react-canvas). If a device can\'t keep up, they move every other frame.'] },
+      { title: 'What the test showed', text: ['I ran 1,000 simulated visitors against the server on one PC. They joined in 1.8 seconds, none were refused, and all of them stayed connected while moving for 10 seconds.', 'The middle delay from one visitor to another was 80 milliseconds. One in a hundred took 450 or more. There was no real network in between, so expect more delay in real life.'] },
+      { title: "The part that isn't free", text: ['Messages that arrive at the server count towards the free daily allowance on Cloudflare, and 1,000 people who never stop moving would use it up in about 23 minutes. Real visitors stop to read, so it lasts longer than that. When it does run out, the cursors go away and the rest of the page carries on.', `The server code is [on GitHub](${site.github}/personal-website/tree/main/live). To see it work, [open the home page](/) in two windows.`] },
+    ],
+    questions: [
+      { q: 'How do you show live cursors to a large number of people?', a: 'Split them into small groups, send one bundle of changes per beat, keep only the latest position of each person, and send nothing for places nobody is looking at.' },
+    ],
+    next: ['/writing/fast-react-canvas', '/work/process-discovery', '/writing', '/work/canvases'],
   },
 ]
 

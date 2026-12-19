@@ -4,10 +4,11 @@ import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
 import { addresses, page, pages } from '@/content/pages'
 import { site } from '@/content/site'
+import { hues } from '@/lib/og'
 import { pieces } from '@/lib/rich'
 import { description, homeJsonLd, jsonLdFor, metadataFor, title } from '@/lib/seo'
 
-const words = pages.flatMap((p) => [p.lead, p.root.text, ...p.cards.map((c) => c.text), ...p.blocks.flatMap((b) => b.text), ...(p.questions ?? []).flatMap((q) => [q.q, q.a])])
+const words = pages.flatMap((p) => [p.lead, p.root.text, ...p.cards.map((c) => c.text), ...p.blocks.flatMap((b) => [...b.text, ...(b.after ?? [])]), ...(p.questions ?? []).flatMap((q) => [q.q, q.a])])
 const all = [title, description, ...words, ...pages.flatMap((p) => [p.title, p.description, p.heading])].join('\n')
 
 describe('every page', () => {
@@ -20,6 +21,9 @@ describe('every page', () => {
     expect(p.description.length).toBeGreaterThanOrEqual(110)
     expect(p.description.length).toBeLessThanOrEqual(160)
     expect(p.updated).toMatch(/^\d{4}-\d\d-\d\d$/)
+  })
+  it('has a colour its share picture knows', () => {
+    for (const p of pages) expect(hues[p.hue], p.path).toBeTruthy()
   })
   it('has its own title, description and heading', () => {
     for (const key of ['title', 'description', 'heading', 'path'] as const) expect(new Set(pages.map((p) => p[key])).size).toBe(pages.length)
