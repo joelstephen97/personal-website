@@ -135,7 +135,7 @@ export function Hero({ ai }: { ai: boolean }) {
     else if (!turn.current.locked) setBusy(false)
   }
 
-  /** The opening: Joel and the agent set the canvas up together. */
+  /** The opening: my work appears, then the agent puts an example answer next to it. */
   useEffect(() => {
     const t = turn.current
     t.alive = true
@@ -147,19 +147,15 @@ export function Hero({ ai }: { ai: boolean }) {
       stage.at('me', { x: first.x - 60 * stage.u, y: first.y + first.h + 190 * stage.u })
       stage.at('agent', { x: first.x + first.w * 3.4, y: first.y + first.h + 160 * stage.u })
       setHands((h) => ({ ...h, on: true }))
-      // Both start at once. A line is drawn as soon as both of its ends are there.
-      const joel = stage.bring('joel', 'me', press('me'))
-      const place = async (who: 'me' | 'agent', ids: ProjectId[]) => {
-        for (const id of ids) {
-          if (!t.alive) return
-          await stage.bring(id, who, press(who))
-          await joel
-          stage.link(`joel-${id}`)
-          stage.spark(`joel-${id}`)
-        }
+      // My work is there straight away. Only the answers get carried in.
+      stage.show('joel', true)
+      for (const p of projects) {
+        await wait(35)
+        if (!t.alive) return
+        stage.show(p.id)
+        stage.link(`joel-${p.id}`)
+        stage.spark(`joel-${p.id}`)
       }
-      await Promise.all([joel.then(() => place('me', ['pd', 'wc'])), place('agent', ['ss', 'sf'])])
-      if (!t.alive) return
       rest()
       // A visitor who has already asked something gets that instead of the example.
       const { next } = t
