@@ -34,7 +34,7 @@ export function Hero({ ai }: { ai: boolean }) {
   const [looking, setLooking] = useState<string | null>(null)
   const [typing, setTyping] = useState<FactId | null>(null)
   const [hands, setHands] = useState(resting)
-  const [busy, setBusy] = useState(true)
+  const [busy, setBusy] = useState(false)
   const [topic, setTopic] = useState('my work')
   const [picked, setPicked] = useState<string | null>(null)
   const [result, setResult] = useState<Result | null>(null)
@@ -166,7 +166,7 @@ export function Hero({ ai }: { ai: boolean }) {
     if (busy) return
     const id = setInterval(async () => {
       const el = stage.el('joel')
-      if (document.hidden || !el || el.getBoundingClientRect().bottom < 0) return
+      if (document.hidden || turn.current.locked || !el || el.getBoundingClientRect().bottom < 0) return
       const p = projects[Math.floor(Math.random() * projects.length)]!
       stage.spark(`joel-${p.id}`)
       await wait(560)
@@ -211,7 +211,7 @@ export function Hero({ ai }: { ai: boolean }) {
           <p className="sr-only" aria-live="polite">{said}</p>
         </div>
 
-        <Canvas stage={stage} plan={plan} tall label="Canvas. Arrow keys move between cards. Alt and an arrow key move a card." className="max-w-[30rem] pb-10 md:max-wide:pt-20 wide:absolute wide:inset-y-0 wide:right-(--gutter) wide:left-(--gutter) wide:z-[2] wide:max-w-none wide:pb-0">
+        <Canvas stage={stage} plan={plan} tall label="Canvas. Arrow keys move between cards. Alt and an arrow key move a card." className="max-w-[30rem] pb-10 md:max-wide:pt-20 wide:max-w-none free:absolute free:inset-y-0 free:right-(--gutter) free:left-(--gutter) free:z-[2] free:pb-0">
           <Wires of={wires} />
           <Node id="joel" first label="Joel. Opus, since June 2025" hue={hue.joel} className="w-full wide:w-58">
             <Card level={2} title="Joel" by="Opus, since June 2025" icon={projectIcon.joel} hue={hue.joel}>
@@ -241,7 +241,8 @@ export function Hero({ ai }: { ai: boolean }) {
 function Typed({ text, run }: { text: string; run: boolean }) {
   const [n, setN] = useState(0)
   useEffect(() => {
-    if (!run || still()) return
+    if (!run) return
+    if (still()) return setN(text.length)
     const id = setInterval(() => setN((v) => {
       if (v >= text.length) clearInterval(id)
       return v + 2

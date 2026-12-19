@@ -21,10 +21,22 @@ const no = (status: number) => new Response(null, { status })
 /** People ask the same things. A warm server answers those without asking the model again. */
 const known = new Map<string, FactId[]>()
 
+/** A handful of questions a minute is plenty for one person. Each server keeps its own count, which is enough to stop a loop. */
+const asked = new Map<string, { count: number; until: number }>()
+function tooMany(who: string) {
+  const now = Date.now()
+  const a = asked.get(who)
+  if (a && a.until > now) return ++a.count > 12
+  if (asked.size > 2000) asked.clear()
+  asked.set(who, { count: 1, until: now + 60_000 })
+  return false
+}
+
 export async function POST(req: Request) {
   if (!account || !token) return no(503)
-  const from = req.headers.get('sec-fetch-site')
-  if (from && from !== 'same-origin') return no(403)
+  // Browsers always say where a request comes from. Anything that doesn't isn't this page.
+  if (req.headers.get('sec-fetch-site') !== 'same-origin') return no(403)
+  if (tooMany(req.headers.get('x-real-ip') ?? 'unknown')) return no(429)
   const body: unknown = await req.json().catch(() => null)
   const q = body && typeof body === 'object' && 'q' in body && typeof body.q === 'string' ? body.q.trim().replace(/\s+/g, ' ') : ''
   if (!q || q.length > LONGEST) return no(400)

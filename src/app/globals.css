@@ -1,6 +1,8 @@
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));
+/* Wide, with JavaScript there to place the cards. Without it they stay in page flow. */
+@custom-variant free { @media (width >= 75rem) { .js & { @slot; } } }
 
 @theme {
   --breakpoint-*: initial;
@@ -92,6 +94,7 @@
     .js .node { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: grab; user-select: none; -webkit-user-select: none; }
     .js .node[data-up] { cursor: grabbing; }
   }
+  @media (width >= 48rem) { html:not(.js) .stage { flex-flow: row wrap; } }
   html[data-dragging], html[data-dragging] * { cursor: grabbing !important; }
   .node:focus-visible { outline: none; }
   .node:focus-visible > .card { outline: 2.5px solid var(--ai); outline-offset: 3px; }
@@ -188,7 +191,7 @@
 
 /* ---- Live scenes inside cards. They pause whenever they are off screen. ---- */
 .viz svg * { transform-box: fill-box; transform-origin: center; }
-.viz:not([data-live]) * { animation-play-state: paused !important; }
+.js .viz:not([data-live]) * { animation-play-state: paused !important; }
 .viz .pop { animation: pop 11s var(--d) infinite backwards; }
 @keyframes pop { 0% { opacity: 0; transform: scale(.4); animation-timing-function: cubic-bezier(.2, 1.5, .4, 1); } 3.3%, 72% { opacity: 1; transform: none; } 75%, 100% { opacity: 0; transform: scale(.92); } }
 .viz .draw { stroke-dasharray: 1; animation: draw 11s var(--d) infinite backwards; }

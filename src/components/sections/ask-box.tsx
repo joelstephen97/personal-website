@@ -54,7 +54,7 @@ export function AskBox({ busy, topic, picked, result, onAsk, onPick, onBack }: P
     <div className="lift relative rounded-[1.25rem]">
       <div className="card rounded-[1.25rem] p-2 shadow-none [--hue:var(--ai)]">
         <form onSubmit={submit} className="group/ask relative flex min-h-12 items-center gap-3 rounded-xl pr-1 pl-3 transition-colors focus-within:bg-well">
-          <span className="grid size-6 shrink-0 place-items-center text-ai" aria-hidden><Orb state="searching" speed={busy ? 1 : 0.35} size={20} color={theme === 'dark' ? '#9dbcff' : '#2f4fd0'} /></span>
+          <span className="grid size-6 shrink-0 place-items-center text-ai" aria-hidden><Orb state="searching" speed={busy ? 1 : 0.35} size={20} color={theme === 'dark' ? '#c9d8ff' : '#2f4fd0'} /></span>
           <label className="relative flex min-w-0 flex-1 items-center">
             <span className="sr-only">Ask me anything, or paste a job</span>
             {!text && <span key={hint} className="swap pointer-events-none absolute left-0 -right-11 truncate text-[.9375rem] font-[600] group-focus-within/ask:text-muted-foreground" aria-hidden>{hint}</span>}

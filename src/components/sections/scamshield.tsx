@@ -88,7 +88,7 @@ export function ScamShield() {
           </div>
           <a className="link mt-4 inline-flex min-h-11 items-center text-base font-[600]" href={site.scamshield}>See the code on GitHub</a>
         </div>
-        <Canvas stage={stage} plan={plan} tall label="How ScamShield works. Arrow keys move between cards. Alt and an arrow key move a card." className="wide:absolute wide:inset-y-6 wide:right-(--gutter) wide:left-(--gutter) wide:z-[2]">
+        <Canvas stage={stage} plan={plan} tall label="How ScamShield works. Arrow keys move between cards. Alt and an arrow key move a card." className="free:absolute free:inset-y-6 free:right-(--gutter) free:left-(--gutter) free:z-[2]">
           <Wires of={wires} />
           <Node id="shot" first label="ScamShield, checking an address" hue={hue.ss} className="w-full max-w-[26rem] wide:w-80">
             <Card beam title="ScamShield" by={phase === 'left' ? 'You left in time' : verdict ? outcome[verdict.level] : 'Waiting for an address'} icon={ShieldCheck} hue={hue.ss} status={status} doing={phase === 'scan' ? 'Checking this page' : 'Opening a page'}>
