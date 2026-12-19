@@ -103,7 +103,7 @@ export function Tidy({ stage, className }: { stage: Stage; className?: string })
   if (!moved) return null
   return (
     <div className={cn('pointer-events-auto absolute z-20 max-wide:hidden', className)}>
-      <Button onClick={() => stage.layout('glide')} className="enter h-11 rounded-xl px-5 text-[.9375rem]"><Sparkles />Tidy up</Button>
+      <Button onClick={() => stage.tidy()} className="enter h-11 rounded-xl px-5 text-[.9375rem]"><Sparkles />Tidy up</Button>
     </div>
   )
 }

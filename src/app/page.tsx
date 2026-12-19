@@ -6,6 +6,8 @@ import { ScamShield } from '@/components/sections/scamshield'
 import { Skills } from '@/components/sections/skills'
 import { Dots } from '@/components/site/dots'
 import { Dock, Header } from '@/components/site/nav'
+import { Guests } from '@/components/live/guests'
+import { Me } from '@/components/live/me'
 import { jsonLd } from '@/lib/seo'
 
 export default function Page() {
@@ -24,6 +26,8 @@ export default function Page() {
         <Contact />
       </main>
       <Dock />
+      <Guests />
+      <Me />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
     </div>
   )

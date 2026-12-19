@@ -25,14 +25,13 @@ export const opus: Branch[] = [
   },
   {
     id: 'wc', title: 'The canvases', by: 'I led four of them',
-    text: 'Where people plan, write and build in Opus. I made them feel as quick and smooth as Figma, even when they are full.',
+    text: 'Workflow, document, blueprint and project. I made them feel as quick and smooth as Figma, even when they are full.',
     leaves: [
       { title: 'Workflow canvas', icon: 'blocks', text: 'Where Opus workflows get built. I proposed starting from an open-source project, then led its rewrite.', tags: ['TypeScript', 'Vue', 'Undo and redo'] },
       { title: 'Document canvas', icon: 'doc', text: 'People write and edit the same document together, live, the way they would in Google Docs.', tags: ['Collaborative editing', 'Real time'] },
-      { title: 'Blueprint and project canvases', icon: 'layers', text: 'Two more canvases in Opus. I led both.', tags: ['Leadership', 'Canvas'] },
-      { title: 'Large graphs load fast', icon: 'zoom', text: 'Only nodes on screen are drawn. Zoomed out, they get simpler. The structure loads first, and the heavy content follows.', tags: ['Viewport culling', 'Virtualization', 'Level of detail', 'Progressive loading'] },
-      { title: 'Smooth while people edit', icon: 'undo', text: 'Moving one node never redraws the others. Pan, zoom and drag aim for 60 frames a second, and layout runs off the main thread.', tags: ['GPU transforms', 'Frame batching', 'Memoization', 'Web Workers'] },
-      { title: 'Measured, then fixed', icon: 'gauge', text: 'I profile load time and frame rate and fix the slowest part first. Live updates are sent small and batched.', tags: ['Profiling', 'Delta sync', 'Throttling'] },
+      { title: 'Large graphs load fast', icon: 'zoom', text: 'Only nodes in the viewport are drawn, and they get simpler as you zoom out. Structure loads first, then heavy content.', tags: ['Virtualization', 'Level of detail', 'Progressive loading'] },
+      { title: 'Smooth while people edit', icon: 'undo', text: 'Moving one node never redraws the rest. Pan, zoom and drag aim for 60 fps, and layout runs off the main thread.', tags: ['GPU transforms', 'Memoization', 'Web Workers'] },
+      { title: 'Measured, then fixed', icon: 'gauge', text: 'I profile load time and frame rate, then fix the slowest part. Live updates go out small and batched.', tags: ['Profiling', 'Delta sync', 'Frame batching'] },
     ],
   },
   {

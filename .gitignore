@@ -8,6 +8,8 @@ coverage
 test-results
 playwright-report
 .vercel
+.wrangler
+.dev.vars
 
 # Local only
 .env

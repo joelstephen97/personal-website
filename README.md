@@ -9,7 +9,7 @@ pnpm install
 pnpm dev
 ```
 
-`pnpm check` runs the types, the linter and the tests.
+`pnpm check` runs the types, the linter and the tests. To try the live part, run `pnpm dev` in `live/` too, and set `NEXT_PUBLIC_LIVE_URL=ws://localhost:5330/live`.
 
 ## How it works
 
@@ -28,6 +28,10 @@ pnpm dev
 On a narrow screen the same cards sit in normal page flow and the engine only draws the lines.
 
 **The agent can't make things up.** Everything it can say is in `src/content/facts.ts`. A question picks facts from that list. With a Cloudflare Workers AI key set, a small open model does the picking (`src/app/api/ask`). Without one, or if it is slow, matching in the browser does (`src/lib/ask`). The page says which one answered. A pasted job post is only ever read in the browser.
+
+**Visitors share the canvas.** Everyone on the page sees everyone else's cursor, and a card moved by one person moves for all. A small Cloudflare Worker in `live/` passes the messages on (`src/lib/live`). A name is the only thing anyone can write, and it is checked on both ends. Nothing is stored. Questions, answers and pasted jobs are never shared. Without the server, the page works the same for one person.
+
+**Counting visits.** Vercel counts visits without cookies. Google Analytics only loads after a visitor says yes, and only if an ID is set.
 
 **The content lives in `src/content`.** The page, the structured data and `/llms.txt` are built from it. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
 

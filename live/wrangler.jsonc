@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "site-live",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-08-20",
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // Only pages on these addresses may connect.
+  "vars": { "ORIGINS": "https://joelstephen.vercel.app,https://personal-website-*-joelstephen97s-projects.vercel.app" }
+}

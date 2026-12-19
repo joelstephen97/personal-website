@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
+import { Google } from '@/components/site/google'
 import { Ready } from '@/components/site/ready'
 import { site } from '@/content/site'
 import { description, title } from '@/lib/seo'
@@ -30,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         {children}
         <Ready />
         <Analytics />
+        <Google />
         <SpeedInsights />
       </body>
     </html>

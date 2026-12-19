@@ -4,11 +4,13 @@ import { ArrowUpRight, Download, Mail, UserRoundSearch, type LucideIcon } from '
 import { moreIcon } from '@/content/icons'
 import { site } from '@/content/site'
 import { more } from '@/content/work'
+import { count } from '@/lib/count'
 import { cn } from '@/lib/cn'
 import { useSeen } from '@/lib/seen'
 import { GitHubMark, WorkBadge } from '@/components/brand/marks'
 import { Metal } from '@/components/brand/metal'
 import { Card, Note } from '@/components/canvas/card'
+import { CookieChoice } from '@/components/site/google'
 import { Title } from '@/components/site/text'
 
 const ways: { title: string; by: string; href: string; icon?: LucideIcon; work?: boolean }[] = [
@@ -38,7 +40,7 @@ export function Contact() {
         <div className="mt-10 flex flex-wrap items-center justify-between gap-5 wide:mt-12">
           <Title>Want the whole story?</Title>
           <Metal preset="chromatic">
-            <a href={site.cv} download className="group flex h-14 min-w-62 items-center justify-center gap-3 rounded-full px-7 text-[1.09375rem] font-[620]"><Download className="size-5 transition-transform duration-500 ease-(--spring) group-hover:translate-y-1" aria-hidden />Download my CV</a>
+            <a href={site.cv} download onClick={() => count('cv')} className="group flex h-14 min-w-62 items-center justify-center gap-3 rounded-full px-7 text-[1.09375rem] font-[620]"><Download className="size-5 transition-transform duration-500 ease-(--spring) group-hover:translate-y-1" aria-hidden />Download my CV</a>
           </Metal>
         </div>
         <ul className="mt-6 grid gap-4 md:grid-cols-2 wide:grid-cols-4">
@@ -55,6 +57,7 @@ export function Contact() {
             </Pop>
           ))}
         </ul>
+        <CookieChoice />
       </div>
     </section>
   )

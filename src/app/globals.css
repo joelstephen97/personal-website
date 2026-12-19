@@ -26,6 +26,7 @@
 :root {
   color-scheme: light;
   --person: oklch(.578 .185 38); --ai: oklch(.48 .2 267);
+  --violet: oklch(.54 .2 300); --rose: oklch(.56 .2 12);
   --pd: oklch(.565 .22 348); --wc: oklch(.5 .085 215); --sf: oklch(.64 .135 72); --ss: oklch(.59 .13 158);
   --bg: oklch(.957 .009 262); --node: #fff; --well: oklch(.968 .008 262); --line: oklch(.25 .05 264 / .11); --line-2: oklch(.25 .05 264 / .18);
   --ink: oklch(.235 .045 264); --ink-2: oklch(.45 .04 264); --ink-3: oklch(.51 .038 264); --dot: oklch(.25 .05 264 / .17); --edge: oklch(.75 .03 264);
@@ -44,6 +45,7 @@
 .dark {
   color-scheme: dark;
   --person: oklch(.7 .185 38); --ai: oklch(.69 .155 264);
+  --violet: oklch(.75 .15 300); --rose: oklch(.75 .16 12);
   --pd: oklch(.7 .19 348); --wc: oklch(.79 .125 218); --sf: oklch(.84 .155 82); --ss: oklch(.83 .165 160);
   --bg: oklch(.19 .03 264); --node: oklch(.258 .034 264); --well: oklch(.31 .036 264); --line: oklch(.92 .03 264 / .11); --line-2: oklch(.92 .03 264 / .2);
   --ink: oklch(.968 .008 264); --ink-2: oklch(.79 .028 264); --ink-3: oklch(.71 .032 264); --dot: oklch(.85 .05 264 / .15); --edge: oklch(.47 .045 264);
@@ -133,6 +135,21 @@
   .hand > span { display: block; transform-origin: 2px 2px; opacity: 0; scale: .5; transition: opacity .2s, scale .35s var(--spring); }
   .hand[data-on] > span { opacity: 1; scale: 1; }
   .hand[data-on][data-press] > span { scale: .86; }
+
+  /* ---- Visitors ---- */
+  .guests { position: absolute; left: 0; top: 0; z-index: 40; pointer-events: none; }
+  .guest { position: absolute; left: 0; top: 0; will-change: transform; transition: opacity .3s; }
+  .guest > span { display: block; transform-origin: 2px 2px; animation: arrive .4s var(--spring); transition: scale .3s var(--spring); }
+  .guest[data-away] { opacity: 0; }
+  .guest[data-press] > span { scale: .86; }
+  @keyframes arrive { from { opacity: 0; scale: .4; } }
+  .me { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .me[data-on] { opacity: 1; }
+  /* The visitor's own pointer is drawn by the system, so it never lags. Only the name follows. */
+  @media (hover: hover) and (pointer: fine) {
+    html[data-me]:not([data-dragging]) { cursor: var(--me), auto; }
+    html[data-me]:not([data-dragging]) .node:not([data-up]) { cursor: var(--me), grab; }
+  }
 
   /* ---- Small parts ---- */
   .tag { display: inline-flex; align-items: center; height: 1.5rem; padding: 0 .5rem; border-radius: .4375rem; font-size: .78125rem; font-weight: 560; color: var(--ink-2); background: color-mix(in oklab, var(--hue, var(--ink-2)) var(--tint), var(--plate)); box-shadow: inset 0 0 0 1px var(--hair); }
@@ -239,7 +256,7 @@
 }
 
 @media print {
-  .dots, .dots-near, .ripples, .wires, .hand, .dock, header nav { display: none !important; }
+  .dots, .dots-near, .ripples, .wires, .hand, .guests, .me, .ask-first, .dock, header nav { display: none !important; }
   .stage { height: auto !important; display: grid !important; grid-template-columns: repeat(3, 1fr); }
   .node { position: static !important; transform: none !important; opacity: 1 !important; width: auto !important; break-inside: avoid; }
   .title > span, .pop-in { opacity: 1 !important; transform: none !important; }

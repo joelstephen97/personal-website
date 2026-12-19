@@ -2,6 +2,7 @@ import { out, put, reachX, reachY } from './ease'
 import type { Box, Places } from './layout'
 import { run, still } from './loop'
 import { ripple } from './ripple'
+import { share } from '../live/share'
 import { makeRoom, type Push } from './room'
 import { feel, jump, spring, step, tune, type Spring } from './spring'
 import { corners, melt, sideOf, trace, type Port, type Pt, type Rect, type Side } from './wire'
@@ -43,7 +44,9 @@ type Body = {
   tilt: Spring
   fade: Spring
   shown: boolean
-  held: 'pointer' | 'hand' | null
+  held: 'pointer' | 'hand' | 'guest' | null
+  /** When a card held by another visitor counts as let go, if nothing more is heard. */
+  until?: number
   wait: number
 }
 type Wire = {
@@ -95,6 +98,7 @@ export class Stage {
   #top = 1
   #redraw = false
   #sizes: ResizeObserver | null = null
+  #section = ''
 
   constructor() {
     this.ready = new Promise((r) => (this.#settleReady = r))
@@ -145,6 +149,8 @@ export class Stage {
 
   mount(root: HTMLElement) {
     this.#root = root
+    this.#section = root.closest('section')?.id ?? ''
+    const leave = share.join(this.#section, this)
     const wide = matchMedia(WIDE)
     const check = () => {
       const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
@@ -172,6 +178,7 @@ export class Stage {
     return () => {
       quit.abort()
       size.disconnect()
+      leave()
       this.#root = null
     }
   }
@@ -259,6 +266,50 @@ export class Stage {
     return b ? { x: b.base.x + b.home.x, y: b.base.y + b.home.y, w: b.w, h: b.h } : { x: 0, y: 0, w: 0, h: 0 }
   }
   el = (id: string) => this.#bodies.get(id)?.el
+
+  /* ---- Other visitors ---- */
+
+  /** Places travel as a share of the canvas, so they fit every screen. */
+  #tell(t: 'move' | 'drop', b: Body, at: Pt) {
+    const root = this.#root
+    if (root && share.common(b.id)) share.say({ t, s: this.#section, c: b.id, x: at.x / root.clientWidth, y: at.y / root.clientHeight })
+  }
+
+  /** Another visitor is moving a card. */
+  carry(id: string, x: number, y: number, done: boolean) {
+    const b = this.#bodies.get(id), root = this.#root
+    // On a narrow screen cards are part of the page, so they stay where they are.
+    if (!b?.shown || !root || !this.free || b.held === 'pointer' || b.held === 'hand') return
+    const to = { x: x * root.clientWidth, y: y * root.clientHeight }
+    if (done) {
+      this.#settle(b, to)
+      return this.ripple(id)
+    }
+    if (b.held !== 'guest') {
+      b.held = 'guest'
+      b.wait = 0
+      b.scale.to = 1.035
+      b.el.style.zIndex = String(++this.#top)
+      b.el.dataset.up = ''
+      this.#setMoved(true)
+    }
+    b.until = performance.now() + 4500
+    this.#send(b, to, follow)
+    b.tilt.to = still() ? 0 : Math.max(-6, Math.min(6, (to.x - b.x.x) / 14))
+    this.#wake()
+  }
+
+  /** Lets go of a card whose visitor left. */
+  release(id: string) {
+    const b = this.#bodies.get(id)
+    if (b?.held === 'guest') this.#settle(b, { x: b.x.x, y: b.y.x })
+  }
+
+  /** Puts every card back, for everyone. */
+  tidy() {
+    this.layout('glide')
+    share.say({ t: 'tidy', s: this.#section })
+  }
 
   /* ---- Showing things ---- */
 
@@ -410,6 +461,11 @@ export class Stage {
       this.#makeRoom(this.#drag.body)
       busy = true
     }
+    for (const b of this.#bodies.values()) {
+      if (b.held !== 'guest') continue
+      if ((b.until ?? 0) < performance.now()) this.#settle(b, { x: b.x.x, y: b.y.x })
+      else if (!this.#drag) this.#makeRoom(b)
+    }
 
     for (const b of this.#bodies.values()) {
       if (b.wait > 0) {
@@ -526,6 +582,7 @@ export class Stage {
       if (w.b === held.id) tied.add(w.a)
     }
     for (const o of others) {
+      if (o.held) continue
       const lean = tied.has(o.id) ? { x: o.home.x + pull.x * tug, y: o.home.y + pull.y * tug } : o.home
       this.#send(o, room.get(o.id) ?? lean, follow)
     }
@@ -558,6 +615,7 @@ export class Stage {
     jump(d.body.y, y)
     d.seen.push({ x, y, t: time })
     while (d.seen.length > 2 && time - d.seen[0]!.t > 80) d.seen.shift()
+    this.#tell('move', d.body, { x, y })
     if (!still()) d.body.tilt.to = Math.max(-6, Math.min(6, this.#speed().x / 190))
   }
 
@@ -577,6 +635,7 @@ export class Stage {
     this.#drag = null
     delete document.documentElement.dataset.dragging
     this.#settle(b, { x: b.x.x + v.x * far, y: b.y.x + v.y * far }, v)
+    this.#tell('drop', b, b.home)
     this.ripple(b.id)
   }
 
@@ -600,6 +659,7 @@ export class Stage {
     for (const o of others) {
       const at = room.get(o.id)
       if (at) o.home = { x: Math.round(at.x), y: Math.round(at.y) }
+      if (o.held) continue
       this.#send(o, o.home, follow)
     }
     this.#ways.clear()
@@ -648,7 +708,7 @@ export class Stage {
 
   #press(e: PointerEvent) {
     const b = this.#find(e.target)
-    if (!b?.shown || !this.free || e.button || (e.target as Element).closest('a, button, input, textarea')) return
+    if (!b?.shown || b.held === 'guest' || !this.free || e.button || (e.target as Element).closest('a, button, input, textarea')) return
     const start = { x: e.clientX, y: e.clientY }
     const touch = e.pointerType === 'touch'
     const quit = new AbortController()
@@ -691,10 +751,11 @@ export class Stage {
     const dir = ARROWS[e.key]
     if (!b || e.target !== b.el || !dir || e.ctrlKey || e.metaKey || e.shiftKey) return
     if (e.altKey) {
-      if (!this.free) return
+      if (!this.free || b.held === 'guest') return
       e.preventDefault()
       b.el.style.zIndex = String(++this.#top)
       this.#settle(b, { x: b.home.x + dir[0] * 24 * this.u, y: b.home.y + dir[1] * 24 * this.u })
+      this.#tell('drop', b, b.home)
       return
     }
     const next = this.#beside(b, dir)

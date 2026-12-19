@@ -4,6 +4,9 @@ import { Briefcase, Download, House, Layers, Mail, Route, ShieldCheck, type Luci
 import { motion } from 'motion/react'
 import { sections, site, type SectionId } from '@/content/site'
 import { cn } from '@/lib/cn'
+import { useRoom } from '@/lib/live/room'
+import { colour } from '@/lib/live/person'
+import { Here } from '@/components/live/here'
 import { ThemeButton } from './theme-button'
 
 const icon: Record<SectionId, LucideIcon> = { top: House, opus: Briefcase, career: Route, scamshield: ShieldCheck, skills: Layers, contact: Mail }
@@ -15,7 +18,7 @@ export function Header() {
         <nav aria-label="Sections" className="-ml-3 flex max-md:hidden">
           {sections.slice(1).map((s) => <a key={s.id} href={`#${s.id}`} className="flex h-11 items-center rounded-full px-3 text-[.90625rem] font-[560] text-muted-foreground transition-colors hover:text-foreground">{s.name}</a>)}
         </nav>
-        <ThemeButton className="ml-auto hover:bg-card" />
+        <div className="ml-auto flex items-center gap-1"><Here /><ThemeButton className="hover:bg-card" /></div>
       </div>
     </header>
   )
@@ -25,6 +28,7 @@ export function Header() {
 export function Dock() {
   const [here, setHere] = useState<SectionId>('top')
   const [up, setUp] = useState(false)
+  const { guests } = useRoom()
   useEffect(() => {
     const seen = new Map<string, boolean>()
     const io = new IntersectionObserver((all) => {
@@ -48,12 +52,13 @@ export function Dock() {
     >
       <div className="flex items-center gap-0.5 rounded-full bg-card p-1 shadow-(--lift-2) wide:flex-col wide:p-0.5">
         {sections.map((s) => {
-          const Icon = icon[s.id], on = here === s.id
+          const Icon = icon[s.id], on = here === s.id, there = guests.filter((g) => g.at?.s === s.id)
           return (
-            <a key={s.id} href={`#${s.id}`} aria-current={on ? 'location' : undefined} aria-label={s.name} className={cn('group relative flex h-11 items-center justify-center rounded-full px-3 text-[.875rem] font-[600] transition-colors duration-200 wide:size-10 wide:px-0', on ? 'text-background' : 'text-muted-foreground hover:text-foreground')}>
+            <a key={s.id} href={`#${s.id}`} aria-current={on ? 'location' : undefined} aria-label={there.length ? `${s.name}, ${there.length} here` : s.name} className={cn('group relative flex h-11 items-center justify-center rounded-full px-3 text-[.875rem] font-[600] transition-colors duration-200 wide:size-10 wide:px-0', on ? 'text-background' : 'text-muted-foreground hover:text-foreground')}>
               {on && <motion.span layoutId="here" className="absolute inset-0 rounded-full bg-foreground" transition={{ type: 'spring', visualDuration: 0.4, bounce: 0.22 }} />}
               <Icon className="relative size-[1.125rem]" aria-hidden />
               <span className={cn('relative ml-1.5 wide:hidden', !on && 'hidden')}>{s.name}</span>
+              {there.length > 0 && <span className="absolute top-1 right-1 flex -space-x-1" aria-hidden>{there.slice(0, 3).map((g) => <i key={g.id} className="size-2 rounded-full ring-2 ring-card" style={{ background: colour(g.id) }} />)}</span>}
               <Hint>{s.name}</Hint>
             </a>
           )

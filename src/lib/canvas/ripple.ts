@@ -12,6 +12,9 @@ export function onRipple(f: Listener) {
 /** Sends a ripple out from the middle of an element, in that element's colour. */
 export function ripple(el: HTMLElement) {
   const r = el.getBoundingClientRect()
-  const hue = getComputedStyle(el).getPropertyValue('--hue').trim()
-  for (const f of listeners) f({ x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY, hue })
+  rippleAt({ x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY, hue: getComputedStyle(el).getPropertyValue('--hue').trim() })
+}
+
+export function rippleAt(r: Ripple) {
+  for (const f of listeners) f(r)
 }
