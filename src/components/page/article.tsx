@@ -1,27 +1,19 @@
-import { ViewTransition, type CSSProperties } from 'react'
+import { ViewTransition, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
-import { Download, MapPin } from 'lucide-react'
 import { articles, entriesOf, idOf, type Page } from '@/content/pages'
 import { site } from '@/content/site'
 import { day } from '@/lib/day'
 import { trail } from '@/lib/seo'
 import { Picture } from '@/components/scenes/scenes'
-import { Try } from '@/components/board/try'
-import { Career } from '@/components/sections/career'
-import { ScamShield } from '@/components/sections/scamshield'
-import { Skills } from '@/components/sections/skills'
 import { Dots } from '@/components/site/dots'
 import { Contact } from '@/components/site/contact'
 import { Footer } from '@/components/site/footer'
 import { Steps } from '@/components/site/steps'
 import { Turn } from '@/components/site/turn'
 import { Contents, type Item } from './contents'
-import { Graph } from './graph'
-import { Chapter, Crumbs, Job, prose } from './parts'
+import { Chapter, Crumbs, Job, big, prose } from './parts'
 import { Shelf } from './shelf'
 
-const pill = 'flex items-center gap-2 rounded-full font-[600]'
-const big = 'wdth mt-2 text-[2.5rem] leading-[1.02] font-[660] tracking-[-.038em] text-balance wide:text-[3.5rem]'
 
 /** "Sep 2019 to Feb 2023" becomes "2019 to 2023", for the narrow list. */
 const years = (when: string) => {
@@ -29,8 +21,12 @@ const years = (when: string) => {
   return when.endsWith('now') ? `${a} to now` : a === b ? a : `${a} to ${b}`
 }
 
-/** Any page but the home page and the map. All of its text is in the HTML. */
-export function Article({ page: p }: { page: Page }) {
+/**
+ * Any page but the home page and the map. All of its text is in the HTML.
+ * What only some pages need comes in from their own route, so no page loads the scripts of another.
+ */
+type Props = { page: Page; top?: ReactNode; after?: ReactNode }
+export function Article({ page: p, top, after }: Props) {
   const list = entriesOf(p), back = trail(p).at(-2)!
   return (
     <div className="page reading" style={{ '--hue': p.hue } as CSSProperties}>
@@ -45,7 +41,7 @@ export function Article({ page: p }: { page: Page }) {
                 <p className="mt-4 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
                 <Shelf of={list} className="mt-8 wide:mt-9" />
               </>
-            ) : <Whole page={p} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
+            ) : <Whole page={p} top={top} after={after} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
             <Steps at={p.path} />
           </main>
           <Contact />
@@ -56,7 +52,7 @@ export function Article({ page: p }: { page: Page }) {
   )
 }
 
-function Whole({ page: p, back }: { page: Page; back: { name: string; path: string } }) {
+function Whole({ page: p, top, after, back }: Props & { back: { name: string; path: string } }) {
   const jobs = p.kind === 'about'
   // The skills are a canvas of their own, below the text. The plain list is for readers without one.
   const blocks = p.blocks.filter((b) => b.id !== 'skills')
@@ -67,8 +63,7 @@ function Whole({ page: p, back }: { page: Page; back: { name: string; path: stri
   ]
   return (
     <article>
-      {p.path.startsWith('/writing/') ? <PostTop page={p} /> : p.kind === 'app' ? <ScamShield page={p} /> : p.path === '/work/canvases/try' ? <><header><h1 className={big}>{p.heading}</h1><p className="mt-4 max-w-[46rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p></header><Try /></> : <PageTop page={p} jobs={jobs} />}
-      {jobs && <Career />}
+      {top ?? <PostTop page={p} />}
       <div className="mt-11 wide:mt-14 wide:grid wide:grid-cols-[15.5rem_minmax(0,1fr)] wide:gap-14">
         <Contents of={items} back={back} />
         <div className={jobs ? '' : 'max-w-[42rem]'}>
@@ -81,7 +76,7 @@ function Whole({ page: p, back }: { page: Page; back: { name: string; path: stri
           )}
         </div>
       </div>
-      {jobs && <Skills />}
+      {after}
     </article>
   )
 }
@@ -96,24 +91,6 @@ function PostTop({ page: p }: { page: Page }) {
         <p className="mt-5 max-w-[42rem] text-[1.25rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
       </div>
       {p.scene && <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="lift rounded-[1.375rem] bg-card pt-1.5 pb-px max-wide:hidden"><Picture of={p.scene} /></div></ViewTransition>}
-    </header>
-  )
-}
-
-function PageTop({ page: p, jobs }: { page: Page; jobs: boolean }) {
-  return (
-    <header className={jobs ? '' : 'wide:grid wide:min-h-[27rem] wide:grid-cols-[minmax(0,1fr)_44rem] wide:items-center wide:gap-14'}>
-      <div>
-        <h1 className={big}>{p.heading}</h1>
-        <p className="mt-5 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
-        {jobs && (
-          <p className="mt-5 flex flex-wrap gap-3 text-[.9375rem]">
-            <a href={site.cv} download className={`raise h-11 bg-primary px-5 text-primary-foreground ${pill}`}><Download className="size-4" aria-hidden />Download my CV</a>
-            <Link href="/abu-dhabi" transitionTypes={['nav-forward']} className={`raise lift h-11 bg-card px-5 ${pill}`}><MapPin className="size-4 text-person" aria-hidden />See it on the map</Link>
-          </p>
-        )}
-      </div>
-      {!jobs && <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="max-wide:hidden"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div></ViewTransition>}
     </header>
   )
 }

@@ -13,7 +13,7 @@ export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.p
 export const metadataFor = (p: Page): Metadata => ({
   title: p.title,
   description: p.description,
-  alternates: { canonical: p.path },
+  alternates: { canonical: p.path, ...(p.path.startsWith('/writing') && { types: { 'application/atom+xml': [{ url: '/feed.xml', title: 'Articles by Joel Stephen' }] } }) },
   openGraph: {
     type: p.kind === 'article' ? 'article' : 'website', url: p.path, siteName: site.name, locale: 'en_US', title: p.title, description: p.description,
     images: [{ url: picture(p), width: 1200, height: 630, alt: p.heading }],

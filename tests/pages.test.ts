@@ -2,12 +2,14 @@ import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
+import { GET as feed } from '@/app/feed.xml/route'
 import { addresses, articles, entriesOf, idOf, page, pages, type Page } from '@/content/pages'
 import { stops } from '@/content/places'
 import { site } from '@/content/site'
 import { inside, isPath, nameOf, partOf, parts, paths, steps, type Path } from '@/content/tree'
 import { place, projects } from '@/content/work'
 import { hues } from '@/lib/og'
+import { policy } from '@/lib/policy'
 import { pieces } from '@/lib/rich'
 import { description, homeJsonLd, jsonLdFor, metadataFor, title } from '@/lib/seo'
 
@@ -53,6 +55,26 @@ describe('every page', () => {
       expect(path === '/' || page(path), to).toBeTruthy()
     }
   })
+})
+
+describe('the feed', () => {
+  it('holds every article, with nothing that would break it', async () => {
+    const xml = await feed().text()
+    for (const a of articles) expect(xml).toContain(`<id>${site.url}${a.to}</id>`)
+    expect(xml.match(/<entry>/g)).toHaveLength(articles.length)
+    expect(xml.replace(/&#\d+;/g, '')).not.toMatch(/&/)
+  })
+})
+
+describe('what a page may load', () => {
+  const of = (p: string, name: string) => p.split('; ').find((d) => d.startsWith(name))
+  it('connects to the live server, and to Google only when it is in use', () => {
+    const p = policy({ live: 'wss://live.example/live', google: false })
+    expect(of(p, 'connect-src')).toBe("connect-src 'self' wss://live.example")
+    expect(p).not.toContain('google')
+    expect(of(policy({ google: true }), 'script-src')).toContain('googletagmanager.com')
+  })
+  it('takes no scripts from other sites', () => expect(of(policy({ google: false }), 'script-src')).toBe("script-src 'self' 'unsafe-inline'"))
 })
 
 describe('the way around', () => {

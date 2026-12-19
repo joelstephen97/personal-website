@@ -13,7 +13,6 @@ import { wait } from '@/lib/wait'
 import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components/canvas/canvas'
 import { Card, Note, type Status } from '@/components/canvas/card'
 import { button } from '@/components/ui/button'
-import { count } from '@/lib/count'
 import { Browser } from './scam-browser'
 
 const wires: WireSpec[] = shield.map((s) => ({ a: 'shot', b: s.id, hue: hue.ss }))
@@ -77,8 +76,8 @@ export function ScamShield({ page: p }: { page: Page }) {
           <h1 className="wdth mt-2 text-[2.5rem] leading-[1.02] font-[660] tracking-[-.038em] text-balance wide:text-[2.875rem]">{p.heading}</h1>
           <p className="mt-4 text-[1.125rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
           <div className="mt-5 flex flex-wrap gap-2.5">
-            <a href={site.store} onClick={() => count('store', { store: 'chrome' })} className={button()}><Puzzle aria-hidden />Add to Chrome</a>
-            <a href={site.firefox} onClick={() => count('store', { store: 'firefox' })} className={button({ variant: 'card' })}>Add to Firefox</a>
+            <a href={site.store} className={button()}><Puzzle aria-hidden />Add to Chrome</a>
+            <a href={site.firefox} className={button({ variant: 'card' })}>Add to Firefox</a>
             <a href={site.scamshield} className={button({ variant: 'ghost' })}>See the code</a>
           </div>
           <div className="mt-6">

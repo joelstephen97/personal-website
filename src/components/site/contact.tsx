@@ -2,7 +2,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { ArrowUpRight, Download, Mail, UserRoundSearch, type LucideIcon } from 'lucide-react'
 import { site } from '@/content/site'
-import { count } from '@/lib/count'
 import { cn } from '@/lib/cn'
 import { useSeen } from '@/lib/seen'
 import { GitHubMark, WorkBadge } from '@/components/brand/marks'
@@ -30,7 +29,7 @@ export function Contact() {
         <div className="flex flex-wrap items-center justify-between gap-5">
           <div><Title>Contact</Title><Lead>Write to me, or take my CV with you.</Lead></div>
           <Metal preset="chromatic">
-            <a href={site.cv} download onClick={() => count('cv')} className="group flex h-14 min-w-62 items-center justify-center gap-3 rounded-full px-7 text-[1.09375rem] font-[620]"><Download className="size-5 transition-transform duration-500 ease-(--spring) group-hover:translate-y-1" aria-hidden />Download my CV</a>
+            <a href={site.cv} download className="group flex h-14 min-w-62 items-center justify-center gap-3 rounded-full px-7 text-[1.09375rem] font-[620]"><Download className="size-5 transition-transform duration-500 ease-(--spring) group-hover:translate-y-1" aria-hidden />Download my CV</a>
           </Metal>
         </div>
         <ul className="mt-6 grid gap-4 md:grid-cols-2 wide:grid-cols-4">

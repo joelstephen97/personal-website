@@ -7,6 +7,7 @@ import { Code } from './code'
 import { Rich } from './rich'
 
 const body = 'text-pretty text-[color-mix(in_oklab,var(--ink)_84%,var(--bg))]'
+export const big = 'wdth mt-2 text-[2.5rem] leading-[1.02] font-[660] tracking-[-.038em] text-balance wide:text-[3.5rem]'
 export const prose = `text-[1.125rem] leading-[1.65] ${body}`
 const Tools = ({ of, className = 'mt-4' }: { of: string[]; className?: string }) => <ul aria-label="Tools" className={`flex flex-wrap gap-1.5 ${className}`}>{of.map((t) => <li key={t} className="tag">{t}</li>)}</ul>
 

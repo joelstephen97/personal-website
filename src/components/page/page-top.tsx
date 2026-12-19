@@ -1,0 +1,17 @@
+import { ViewTransition } from 'react'
+import type { Page } from '@/content/pages'
+import { Graph } from './graph'
+import { big } from './parts'
+
+/** A page opens with its heading next to a graph of what it covers. */
+export function PageTop({ page: p }: { page: Page }) {
+  return (
+    <header className="wide:grid wide:min-h-[27rem] wide:grid-cols-[minmax(0,1fr)_44rem] wide:items-center wide:gap-14">
+      <div>
+        <h1 className={big}>{p.heading}</h1>
+        <p className="mt-5 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
+      </div>
+      <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="max-wide:hidden"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div></ViewTransition>
+    </header>
+  )
+}

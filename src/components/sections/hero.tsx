@@ -19,7 +19,6 @@ import { Card, Note } from '@/components/canvas/card'
 import { FactoryScene, GraphScene, MapScene, ScamScene, StepsScene } from '@/components/scenes/scenes'
 import { Name } from '@/components/site/name'
 import { button } from '@/components/ui/button'
-import { count } from '@/lib/count'
 import { Away } from './away'
 import { AskBox, type Result } from './ask-box'
 
@@ -221,8 +220,8 @@ export function Hero({ ai }: { ai: boolean }) {
               <WorkGitHub />
             </div>
             <div className="mt-2 flex flex-wrap gap-2.5">
-              <a href={site.cv} download onClick={() => count('cv')} className={button()}><Download aria-hidden />Download my CV</a>
-              <a href={`mailto:${site.email}`} onClick={() => count('email')} className={button({ variant: 'card' })}><Mail aria-hidden />Email me</a>
+              <a href={site.cv} download className={button()}><Download aria-hidden />Download my CV</a>
+              <a href={`mailto:${site.email}`} className={button({ variant: 'card' })}><Mail aria-hidden />Email me</a>
             </div>
           </div>
           <div data-off className="rise mt-4.5 [--d:.08s]">
