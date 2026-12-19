@@ -1,3 +1,4 @@
+import { Activity } from 'react'
 import type { Metadata } from 'next'
 import { Career } from '@/components/sections/career'
 import { Contact } from '@/components/sections/contact'
@@ -33,12 +34,13 @@ export default function Page() {
       <Turn><div>
       <main id="main" tabIndex={-1}>
         <Hero ai={ai} />
-        <Opus />
-        <Career />
-        <Writing articles={articles} />
-        <ScamShield />
-        <Skills />
-        <Contact />
+        {/* Each part wakes up on its own, so the browser never has to do it all in one go. */}
+        <Activity><Opus /></Activity>
+        <Activity><Career /></Activity>
+        <Activity><Writing articles={articles} /></Activity>
+        <Activity><ScamShield /></Activity>
+        <Activity><Skills /></Activity>
+        <Activity><Contact /></Activity>
       </main>
       <Footer at="/" className="pb-28 wide:pb-12" />
       </div></Turn>

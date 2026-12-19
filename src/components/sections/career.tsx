@@ -163,7 +163,7 @@ export function Career() {
                     <li key={t} className="grow" data-open={open[i]! > n + 1}><span className="text-[.84375rem] leading-[1.1875rem] text-muted-foreground"><span className={cn('block py-[.4375rem]', n && 'border-t')}>{t}</span></span></li>
                   ))}
                 </ul>
-                <div className="grow" data-open={open[i]! >= full(j)}><div><Tags list={j.tags} className="px-2 pt-1 pb-1.5" /><Link href={`/experience#${place[j.id]}`} aria-label={`More about ${j.title} at ${j.by}`} transitionTypes={['nav-forward']} className="mx-3 mb-1.5 inline-flex min-h-9 items-center gap-1 text-[.8125rem] font-[620] max-wide:min-h-11"><span className="link">More</span><ArrowRight className="size-3.5" aria-hidden /></Link></div></div>
+                <div className="grow" data-open={open[i]! >= full(j)}><div><Tags list={j.tags} className="px-2 pt-1 pb-1.5" /><Link href={`/experience#${place[j.id]}`} transitionTypes={['nav-forward']} className="mx-3 mb-1.5 inline-flex min-h-9 items-center gap-1 text-[.8125rem] font-[620] max-wide:min-h-11"><span className="link">My work at {j.by}</span><ArrowRight className="size-3.5" aria-hidden /></Link></div></div>
               </Card>
             </Node>
           ))}

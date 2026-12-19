@@ -113,7 +113,7 @@ function Next({ page: p }: { page: Page }) {
       <ul className={`mt-5 grid gap-4 md:grid-cols-2 ${p.next.length > 3 ? 'wide:grid-cols-4' : p.next.length === 3 ? 'wide:grid-cols-3' : ''}`}>
         {p.next.map((n) => find(n)!).map((n) => (
           <li key={n.path} className="flex">
-            <Link href={n.path} className="raise lift group flex flex-1 flex-col rounded-[1.125rem] bg-card p-4">
+            <Link href={n.path} transitionTypes={['nav-side']} className="raise lift group flex flex-1 flex-col rounded-[1.125rem] bg-card p-4">
               <span className="flex items-center gap-2 text-[1.0625rem] font-[640]"><i className="h-4 w-1.5 shrink-0 rounded-full" style={{ background: n.hue }} />{n.name}<ArrowRight className="ml-auto size-4 shrink-0 text-faint transition-transform duration-500 ease-(--spring) group-hover:translate-x-1" aria-hidden /></span>
               <span className="mt-1.5 text-[.9375rem] leading-[1.4] text-muted-foreground">{n.root.text}</span>
             </Link>

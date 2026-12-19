@@ -9,6 +9,8 @@ import { cn } from '@/lib/cn'
 import { Glide } from './glide'
 import { ThemeButton } from './theme-button'
 
+// Only a change of page may move things. Small parts that load late must not set off a transition.
+const still = { 'nav-forward': 'still', 'nav-back': 'still', 'nav-side': 'still', default: 'none' }
 const menu = ['/experience', '/work', '/writing', '/scamshield'].map((p) => page(p)!)
 // Nothing in it can show before the live server answers, so it isn't part of the first load.
 const Here = dynamic(() => import('@/components/live/here').then((m) => m.Here), { ssr: false })
@@ -40,7 +42,7 @@ export function Header() {
   }, [at])
 
   return (
-    <ViewTransition name="site-header" default="still">
+    <ViewTransition name="site-header" default="none" update={still}>
       <header data-state={state} className="top fixed inset-x-0 top-0 z-[45]">
         <div className="wrap flex flex-wrap items-center gap-x-3 sm:h-16 max-sm:pt-1.5">
           <Link href="/" aria-label={`${site.name}, home`} aria-current={home ? 'page' : undefined} transitionTypes={home ? undefined : ['nav-back']} className={cn('-ml-1 flex h-11 items-center px-1 text-[1.0625rem] font-[680] tracking-[-.02em] whitespace-nowrap transition-[opacity,translate] duration-300', home && state === 'top' && 'pointer-events-none -translate-y-2 opacity-0')}>{site.name}</Link>
@@ -50,7 +52,7 @@ export function Header() {
                 const on = at === p.path, inside = !on && at.startsWith(`${p.path}/`)
                 return (
                   <li key={p.path}>
-                    <Link href={p.path} aria-current={on ? 'page' : inside ? 'true' : undefined} className={cn('relative flex h-11 items-center rounded-full px-[min(.75rem,2.4vw)] text-[min(.9375rem,3.9vw)] font-[600] transition-colors', on || inside ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
+                    <Link href={p.path} transitionTypes={['nav-side']} aria-current={on ? 'page' : inside ? 'true' : undefined} className={cn('relative flex h-11 items-center rounded-full px-[min(.75rem,2.4vw)] text-[min(.9375rem,3.9vw)] font-[600] transition-colors', on || inside ? 'text-foreground' : 'text-muted-foreground hover:text-foreground')}>
                       {(on || inside) && <Glide id="menu" className="absolute inset-x-0 inset-y-1.5 rounded-full bg-[color-mix(in_oklab,var(--ink)_9%,transparent)]" />}
                       <span className="relative">{p.name}</span>
                     </Link>

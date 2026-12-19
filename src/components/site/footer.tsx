@@ -25,7 +25,7 @@ export function Footer({ at, className }: { at: string; className?: string }) {
               {g.links.map((l) => (
                 <li key={l.to}>
                   {l.to === at ? <span aria-current="page" className="flex min-h-11 items-center text-foreground wide:min-h-9">{l.name}</span>
-                    : l.to.startsWith('/') && l.to !== site.cv ? <Link href={l.to} className={item}>{l.name}</Link>
+                    : l.to.startsWith('/') && l.to !== site.cv ? <Link href={l.to} transitionTypes={['nav-side']} className={item}>{l.name}</Link>
                       : <a href={l.to} rel={l.me ? 'me' : undefined} className={item}>{l.name}</a>}
                 </li>
               ))}

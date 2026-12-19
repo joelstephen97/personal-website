@@ -69,6 +69,21 @@ type Hand = {
   move?: { from: Pt; to: Pt; t: number; time: number; ex: (t: number) => number; ey: (t: number) => number; body?: Body; done: () => void }
 }
 
+/**
+ * Measuring a card makes the browser lay out the whole page, and placing it makes that layout stale.
+ * So canvases that need a layout at the same moment measure together first, and write together after.
+ */
+const waiting = new Map<Stage, (() => void) | undefined>()
+function soon(stage: Stage, then?: () => void) {
+  if (!waiting.size) queueMicrotask(() => {
+    const all = [...waiting]
+    waiting.clear()
+    Stage.arrange(all.map(([s]) => s), 'jump')
+    for (const [, done] of all) done?.()
+  })
+  waiting.set(stage, then ?? waiting.get(stage))
+}
+
 const WIDE = '(width >= 75rem)'
 const GAP = 14
 const land = feel(0.5, 0.26)
@@ -160,7 +175,7 @@ export class Stage {
       this.#key = key
       this.free = wide.matches
       this.u = u
-      this.layout('jump')
+      soon(this)
     }
     this.#key = ''
     check()
@@ -169,10 +184,10 @@ export class Stage {
     const quit = new AbortController()
     addEventListener('resize', check, { signal: quit.signal })
     // Sizes are only final once the typeface is in.
-    void document.fonts.ready.then(() => {
+    if (document.fonts.status === 'loaded') soon(this, this.#settleReady)
+    else void document.fonts.ready.then(() => {
       if (quit.signal.aborted) return
-      this.layout('jump')
-      this.#settleReady()
+      soon(this, this.#settleReady)
     })
     this.#listen(root, quit.signal)
     return () => {
@@ -187,18 +202,29 @@ export class Stage {
 
   /** Measures the cards and puts each one where the plan says. */
   layout(how: 'jump' | 'glide' = 'glide') {
-    const root = this.#root
-    if (!root) return
+    Stage.arrange([this], how)
+  }
+  static arrange(stages: Stage[], how: 'jump' | 'glide') {
+    const all = stages.filter((s) => s.#root)
     // While measuring, cards that open bit by bit are fully open, so there is always space for all of it.
-    root.toggleAttribute('data-measure', true)
-    for (const b of this.#bodies.values()) {
-      b.w = b.el.offsetWidth
-      b.h = b.el.offsetHeight
+    for (const s of all) s.#root!.toggleAttribute('data-measure', true)
+    const room = all.map((s) => {
+      for (const b of s.#bodies.values()) {
+        b.w = b.el.offsetWidth
+        b.h = b.el.offsetHeight
+      }
+      return { w: s.#root!.clientWidth, h: s.#root!.clientHeight }
+    })
+    for (const s of all) {
+      s.#root!.toggleAttribute('data-measure', false)
+      if (!s.free) s.#root!.style.height = ''
     }
-    root.toggleAttribute('data-measure', false)
-    if (this.free) this.#place(root, how)
+    all.forEach((s, i) => s.#put(s.#root!, how, room[i]!))
+  }
+
+  #put(root: HTMLElement, how: 'jump' | 'glide', size: { w: number; h: number }) {
+    if (this.free) this.#place(root, how, size)
     else {
-      root.style.height = ''
       for (const b of this.#bodies.values()) {
         b.base = { x: b.el.offsetLeft, y: b.el.offsetTop }
         b.home = { x: 0, y: 0 }
@@ -209,16 +235,16 @@ export class Stage {
     this.#wake(true)
   }
 
-  #place(root: HTMLElement, how: 'jump' | 'glide') {
+  #place(root: HTMLElement, how: 'jump' | 'glide', size: { w: number; h: number }) {
     if (!this.#plan) return
     const { u } = this
-    const W = root.clientWidth / u
+    const W = size.w / u
     const box = (id: string): Box => {
       const b = this.#bodies.get(id)
       return { id, w: (b?.w ?? 0) / u, h: (b?.h ?? 0) / u }
     }
     const at = this.#plan({
-      W, H: root.clientHeight / u, box,
+      W, H: size.h / u, box,
       boxes: (...ids) => ids.map(box),
       grow: (a, b) => a + Math.min(1, Math.max(0, (W - 1244) / 188)) * (b - a),
     })
