@@ -153,6 +153,13 @@ export function Hero({ ai }: { ai: boolean }) {
       await Promise.all([place('me', ['pd', 'wc']), place('agent', ['ss', 'sf'])])
       if (!t.alive) return
       rest()
+      // A visitor who has already asked something gets that instead of the example.
+      const { next } = t
+      if (next) {
+        t.next = null
+        t.locked = false
+        return answer(next)
+      }
       setPicked(questions[0]!.q)
       await answer({ key: questions[0]!.q, ids: questions[0]!.ids, topic: 'my work', scroll: false })
     })()
