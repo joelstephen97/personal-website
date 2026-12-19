@@ -17,19 +17,10 @@ export default {
   async fetch(req, env) {
     if (new URL(req.url).pathname !== '/live') return new Response(null, { status: 404 })
     if (req.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 })
-    if (!welcome(req.headers.get('origin') ?? '', env.ORIGINS)) return new Response(null, { status: 403 })
+    if (!env.ORIGINS.split(',').includes(req.headers.get('origin') ?? 'none')) return new Response(null, { status: 403 })
     return env.ROOM.get(env.ROOM.idFromName('page')).fetch(req)
   },
 } satisfies ExportedHandler<Env>
-
-/** An exact address, or one with a star in it for this project's previews. */
-function welcome(origin: string, list: string) {
-  return list.split(',').some((o) => {
-    const [start = '', end] = o.split('*')
-    if (end === undefined) return origin === o
-    return origin.startsWith(start) && origin.endsWith(end) && /^[a-z0-9-]+$/.test(origin.slice(start.length, -end.length))
-  })
-}
 
 /** Everyone on the page. It passes messages on, and stores nothing. */
 export class Room extends DurableObject<Env> {
