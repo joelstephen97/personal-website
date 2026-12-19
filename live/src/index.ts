@@ -1,8 +1,9 @@
 import { DurableObject } from 'cloudflare:workers'
 import { RegExpMatcher, englishDataset, englishRecommendedTransformers } from 'obscenity'
 import { GROUP, read, type Hear, type Say, type Section, type Spot } from '../../src/lib/live/protocol'
+import { isCounted, type Counted } from '../../src/lib/live/tally'
 
-type Env = { ROOM: DurableObjectNamespace<Room>; LOBBY: DurableObjectNamespace<Lobby>; ORIGINS: string }
+type Env = { ROOM: DurableObjectNamespace<Room>; LOBBY: DurableObjectNamespace<Lobby>; TALLY: DurableObjectNamespace<Tally>; ORIGINS: string }
 /** What is remembered about someone, only while they are connected. */
 type Seat = { id: number; name?: string; at?: Spot; see: Section[]; holds?: string; until?: number }
 /** The same, and what is only needed while the room is awake. */
@@ -23,9 +24,18 @@ const STEPS = 300
 
 export default {
   async fetch(req, env) {
-    if (new URL(req.url).pathname !== '/live') return new Response(null, { status: 404 })
+    const { pathname } = new URL(req.url), ours = env.ORIGINS.split(',').includes(req.headers.get('origin') ?? 'none')
+    if (pathname === '/count' && req.method === 'POST') {
+      if (!ours) return new Response(null, { status: 403 })
+      if (Number(req.headers.get('content-length') ?? 99) > 40) return new Response(null, { status: 413 })
+      const what = await req.text()
+      if (!isCounted(what)) return new Response(null, { status: 400 })
+      await env.TALLY.get(env.TALLY.idFromName('tally')).add(what)
+      return new Response(null, { status: 204 })
+    }
+    if (pathname !== '/live') return new Response(null, { status: 404 })
     if (req.headers.get('upgrade') !== 'websocket') return new Response(null, { status: 426 })
-    if (!env.ORIGINS.split(',').includes(req.headers.get('origin') ?? 'none')) return new Response(null, { status: 403 })
+    if (!ours) return new Response(null, { status: 403 })
     const lobby = env.LOBBY.get(env.LOBBY.idFromName('lobby'))
     // Many people can arrive at once, so a room may fill up between being picked and being entered.
     for (let i = 0; i < 4; i++) {
@@ -37,6 +47,21 @@ export default {
     return new Response(null, { status: 503 })
   },
 } satisfies ExportedHandler<Env>
+
+/** One number per day for each thing the site counts. There is no way to read it from outside: it is for the Cloudflare dashboard. */
+export class Tally extends DurableObject<Env> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env)
+    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS counts (day TEXT, what TEXT, n INTEGER, PRIMARY KEY (day, what))')
+  }
+
+  add(what: Counted) {
+    const day = new Date().toISOString().slice(0, 10), { sql } = this.ctx.storage
+    // Far more than the site sees in a day. Beyond it somebody is playing, and the free allowance is worth keeping.
+    if (Number(sql.exec('SELECT COALESCE(SUM(n), 0) AS n FROM counts WHERE day = ?', day).one().n) >= 5000) return
+    sql.exec('INSERT INTO counts VALUES (?, ?, 1) ON CONFLICT (day, what) DO UPDATE SET n = n + 1', day, what)
+  }
+}
 
 /** Shows people to a room and knows how many there are in all. It keeps no list of them, only a number per room. */
 export class Lobby extends DurableObject<Env> {

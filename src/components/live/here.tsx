@@ -65,7 +65,7 @@ export function Here() {
 function Form({ start, done }: { start: string; done: () => void }) {
   const id = useId()
   const [text, setText] = useState(start)
-  const [kind, setKind] = useState<string | null>(null)
+  const [kind, setKind] = useState<(typeof kinds)[number] | null>(null)
   const [why, setWhy] = useState<keyof typeof advice | null>(null)
   const [busy, setBusy] = useState(false)
   const submit = async (e: FormEvent) => {
@@ -77,7 +77,7 @@ function Form({ start, done }: { start: string; done: () => void }) {
       setBusy(false)
       if (no) return setWhy(no)
     }
-    if (kind) count('visitor', { kind })
+    if (kind) count(`visitor ${kind}`)
     done()
   }
   return (

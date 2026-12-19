@@ -70,7 +70,7 @@ describe('what a page may load', () => {
   const of = (p: string, name: string) => p.split('; ').find((d) => d.startsWith(name))
   it('connects to the live server, and to Google only when it is in use', () => {
     const p = policy({ live: 'wss://live.example/live', google: false })
-    expect(of(p, 'connect-src')).toBe("connect-src 'self' wss://live.example")
+    expect(of(p, 'connect-src')).toBe("connect-src 'self' wss://live.example https://live.example")
     expect(p).not.toContain('google')
     expect(of(policy({ google: true }), 'script-src')).toContain('googletagmanager.com')
   })

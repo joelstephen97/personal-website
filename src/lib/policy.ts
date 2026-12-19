@@ -12,7 +12,7 @@ export function policy({ live, google }: { live?: string; google: boolean }) {
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' data: blob:${stats}`,
     "font-src 'self'",
-    `connect-src 'self'${live ? ` ${new URL(live).origin}` : ''}${stats}`,
+    `connect-src 'self'${live ? ` ${new URL(live).origin} ${new URL(live.replace(/^ws/, 'http')).origin}` : ''}${stats}`,
     "worker-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",

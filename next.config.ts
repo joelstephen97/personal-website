@@ -5,7 +5,7 @@ import { policy } from './src/lib/policy'
 const live = process.env.NEXT_PUBLIC_LIVE_URL || (process.env.VERCEL_ENV === 'production' ? 'wss://site-live.joelstephen.workers.dev/live' : '')
 
 const headers = [
-  { key: 'Content-Security-Policy-Report-Only', value: policy({ live, google: Boolean(process.env.NEXT_PUBLIC_GA_ID) }) },
+  { key: 'Content-Security-Policy', value: policy({ live, google: Boolean(process.env.NEXT_PUBLIC_GA_ID) }) },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },

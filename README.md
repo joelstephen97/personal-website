@@ -33,7 +33,7 @@ On a narrow screen the same cards sit in normal page flow and the engine only dr
 
 **Visitors share the canvas.** People see each other's cursors in groups of up to 30, next to a count of everyone on the page, and a card moved by one person moves for their group. A small Cloudflare Worker in `live/` passes the messages on (`src/lib/live`). It bundles them, and only sends what is on someone's screen. A name is the only thing anyone can write, and it is checked on both ends. The server only remembers which steps of the big canvas were moved, and forgets them when the last person leaves. Questions, answers and pasted jobs are never shared. Without the server, the page works the same for one person.
 
-**Counting visits.** Vercel counts visits without cookies. Google Analytics only loads after a visitor says yes, and only if an ID is set.
+**Counting visits.** Vercel counts visits without cookies. The Worker counts CV downloads, emails, store clicks and canvas tries: one number per day each, with nothing about the visitor. They are in the `counts` table of the `Tally` object, which only the Cloudflare dashboard can read. Google Analytics only loads after a visitor says yes, and only if an ID is set.
 
 **The content lives in `src/content`.** Every page, the structured data, the sitemap, the share pictures and `/llms.txt` are built from it. To add a page, add an entry to `pages.ts`; the tests check its title, its description, its links and what it leaves out. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
 

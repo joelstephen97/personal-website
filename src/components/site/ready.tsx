@@ -9,8 +9,8 @@ function tally(e: MouseEvent) {
   if (!to) return
   if (to === site.cv) count('cv')
   else if (to === `mailto:${site.email}`) count('email')
-  else if (to === site.store) count('store', { store: 'chrome' })
-  else if (to === site.firefox) count('store', { store: 'firefox' })
+  else if (to === site.store) count('store chrome')
+  else if (to === site.firefox) count('store firefox')
 }
 
 /** Tells the boot script that the page woke up. If it never does, the cards are shown as a plain page instead. */
