@@ -43,25 +43,34 @@ export function lookup(g: Land) {
     return c < 0 || r < 0 || c >= g.cols || r >= g.rows ? 0 : kinds[r * g.cols + c]!
   }
 }
-/** Each dot is a longitude, a latitude and a kind. */
-function dots() {
+/** The whole earth, as dots of a longitude, a latitude and a kind. */
+function world() {
   // Spread like the seeds of a sunflower, so the poles are no more crowded than the equator.
-  const at = lookup(land.world), world: number[] = [], N = 26_000, turn = Math.PI * (3 - Math.sqrt(5))
+  const at = lookup(land.world), out: number[] = [], N = 26_000, turn = Math.PI * (3 - Math.sqrt(5))
   for (let i = 0; i < N; i++) {
     const lat = Math.asin(1 - (2 * (i + 0.5)) / N) / DEG, lon = (((i * turn) / DEG + 180) % 360) - 180, kind = at({ lon, lat })
-    if (kind || i % 3 === 0) world.push(lon, lat, kind)
+    if (kind || i % 3 === 0) out.push(lon, lat, kind)
   }
-  // Nearer the ground the dots stand in rows, like the paper they came from. The sea needs only a few of them.
-  const grid = (g: Land, sea = 3) => {
-    const kinds = cells(g), out: number[] = []
+  return new Float32Array(out)
+}
+/** Nearer the ground the dots stand in rows, like the paper they came from. The sea needs only a few of them. */
+function rows(sea: number, ...grids: Land[]) {
+  const out = new Float32Array(grids.reduce((n, g) => n + g.cols * g.rows * 3, 0))
+  let n = 0
+  for (const g of grids) {
+    const kinds = cells(g)
     for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) {
       const kind = kinds[r * g.cols + c]!
-      if (kind || (r % sea === 0 && c % sea === 0)) out.push(g.lon + (c + 0.5) * g.wide, g.lat + (r + 0.5) * g.step, kind)
+      if (!kind && (r % sea || c % sea)) continue
+      out[n++] = g.lon + (c + 0.5) * g.wide
+      out[n++] = g.lat + (r + 0.5) * g.step
+      out[n++] = kind
     }
-    return out
   }
-  return [world, grid(land.region, 1), grid(land.gulf, 2), grid(emirates.both), grid(emirates.shore), [...grid(emirates.abuDhabi), ...grid(emirates.dubai)]].map((l) => new Float32Array(l))
+  return out.subarray(0, n)
 }
+/** From the whole earth down to the streets of the two cities. */
+const LEVELS = [world, () => rows(1, land.region), () => rows(2, land.gulf), () => rows(3, emirates.both), () => rows(3, emirates.shore), () => rows(3, emirates.abuDhabi, emirates.dubai)]
 /** The distance between neighbouring dots in each level, as a share of the radius. */
 const GAPS = [Math.sqrt((4 * Math.PI) / 26_000), ...[land.region, land.gulf, emirates.both, emirates.shore, emirates.abuDhabi].map((g) => g.step * DEG)]
 const ramp = (a: number, b: number, v: number) => {
@@ -172,15 +181,28 @@ export function painter(canvas: HTMLCanvasElement) {
   const at = (name: string) => gl.getUniformLocation(program, name)
   const u = { size: at('size'), middle: at('middle'), radius: at('radius'), curl: at('curl'), width: at('width'), level: at('level'), eye: at('eye'), sun: at('sun'), paper: at('paper'), ink: at('ink'), ground: at('ground'), here: at('here'), there: at('there'), near: at('near'), fade: at('fade'), glass: at('glass'), inside: at('inside') }
   const spot = gl.getAttribLocation(program, 'spot')
-  const levels = dots().map((data) => {
+  const levels: { vao: WebGLVertexArrayObject; n: number }[] = []
+  /** A level is made when it is first needed. */
+  const level = (i: number) => {
+    if (levels[i]) return levels[i]
+    const data = LEVELS[i]!()
     const vao = gl.createVertexArray()
     gl.bindVertexArray(vao)
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
     gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW)
     gl.enableVertexAttribArray(spot)
     gl.vertexAttribPointer(spot, 3, gl.FLOAT, false, 0, 0)
-    return { vao, n: data.length / 3 }
-  })
+    return (levels[i] = { vao, n: data.length / 3 })
+  }
+  // The camera takes a while to come down, so the rest is made on the way, one at a time, and the page never waits for it.
+  let timer = 0
+  const prepare = (i: number) => {
+    timer = window.setTimeout(() => {
+      level(i)
+      if (LEVELS[i + 1]) prepare(i + 1)
+    }, 120)
+  }
+  prepare(0)
   gl.uniform3f(u.sun, ...sunlight())
   const scene = (v: View, inside: 0 | 1, dpr: number) => {
     gl.uniform1f(u.inside, inside)
@@ -194,8 +216,9 @@ export function painter(canvas: HTMLCanvasElement) {
       gl.uniform1f(u.fade, fade)
       gl.uniform1f(u.level, i ? 0 : 1)
       gl.uniform1f(u.width, dpr * Math.min(5.5, Math.max(1.8, v.r * GAPS[i]! * (i > 2 ? 0.6 : 0.42))))
-      gl.bindVertexArray(levels[i]!.vao)
-      gl.drawArrays(gl.POINTS, 0, levels[i]!.n)
+      const { vao, n } = level(i)
+      gl.bindVertexArray(vao)
+      gl.drawArrays(gl.POINTS, 0, n)
     })
   }
 
@@ -224,7 +247,10 @@ export function painter(canvas: HTMLCanvasElement) {
       if (glass && size > 1) scene({ ...v, ...glass, curl: 1 }, 1, dpr)
     },
     // Browsers allow only a few of these at once, so it is given back, but only once the canvas has really left the page.
-    stop: () => void setTimeout(() => canvas.isConnected || gl.getExtension('WEBGL_lose_context')?.loseContext()),
+    stop: () => {
+      clearTimeout(timer)
+      setTimeout(() => canvas.isConnected || gl.getExtension('WEBGL_lose_context')?.loseContext())
+    },
   }
 }
 
