@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { advice, check, cleanName, typed } from '@/lib/live/name'
+import { edge, row } from '@/lib/live/edge'
 import { GROUP, pace, read } from '@/lib/live/protocol'
 
 describe('names', () => {
@@ -40,4 +41,25 @@ describe('messages from strangers', () => {
     expect(read('{"t":"tidy","s":"skills","extra":"gone"}')).toEqual({ t: 'tidy', s: 'skills' })
   })
   it.each(['', 'null', '[]', '{', '{"t":"say","text":"hi"}', '{"t":"at","s":"nope","x":0,"y":0}', '{"t":"at","s":"top","x":"0","y":0}', '{"t":"at","s":"top","x":1e999,"y":0}', '{"t":"at","s":"top","c":"\\"]<x","x":0,"y":0}', '{"t":"move","s":"top","x":0,"y":0}', '{"t":"see","s":"top"}', '{"t":"see"}', `{"t":"away","x":"${'x'.repeat(200)}"}`, new ArrayBuffer(4)])('refuses %j', (v) => expect(read(v)).toBeNull())
+})
+
+describe('people who are off the screen', () => {
+  const f = { l: 10, t: 10, r: 990, b: 590 }
+  it('are pointed at from the nearest edge', () => {
+    expect(edge({ x: 400, y: 3000 }, f)).toEqual({ x: 400, y: 590, turn: Math.PI / 2, side: 'down' })
+    expect(edge({ x: 400, y: -900 }, f)).toEqual({ x: 400, y: 10, turn: -Math.PI / 2, side: 'up' })
+    expect(edge({ x: 1500, y: 300 }, f)).toEqual({ x: 990, y: 300, turn: 0, side: 'level' })
+    const corner = edge({ x: 1090, y: 690 }, f)
+    expect([corner.x, corner.y]).toEqual([990, 590])
+    expect(corner.turn).toBeCloseTo(Math.PI / 4)
+  })
+  it('get pins that stay on the screen and never overlap', () => {
+    for (const xs of [[500, 500, 500], [0, 5, 2], [980, 990, 985], [100, 900, 110]]) {
+      const at = row(xs.map((x) => ({ x, w: 150 })), 10, 990)
+      const sorted = [...at].sort((a, b) => a - b)
+      expect(sorted[0]).toBeGreaterThanOrEqual(10)
+      expect(sorted.at(-1)! + 150).toBeLessThanOrEqual(990)
+      sorted.slice(1).forEach((x, i) => expect(x - sorted[i]!).toBeGreaterThanOrEqual(158))
+    }
+  })
 })

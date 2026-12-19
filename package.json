@@ -14,7 +14,8 @@
     "lint": "oxlint src scripts tests --deny-warnings",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "cv": "node scripts/build-cv.mjs"
+    "cv": "node scripts/build-cv.mjs",
+    "land": "node scripts/build-land.mjs"
   },
   "dependencies": {
     "@animate-ui/react": "2.5.1",
@@ -43,7 +44,9 @@
     "babel-plugin-react-compiler": "1.0.0",
     "oxlint": "1.98.0",
     "tailwindcss": "4.3.5",
+    "topojson-client": "^3.1.0",
     "typescript": "7.1.2",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "world-atlas": "2.0.2"
   }
 }

@@ -2,13 +2,15 @@ import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
-import { addresses, page, pages } from '@/content/pages'
+import { addresses, articles, entriesOf, idOf, page, pages, type Page } from '@/content/pages'
+import { stops } from '@/content/places'
 import { site } from '@/content/site'
+import { place } from '@/content/work'
 import { hues } from '@/lib/og'
 import { pieces } from '@/lib/rich'
 import { description, homeJsonLd, jsonLdFor, metadataFor, title } from '@/lib/seo'
 
-const words = pages.flatMap((p) => [p.lead, p.root.text, ...p.cards.map((c) => c.text), ...p.blocks.flatMap((b) => [...b.text, ...(b.after ?? [])]), ...(p.questions ?? []).flatMap((q) => [q.q, q.a])])
+const words = pages.flatMap((p) => [p.lead, p.root.text, ...p.cards.map((c) => c.text), ...p.blocks.flatMap((b) => [...b.text, ...(b.after ?? []), ...(b.parts ?? []).flatMap((x) => x.points)]), ...(p.entries ?? []).map((e) => e.text), ...(p.questions ?? []).flatMap((q) => [q.q, q.a])])
 const all = [title, description, ...words, ...pages.flatMap((p) => [p.title, p.description, p.heading])].join('\n')
 
 describe('every page', () => {
@@ -29,7 +31,22 @@ describe('every page', () => {
     for (const key of ['title', 'description', 'heading', 'path'] as const) expect(new Set(pages.map((p) => p[key])).size).toBe(pages.length)
   })
   it('can be reached from the text of another page', () => {
-    for (const p of pages) expect(pages.some((q) => q !== p && q.next.includes(p.path)), p.path).toBe(true)
+    for (const p of pages) expect(pages.some((q) => q !== p && (q.next.includes(p.path) || entriesOf(q).some((e) => e.to === p.path))), p.path).toBe(true)
+  })
+  it('leads only to parts that exist', () => {
+    const ids = (p: Page) => p.blocks.flatMap((b) => [idOf(b), ...(b.parts ?? []).map((x) => x.id)])
+    for (const p of pages) {
+      expect(new Set(ids(p)).size, p.path).toBe(ids(p).length)
+      for (const c of p.cards) if (c.to) expect(ids(p), `${p.path}#${c.to}`).toContain(c.to)
+      for (const x of p.blocks.flatMap((b) => b.parts ?? [])) if (x.more) expect(pages.some((q) => q.path === x.more!.to), x.more.to).toBe(true)
+    }
+    const jobs = ids(page('/experience')!)
+    for (const s of JSON.stringify(stops).match(/\/experience#[a-z0-9-]+/g) ?? []) expect(jobs, s).toContain(s.split('#')[1])
+    for (const id of Object.values(place)) expect(jobs, id).toContain(id)
+  })
+  it('lists every article, and every article has a picture', () => {
+    expect(articles.map((a) => a.to).toSorted()).toEqual(pages.filter((p) => p.path.startsWith('/writing/')).map((p) => p.path).toSorted())
+    for (const a of articles) expect(a.scene, a.title).toBeTruthy()
   })
   it('links only to pages that exist', () => {
     const links = [...pages.flatMap((p) => p.next), ...words.flatMap((t) => pieces(t).flatMap((x) => x.href ?? []))]

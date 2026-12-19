@@ -1,6 +1,7 @@
 'use client'
 import type { CSSProperties, ReactNode } from 'react'
 import { Factory, LockOpen, ShieldAlert } from 'lucide-react'
+import type { SceneName } from '@/content/pages'
 import { liveRef } from '@/lib/seen'
 
 /** Small live scenes that show what a project does. They are decoration: the card's words say the same thing. */
@@ -47,30 +48,25 @@ export function GraphScene() {
   )
 }
 
-/** Software Factory: work arrives from three tools, passes through, and comes out done. */
+/** Software Factory: a ticket goes in, and a pull request and a message come out. */
 export function FactoryScene() {
+  const inward = 'M66 44H98', up = 'M130 44C142 44 136 24 146 24', down = 'M130 44C142 44 136 66 146 66'
   return (
     <Scene>
-      {([['GitHub', 17], ['Jira', 44], ['Slack', 71]] as const).map(([name, y], i) => {
-        const p = `M58 ${y}C78 ${y} 78 44 100 44`
-        return (
-          <g key={name}>
-            <path d={p} fill="none" stroke="var(--edge)" strokeWidth="1.5" />
-            <rect x="10" y={y - 10} width="48" height="20" rx="6.5" fill="var(--chip)" stroke="var(--chip-line)" />
-            <text x="34" y={y + 3.6} textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--ink)">{name}</text>
-            <circle className="parcel" r="3" fill="var(--hue)" style={{ ...d(i * 1.2), offsetPath: `path("${p}")` }} />
-          </g>
-        )
-      })}
-      <path d="M128 44h32" stroke="var(--edge)" strokeWidth="1.5" />
-      <g className="thump"><rect x="98" y="28" width="32" height="32" rx="10" fill="var(--hue)" /><Factory x={106} y={36} width={16} height={16} color="var(--plate)" strokeWidth={2.2} /></g>
+      {[inward, up, down].map((p) => <path key={p} d={p} fill="none" stroke="var(--edge)" strokeWidth="1.5" />)}
+      <rect x="14" y="22" width="48" height="34" rx="7" fill="var(--chip)" stroke="var(--chip-line)" opacity=".55" />
+      <rect x="10" y="27" width="56" height="36" rx="7" fill="var(--chip)" stroke="var(--chip-line)" />
+      <text x="18" y="42" fontSize="10.5" fontWeight="620" fill="var(--ink)">Ticket</text><path d="M18 52h32" stroke="var(--ink-3)" strokeWidth="2.5" {...round} />
       {[0, 1.2, 2.4].map((t) => (
-        <g key={t} className="ship" style={d(t + 1.05)}>
-          <rect x="158" y="27" width="50" height="34" rx="7" fill="var(--chip)" stroke="var(--chip-line)" />
-          <path d="M166 37h26M166 44h16" stroke="var(--ink-3)" strokeWidth="2.5" {...round} />
-          <circle cx="197" cy="51" r="6" fill="var(--hue)" /><path d="m194.3 51.2 1.9 1.9 3.5-3.8" fill="none" stroke="var(--plate)" strokeWidth="1.6" {...round} />
+        <g key={t}>
+          <circle className="parcel" r="3" fill="var(--hue)" style={{ ...d(t), offsetPath: `path("${inward}")` }} />
+          {[up, down].map((p) => <circle key={p} className="parcel" r="3" fill="var(--hue)" style={{ ...d(t + 1), offsetPath: `path("${p}")` }} />)}
         </g>
       ))}
+      <g className="thump"><rect x="98" y="28" width="32" height="32" rx="10" fill="var(--hue)" /><Factory x={106} y={36} width={16} height={16} color="var(--plate)" strokeWidth={2.2} /></g>
+      <rect x="146" y="9" width="70" height="30" rx="7" fill="var(--chip)" stroke="var(--hue)" /><text x="153" y="22.5" fontSize="9.5" fontWeight="620" fill="var(--ink)">Pull request</text>
+      <path d="M153.5 30.5h18" stroke="var(--ss)" strokeWidth="2.5" {...round} /><path d="M176 30.5h9" stroke="var(--bad)" strokeWidth="2.5" {...round} />
+      <rect x="146" y="54" width="46" height="24" rx="7" fill="var(--chip)" stroke="var(--chip-line)" /><text x="169" y="69.5" textAnchor="middle" fontSize="10.5" fontWeight="600" fill="var(--ink)">Slack</text>
     </Scene>
   )
 }
@@ -99,4 +95,63 @@ export function StepsScene() {
       <g className="walk"><circle cx="28" cy="54" r="5" fill="var(--ink)" stroke="var(--plate)" strokeWidth="2" /></g>
     </Scene>
   )
+}
+
+const petals = [0, 72, 144, 216, 288]
+/** Flower trade app: a photo, and what the model sees in it. */
+export function FlowerScene() {
+  return (
+    <Scene>
+      <rect x="10" y="9" width="104" height="70" rx="9" fill="var(--chip)" stroke="var(--chip-line)" />
+      {([[42, 36, 'var(--pd)'], [82, 44, 'var(--rose)']] as const).map(([x, y, c]) => (
+        <g key={x}>
+          <path d={`M${x} ${y}V74`} stroke="var(--ss)" strokeWidth="2.5" {...round} />
+          <g transform={`translate(${x} ${y})`}>{petals.map((r) => <ellipse key={r} rx="5" ry="8" cy="-7" transform={`rotate(${r})`} fill={c} opacity=".85" />)}<circle r="4" fill="var(--sf)" /></g>
+        </g>
+      ))}
+      <g className="lit" style={d(0.2)}><rect x="23" y="17" width="38" height="38" rx="5" fill="none" stroke="var(--ss)" strokeWidth="2" /></g>
+      <g className="lit" style={d(0.6)}><rect x="63" y="25" width="38" height="38" rx="5" fill="none" stroke="var(--ss)" strokeWidth="2" /></g>
+      <path d="M114 44h20" stroke="var(--edge)" strokeWidth="1.5" />
+      {(['Healthy', 'No defects'] as const).map((t, i) => (
+        <g key={t} className="lit" style={d(0.9 + i * 0.35)}><rect x="134" y={18 + i * 30} width="76" height="23" rx="7.5" fill="var(--chip)" stroke="var(--chip-line)" /><path d={`m142 ${30 + i * 30} 2.6 2.6 4.8-5`} fill="none" stroke="var(--ss)" strokeWidth="2" {...round} /><text x="155" y={33.5 + i * 30} fontSize="10" fontWeight="600" fill="var(--ink)">{t}</text></g>
+      ))}
+    </Scene>
+  )
+}
+
+const trail: [x: number, y: number][] = [[66, 58], [88, 45], [112, 34], [137, 26]]
+/** A fast canvas: a card on the move, one place per frame, and nothing else redrawn. */
+export function DragScene() {
+  return (
+    <Scene>
+      <rect x="10" y="12" width="42" height="24" rx="7" fill="var(--chip)" stroke="var(--chip-line)" /><path d="M18 24h26" stroke="var(--ink-3)" strokeWidth="2.5" {...round} />
+      <path className="draw" style={d(0)} pathLength={1} d="M52 24C96 24 110 34 160 34" fill="none" stroke="var(--hue)" strokeWidth="1.75" />
+      {trail.map(([x, y], i) => <g key={x} className="lit" style={d(i * 0.16)}><rect x={x} y={y - 4} width="46" height="28" rx="8" fill="none" stroke="var(--hue)" strokeWidth="1.25" strokeDasharray="3 3" opacity={0.35 + i * 0.15} /></g>)}
+      <rect x="160" y="20" width="50" height="30" rx="8" fill="var(--chip)" stroke="var(--hue)" strokeWidth="1.5" /><path d="M169 31h32M169 39h20" stroke="var(--ink-2)" strokeWidth="2.5" {...round} />
+      <g transform="translate(190 44)"><Arrow c="var(--person)" /></g>
+    </Scene>
+  )
+}
+
+const rooms = [{ x: 10, at: [[8, 12], [30, 36], [36, 10], [12, 46]] }, { x: 80, at: [[8, 10], [32, 16], [14, 40], [38, 42]] }, { x: 150, at: [[10, 34], [34, 12], [34, 46], [12, 8]] }]
+const coats = ['var(--violet)', 'var(--wc)', 'var(--sf)', 'var(--pd)']
+/** Live cursors: many small groups, and yours is the one you see. */
+export function CrowdScene() {
+  return (
+    <Scene>
+      {rooms.map((r, n) => (
+        <g key={r.x} opacity={n === 1 ? 1 : 0.42}>
+          <rect x={r.x} y="10" width="60" height="68" rx="10" fill="var(--chip)" stroke={n === 1 ? 'var(--hue)' : 'var(--chip-line)'} strokeWidth={n === 1 ? 1.75 : 1} />
+          {r.at.map(([x, y], i) => <g key={i} transform={`translate(${r.x + x!} ${10 + y!})`}><g className="drift" style={d(-(i * 1.3 + n))}><Arrow c={coats[(i + n) % 4]!} /></g></g>)}
+        </g>
+      ))}
+    </Scene>
+  )
+}
+
+const scenes: Record<SceneName, () => ReactNode> = { map: MapScene, graph: GraphScene, factory: FactoryScene, flower: FlowerScene, scam: ScamScene, drag: DragScene, crowd: CrowdScene }
+/** A picture by its name, for pages that list things. */
+export function Picture({ of }: { of: SceneName }) {
+  const Found = scenes[of]
+  return <Found />
 }

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect } from 'react'
-import { BellOff, Blocks, Briefcase, Cpu, CreditCard, Database, Eye, Factory, FileText, Flower2, Gauge, GraduationCap, HandCoins, Layers, Lock, Map as MapIcon, PenTool, Plug, Rocket, ScanSearch, ShieldCheck, Store, TableProperties, Users, type LucideIcon } from 'lucide-react'
+import { ArrowDown, BellOff, Blocks, Briefcase, Cpu, CreditCard, Database, Eye, Factory, FileText, Flower2, Gauge, GraduationCap, HandCoins, Layers, Lock, Map as MapIcon, MapPin, MessageSquare, PenTool, Plug, Rocket, ScanSearch, ShieldCheck, Store, TableProperties, Ticket, Users, type LucideIcon } from 'lucide-react'
 import type { Page, PageIcon } from '@/content/pages'
 import { columns, type Edge } from '@/lib/canvas/layout'
 import type { Plan } from '@/lib/canvas/stage'
@@ -10,7 +10,7 @@ import { Card, Note } from '@/components/canvas/card'
 
 const icon: Record<PageIcon, LucideIcon> = {
   rocket: Rocket, users: Users, cpu: Cpu, layers: Layers, blocks: Blocks, doc: FileText, zoom: ScanSearch, gauge: Gauge, plug: Plug, mentor: GraduationCap, eye: Eye, flower: Flower2,
-  money: HandCoins, pen: PenTool, database: Database, quiet: BellOff, store: Store, lock: Lock, work: Briefcase, shop: CreditCard, table: TableProperties, map: MapIcon, shield: ShieldCheck, factory: Factory,
+  money: HandCoins, pen: PenTool, database: Database, quiet: BellOff, store: Store, lock: Lock, work: Briefcase, shop: CreditCard, table: TableProperties, map: MapIcon, shield: ShieldCheck, factory: Factory, pin: MapPin, ticket: Ticket, chat: MessageSquare,
 }
 
 /** The page in five cards: what it is about on the left, what matters most on the right. The cards can be moved, as everywhere else. */
@@ -47,8 +47,8 @@ export function Graph({ root, cards, hue }: Pick<Page, 'root' | 'cards' | 'hue'>
           <Card level={0} wrap title={root.title} by={root.by} icon={icon[root.icon]} hue={hue}><Note>{root.text}</Note></Card>
         </Node>
         {cards.map((c, i) => (
-          <Node key={c.title} id={`c${i}`} from="root" label={`${c.title}. ${c.text}`} hue={hue} className="ml-5.5 w-[calc(100%-1.375rem)] max-w-[32.625rem] wide:ml-0 wide:w-88">
-            <Card level={0} title={c.title} by={c.by} icon={icon[c.icon]} hue={hue}><Note>{c.text}</Note></Card>
+          <Node key={c.title} id={`c${i}`} from="root" onPick={c.to ? () => void (location.hash = c.to!) : undefined} label={`${c.title}. ${c.text}${c.to ? ' Go to it' : ''}`} hue={hue} className="ml-5.5 w-[calc(100%-1.375rem)] max-w-[32.625rem] wide:ml-0 wide:w-88">
+            <Card level={0} title={c.title} by={c.by} icon={icon[c.icon]} hue={hue}><Note>{c.text}</Note>{c.to && <ArrowDown className="absolute top-3 right-3 size-4 text-faint" aria-hidden />}</Card>
           </Node>
         ))}
       </Canvas>

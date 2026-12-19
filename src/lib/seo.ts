@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { HOME_UPDATED, page as find, PUBLISHED, type Page } from '@/content/pages'
+import { entriesOf, HOME_UPDATED, page as find, PUBLISHED, type Page } from '@/content/pages'
 import { tools } from '@/content/skills'
 import { site } from '@/content/site'
 
@@ -62,7 +62,7 @@ export function jsonLdFor(p: Page) {
   }
   const more = {
     about: { mainEntity: me },
-    hub: { mainEntity: { '@type': 'ItemList', itemListElement: p.next.map((path, i) => ({ '@type': 'ListItem', position: i + 1, name: find(path)!.name, url: url(path) })) } },
+    hub: { mainEntity: { '@type': 'ItemList', itemListElement: entriesOf(p).filter((e) => e.to).map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.title, url: url(e.to!) })) } },
     article: { headline: p.heading, publisher: me, mainEntityOfPage: at, about: p.root.title, keywords: [...new Set(p.blocks.flatMap((b) => b.tools ?? []))].join(', ') },
     app: { mainEntity: { '@id': shield['@id'] } },
   }[p.kind]

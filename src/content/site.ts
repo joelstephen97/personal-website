@@ -18,6 +18,7 @@ export const sections = [
   { id: 'top', name: 'Start' },
   { id: 'opus', name: 'Opus' },
   { id: 'career', name: 'Career' },
+  { id: 'writing', name: 'Writing' },
   { id: 'scamshield', name: 'ScamShield' },
   { id: 'skills', name: 'Skills' },
   { id: 'contact', name: 'Contact' },

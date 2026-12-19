@@ -4,7 +4,7 @@ import { cleanName } from './name'
  * What visitors' browsers tell each other, through the server in `live/`.
  * A name is the only thing anyone can write. Everything else is a place, a card or a section.
  */
-export const SECTIONS = ['top', 'opus', 'career', 'scamshield', 'skills', 'contact'] as const
+export const SECTIONS = ['top', 'opus', 'career', 'writing', 'scamshield', 'skills', 'contact'] as const
 export type Section = (typeof SECTIONS)[number]
 
 /** A point inside a card, or inside a section if there's no card under it. From 0 to 1, so it fits every screen. */

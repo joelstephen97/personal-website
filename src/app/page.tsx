@@ -5,12 +5,15 @@ import { Hero } from '@/components/sections/hero'
 import { Opus } from '@/components/sections/opus'
 import { ScamShield } from '@/components/sections/scamshield'
 import { Skills } from '@/components/sections/skills'
+import { Writing } from '@/components/sections/writing'
 import { Dots } from '@/components/site/dots'
-import { Dock, Header } from '@/components/site/nav'
+import { Dock } from '@/components/site/nav'
+import { Turn } from '@/components/site/turn'
 import { Guests } from '@/components/live/guests'
 import { Me } from '@/components/live/me'
 import { Footer } from '@/components/site/footer'
 import { JsonLd } from '@/components/site/json-ld'
+import { articles } from '@/content/pages'
 import { site } from '@/content/site'
 import { description, homeJsonLd, title } from '@/lib/seo'
 
@@ -27,16 +30,18 @@ export default function Page() {
   return (
     <div className="page">
       <Dots />
-      <Header />
-      <main>
+      <Turn><div>
+      <main id="main" tabIndex={-1}>
         <Hero ai={ai} />
         <Opus />
         <Career />
+        <Writing articles={articles} />
         <ScamShield />
         <Skills />
         <Contact />
       </main>
       <Footer at="/" className="pb-28 wide:pb-12" />
+      </div></Turn>
       <Dock />
       <Guests />
       <Me />

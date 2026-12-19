@@ -1,115 +1,129 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { ViewTransition, type CSSProperties } from 'react'
 import Link from 'next/link'
-import { ArrowRight, ChevronRight, Download, Mail } from 'lucide-react'
-import { page as find, type Page } from '@/content/pages'
+import { ArrowRight, Download, Mail, MapPin } from 'lucide-react'
+import { articles, entriesOf, idOf, page as find, type Page } from '@/content/pages'
 import { site } from '@/content/site'
+import { day } from '@/lib/day'
 import { trail } from '@/lib/seo'
+import { Picture } from '@/components/scenes/scenes'
 import { Dots } from '@/components/site/dots'
 import { Footer } from '@/components/site/footer'
-import { ThemeButton } from '@/components/site/theme-button'
+import { Turn } from '@/components/site/turn'
+import { Contents, type Item } from './contents'
 import { Graph } from './graph'
-import { Rich } from './rich'
+import { Chapter, Crumbs, Job, prose } from './parts'
+import { Shelf } from './shelf'
 
-const menu = ['/experience', '/work', '/writing', '/scamshield'].map((p) => find(p)!)
+const pill = 'flex items-center gap-2 rounded-full font-[600]'
+const big = 'wdth mt-2 text-[2.5rem] leading-[1.02] font-[660] tracking-[-.038em] text-balance wide:text-[3.5rem]'
 
-function Bar({ at }: { at: string }) {
+/** "Sep 2019 to Feb 2023" becomes "2019 to 2023", for the narrow list. */
+const years = (when: string) => {
+  const [a, b = a] = [...when.matchAll(/\d{4}/g)].map((m) => m[0])
+  return when.endsWith('now') ? `${a} to now` : a === b ? a : `${a} to ${b}`
+}
+
+/** Any page but the home page and the map. All of its text is in the HTML. */
+export function Article({ page: p }: { page: Page }) {
+  const list = entriesOf(p), back = trail(p).at(-2)!
   return (
-    <header className="wrap relative z-20 flex items-center justify-between gap-3 py-3 wide:py-4">
-      <Link href="/" className="flex h-11 items-center text-[1.0625rem] font-[680] tracking-[-.02em] whitespace-nowrap">{site.name}</Link>
-      <nav aria-label="Pages" className="ml-auto flex items-center">
-        {menu.map((p) => <Link key={p.path} href={p.path} aria-current={at === p.path ? 'page' : undefined} className="flex h-11 items-center rounded-full px-2.5 text-[.90625rem] font-[560] text-muted-foreground transition-colors hover:text-foreground aria-[current]:text-foreground max-sm:nth-[n+3]:hidden sm:px-3">{p.name}</Link>)}
-      </nav>
-      <ThemeButton className="-mr-2.5 hover:bg-card" />
+    <div className="page reading" style={{ '--hue': p.hue } as CSSProperties}>
+      <Dots />
+      <Turn>
+        <div>
+          <main id="main" tabIndex={-1} className="wrap relative pt-26 pb-16 sm:pt-18">
+            <Crumbs page={p} />
+            {list.length > 0 ? (
+              <>
+                <h1 className={big}>{p.heading}</h1>
+                <p className="mt-4 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
+                <Shelf of={list} className="mt-8 wide:mt-9" />
+              </>
+            ) : <Whole page={p} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
+            <Next page={p} />
+          </main>
+          <Footer at={p.path} className={list.length ? '' : 'max-wide:pb-28'} />
+        </div>
+      </Turn>
+    </div>
+  )
+}
+
+function Whole({ page: p, back }: { page: Page; back: { name: string; path: string } }) {
+  const jobs = p.kind === 'about'
+  const items: Item[] = [
+    ...p.blocks.map((b) => ({ id: idOf(b), name: b.short ?? b.title, note: jobs && b.when ? years(b.when) : undefined, parts: b.id === 'skills' ? undefined : b.parts?.map((x) => ({ id: x.id, name: x.title })) })),
+    ...(p.questions ? [{ id: 'questions', name: 'Questions people ask' }] : []),
+  ]
+  return (
+    <article>
+      {p.path.startsWith('/writing/') ? <PostTop page={p} /> : <PageTop page={p} jobs={jobs} />}
+      <div className="mt-11 wide:mt-14 wide:grid wide:grid-cols-[15.5rem_minmax(0,1fr)] wide:gap-14">
+        <Contents of={items} back={back} />
+        <div className={jobs ? '' : 'max-w-[42rem]'}>
+          {p.blocks.map((b) => (jobs ? <Job key={idOf(b)} of={b} /> : <Chapter key={idOf(b)} of={b} />))}
+          {p.questions && (
+            <section id="questions" className="mark max-w-[42rem]">
+              <h2 className="text-[1.5rem] leading-[1.2] font-[660] tracking-[-.024em] wide:text-[1.75rem]">Questions people ask</h2>
+              <div className="mt-4 grid gap-6">{p.questions.map((q) => <div key={q.q}><h3 className="text-[1.125rem] leading-[1.4] font-[640]">{q.q}</h3><p className={`mt-1.5 ${prose}`}>{q.a}</p></div>)}</div>
+            </section>
+          )}
+        </div>
+      </div>
+    </article>
+  )
+}
+
+/** An article opens with its words. The picture is the one from the list, and it travels here from there. */
+function PostTop({ page: p }: { page: Page }) {
+  return (
+    <header className="wide:grid wide:grid-cols-[minmax(0,1fr)_27rem] wide:items-center wide:gap-16 wide:pt-4">
+      <div>
+        <h1 className="wdth mt-2 text-[2.375rem] leading-[1.04] font-[660] tracking-[-.036em] text-balance wide:text-[3.25rem]">{p.heading}</h1>
+        <p className="mt-4 text-[1rem] font-[560] text-muted-foreground">By <Link href="/experience" rel="author" className="link text-foreground">{site.name}</Link>, <time dateTime={p.updated}>{day(p.updated)}</time>, {articles.find((a) => a.to === p.path)?.minutes} min read</p>
+        <p className="mt-5 max-w-[42rem] text-[1.25rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
+      </div>
+      {p.scene && <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="lift rounded-[1.375rem] bg-card pt-1.5 pb-px max-wide:hidden"><Picture of={p.scene} /></div></ViewTransition>}
     </header>
   )
 }
 
-/** One heading on the thread that runs down the page. */
-const Step = ({ title, when, children }: { title: string; when?: string; children: ReactNode }) => (
-  <section className="step-row">
-    <div>
-      <h2 className="text-[1.375rem] leading-[1.2] font-[650] tracking-[-.022em] text-balance">{title}</h2>
-      {when && <p className="mt-1 text-[.9375rem] font-[560] text-muted-foreground">{when}</p>}
-    </div>
-    <div className="max-w-[44rem] min-w-0">{children}</div>
-  </section>
-)
-
-const prose = 'text-[1.0625rem] leading-[1.65] text-pretty text-muted-foreground'
-
-/** A page about one piece of work. All of its text is in the HTML, and only the graph needs JavaScript. */
-export function Article({ page: p }: { page: Page }) {
-  const path = trail(p)
+function PageTop({ page: p, jobs }: { page: Page; jobs: boolean }) {
   return (
-    <div className="page" style={{ '--hue': p.hue } as CSSProperties}>
-      <Dots />
-      <Bar at={p.path} />
-      <main className="wrap relative pb-16">
-        <article>
-          <nav aria-label="Breadcrumb" className="pt-4 wide:pt-5">
-            <ol className="flex flex-wrap items-center gap-1 text-[.875rem] font-[560] text-muted-foreground">
-              {path.map((t, i) => (
-                <li key={t.path} className="flex items-center gap-1">
-                  {i > 0 && <ChevronRight className="size-3.5 text-faint" aria-hidden />}
-                  {i < path.length - 1 ? <Link href={t.path} className="link flex min-h-11 items-center">{t.name}</Link> : <span aria-current="page" className="flex min-h-11 items-center text-foreground">{t.name}</span>}
-                </li>
-              ))}
-            </ol>
-          </nav>
-          <div className="wide:grid wide:min-h-[31rem] wide:grid-cols-[minmax(0,1fr)_44rem] wide:items-center wide:gap-14">
-            <div>
-              <h1 className="wdth mt-2 text-[2.5rem] leading-[1.02] font-[660] tracking-[-.038em] text-balance wide:mt-0 wide:text-[3.5rem]">{p.heading}</h1>
-              <p className="mt-5 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
-              {p.path.startsWith('/writing/') && <p className="mt-4 text-[.9375rem] font-[560] text-muted-foreground">By <Link href="/experience" rel="author" className="link text-foreground">{site.name}</Link>, <time dateTime={p.updated}>{new Date(p.updated).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time></p>}
-            </div>
-            <div className="max-wide:mt-9"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div>
-          </div>
+    <header className="wide:grid wide:min-h-[27rem] wide:grid-cols-[minmax(0,1fr)_44rem] wide:items-center wide:gap-14">
+      <div>
+        <h1 className={big}>{p.heading}</h1>
+        <p className="mt-5 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
+        {jobs && (
+          <p className="mt-5 flex flex-wrap gap-3 text-[.9375rem]">
+            <a href={site.cv} download className={`raise h-11 bg-primary px-5 text-primary-foreground ${pill}`}><Download className="size-4" aria-hidden />Download my CV</a>
+            <Link href="/abu-dhabi" transitionTypes={['nav-forward']} className={`raise lift h-11 bg-card px-5 ${pill}`}><MapPin className="size-4 text-person" aria-hidden />See it on a map</Link>
+          </p>
+        )}
+      </div>
+      <div className="max-wide:hidden"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div>
+    </header>
+  )
+}
 
-          <div className="steps mt-14 wide:mt-16">
-            {p.blocks.map((b) => (
-              <Step key={b.title + b.when} title={b.title} when={b.when}>
-                <div className="grid gap-4">
-                  {b.text.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
-                  {b.code && <pre tabIndex={0} className="raise overflow-x-auto rounded-[.875rem] bg-card p-4 font-mono text-[.875rem] leading-[1.6] text-foreground"><code>{b.code}</code></pre>}
-                  {b.after?.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
-                </div>
-                {b.tools && <ul aria-label="Tools" className="mt-4 flex flex-wrap gap-1.5">{b.tools.map((t) => <li key={t} className="tag">{t}</li>)}</ul>}
-              </Step>
-            ))}
-            {p.questions && (
-              <Step title="Questions people ask">
-                <div className="grid gap-6">
-                  {p.questions.map((q) => (
-                    <div key={q.q}>
-                      <h3 className="text-[1.0625rem] leading-[1.4] font-[640]">{q.q}</h3>
-                      <p className={`mt-1.5 ${prose}`}>{q.a}</p>
-                    </div>
-                  ))}
-                </div>
-              </Step>
-            )}
-          </div>
-        </article>
-
-        <aside aria-label="More from Joel" className="mt-16 wide:mt-22">
-          <h2 className="wdth text-[1.875rem] leading-[1.05] font-[650] tracking-[-.033em] wide:text-[2.25rem]">Keep reading</h2>
-          <ul className="mt-5 grid gap-4 md:grid-cols-2 wide:grid-cols-4">
-            {p.next.map((n) => find(n)!).map((n) => (
-              <li key={n.path}>
-                <Link href={n.path} className="raise lift group flex h-full flex-col rounded-[1.125rem] bg-card p-4">
-                  <span className="flex items-center gap-2 text-[1rem] font-[640]"><i className="h-4 w-1.5 shrink-0 rounded-full" style={{ background: n.hue }} />{n.name}<ArrowRight className="ml-auto size-4 shrink-0 text-faint transition-transform duration-500 ease-(--spring) group-hover:translate-x-1" aria-hidden /></span>
-                  <span className="mt-1.5 text-[.875rem] leading-[1.3125rem] text-muted-foreground">{n.root.text}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href={`mailto:${site.email}`} className="raise flex h-12 items-center gap-2 rounded-full bg-primary px-6 font-[600] text-primary-foreground"><Mail className="size-4" aria-hidden />Email me</a>
-            <a href={site.cv} className="raise lift flex h-12 items-center gap-2 rounded-full bg-card px-6 font-[600]"><Download className="size-4" aria-hidden />My CV</a>
-          </div>
-        </aside>
-      </main>
-      <Footer at={p.path} />
-    </div>
+function Next({ page: p }: { page: Page }) {
+  return (
+    <aside aria-label="Where to go next" className="mt-16 wide:mt-20">
+      <h2 className="wdth text-[1.875rem] leading-[1.05] font-[650] tracking-[-.033em] wide:text-[2.25rem]">Where to go next</h2>
+      <ul className={`mt-5 grid gap-4 md:grid-cols-2 ${p.next.length > 3 ? 'wide:grid-cols-4' : p.next.length === 3 ? 'wide:grid-cols-3' : ''}`}>
+        {p.next.map((n) => find(n)!).map((n) => (
+          <li key={n.path} className="flex">
+            <Link href={n.path} className="raise lift group flex flex-1 flex-col rounded-[1.125rem] bg-card p-4">
+              <span className="flex items-center gap-2 text-[1.0625rem] font-[640]"><i className="h-4 w-1.5 shrink-0 rounded-full" style={{ background: n.hue }} />{n.name}<ArrowRight className="ml-auto size-4 shrink-0 text-faint transition-transform duration-500 ease-(--spring) group-hover:translate-x-1" aria-hidden /></span>
+              <span className="mt-1.5 text-[.9375rem] leading-[1.4] text-muted-foreground">{n.root.text}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <a href={`mailto:${site.email}`} className={`raise h-12 bg-primary px-6 text-primary-foreground ${pill}`}><Mail className="size-4" aria-hidden />Email me</a>
+        <a href={site.cv} download className={`raise lift h-12 bg-card px-6 ${pill}`}><Download className="size-4" aria-hidden />My CV</a>
+      </div>
+    </aside>
   )
 }

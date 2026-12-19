@@ -25,8 +25,8 @@ export const facts = {
   gauge: { at: 'wc', title: 'Measured first', text: 'I profile load time and frame rate, then fix the slowest part.', words: 'performance profiling profile measure budget budgets optimise optimize optimization slow bottleneck vitals' },
   vue: { at: 'wc', title: 'Workflow canvas stack', text: 'TypeScript and Vue.', words: 'vue vuejs typescript frontend' },
 
-  tools: { at: 'sf', title: 'Three tools, one flow', text: 'Connects GitHub, Jira and Slack to Opus workflows.', words: 'github jira slack integration integrations automation automate developer tools workflow' },
-  inside: { at: 'sf', title: 'Used inside Opus', text: 'Opus automating its own engineering work. I lead this project.', words: 'lead led leadership software factory automation internal engineering productivity' },
+  tools: { at: 'sf', title: 'Ticket in, pull request out', text: 'Takes tickets from Jira, has AI write the code, opens a pull request and tells product managers on Slack.', words: 'pull request pr ticket tickets sprint coding github jira slack integration integrations automation automate developer tools workflow' },
+  inside: { at: 'sf', title: 'Used inside Opus', text: 'Opus building its own software with it. I lead this project.', words: 'lead led leadership software factory automation internal engineering productivity' },
 
   quiet: { at: 'ss', title: 'Fewer false alarms', text: 'Tuned against 1.09 million addresses.', words: 'ai evaluation accuracy quality data tuning false scamshield' },
   feed: { at: 'ss', title: 'Threat feed', text: 'Built from a source of over 1 million domains.', words: 'backend data pipeline feed security threat scamshield domains' },

@@ -1,8 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Briefcase, Building2, CreditCard, Flower2, Pause, RotateCcw, TableProperties, type LucideIcon } from 'lucide-react'
-import { jobs, type Job } from '@/content/work'
+import { ArrowRight, Briefcase, Building2, CreditCard, Flower2, Pause, RotateCcw, TableProperties, type LucideIcon } from 'lucide-react'
+import { jobs, type Job, place } from '@/content/work'
 import { cn } from '@/lib/cn'
 import { columns, type Edge } from '@/lib/canvas/layout'
 import { run, still } from '@/lib/canvas/loop'
@@ -11,7 +11,7 @@ import { useOnSeen } from '@/lib/seen'
 import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components/canvas/canvas'
 import { Card, Tags, type Status } from '@/components/canvas/card'
 import { Lead, Title, Top } from '@/components/site/text'
-import { Button } from '@/components/ui/button'
+import { Button, button } from '@/components/ui/button'
 
 const icon: Record<string, LucideIcon> = { alucor: TableProperties, riot: CreditCard, otani1: Building2, otani2: Flower2, opus: Briefcase }
 /** Earlier is quieter. Now is full strength. */
@@ -124,9 +124,9 @@ export function Career() {
   return (
     <section id="career" aria-label="Career" className="scroll-mt-4">
       <div ref={box} className="wrap relative pt-5 pb-12 wide:pt-7.5 wide:pb-14">
-        <Top side={<Button onClick={playing ? stop : play} className="max-wide:hidden">{playing ? <><Pause />Pause</> : <><RotateCcw />Play it again</>}</Button>}>
+        <Top side={<div className="flex gap-2.5"><Button variant="card" onClick={playing ? stop : play} className="max-wide:hidden">{playing ? <><Pause />Pause</> : <><RotateCcw />Play it again</>}</Button><Link href="/experience" transitionTypes={['nav-forward']} className={button()}>Full experience<ArrowRight aria-hidden /></Link></div>}>
           <Title>From 2019 to now</Title>
-          <Lead className="wide:max-w-[44rem]">Five roles, from a Django intern to leading two projects at Opus. <Link href="/experience" className="link font-[600] text-foreground">Read my full experience</Link></Lead>
+          <Lead className="wide:max-w-[44rem]">Five roles, from a Django intern to leading two projects at Opus.</Lead>
         </Top>
 
         <div className="time relative z-20 mb-3 h-8 max-wide:hidden" style={{ '--at': 1 } as React.CSSProperties}>
@@ -163,7 +163,7 @@ export function Career() {
                     <li key={t} className="grow" data-open={open[i]! > n + 1}><span className="text-[.84375rem] leading-[1.1875rem] text-muted-foreground"><span className={cn('block py-[.4375rem]', n && 'border-t')}>{t}</span></span></li>
                   ))}
                 </ul>
-                <div className="grow" data-open={open[i]! >= full(j)}><div><Tags list={j.tags} className="px-2 pt-1 pb-2.5" /></div></div>
+                <div className="grow" data-open={open[i]! >= full(j)}><div><Tags list={j.tags} className="px-2 pt-1 pb-1.5" /><Link href={`/experience#${place[j.id]}`} aria-label={`More about ${j.title} at ${j.by}`} transitionTypes={['nav-forward']} className="mx-3 mb-1.5 inline-flex min-h-9 items-center gap-1 text-[.8125rem] font-[620] max-wide:min-h-11"><span className="link">More</span><ArrowRight className="size-3.5" aria-hidden /></Link></div></div>
               </Card>
             </Node>
           ))}

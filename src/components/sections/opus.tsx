@@ -14,13 +14,13 @@ import { Card, Note, type Status } from '@/components/canvas/card'
 import { Lead, Title, Top } from '@/components/site/text'
 
 /** Where a project has a page of its own. */
-const more: Partial<Record<Branch['id'], string>> = { pd: '/work/process-discovery', wc: '/work/canvases' }
+const more: Partial<Record<Branch['id'], string>> = { pd: '/work/process-discovery', wc: '/work/canvases', sf: '/work/software-factory' }
 const leafId = (b: Branch, i: number) => `${b.id}.${i}`
 const wires: WireSpec[] = opus.flatMap((b) => b.leaves.map((_, i) => ({ a: b.id, b: leafId(b, i), hue: hue[b.id] })))
 const edges: Edge[] = wires.map((w) => [w.a, w.b])
-const all = (...ids: Branch['id'][]) => opus.filter((b) => ids.includes(b.id)).flatMap((b) => [b.id, ...b.leaves.map((_, i) => leafId(b, i))])
-/** Two graphs side by side: each project on the left of its half, what came out of it on the right. */
-const halves = [all('pd', 'tm'), all('wc', 'sf')] as const
+const all = (...ids: Branch['id'][]) => ids.map((id) => opus.find((b) => b.id === id)!).flatMap((b) => [b.id, ...b.leaves.map((_, i) => leafId(b, i))])
+/** Two graphs side by side, with the two projects I lead on top: each on the left of its half, what came out of it on the right. */
+const halves = [all('pd', 'tm'), all('sf', 'wc')] as const
 
 const plan: Plan = ({ W, grow, boxes }) => {
   const f = { y: 0, across: grow(38, 48), between: 10 }
@@ -80,8 +80,8 @@ export function Opus() {
         <Canvas stage={stage} plan={plan} label="My work at Opus, as a graph. Arrow keys move between cards. Alt and an arrow key move a card." className="md:max-wide:block md:max-wide:columns-2 md:max-wide:gap-5 md:max-wide:[&>.node]:mb-4 md:max-wide:[&>.node]:break-inside-avoid">
           <Wires of={wires} />
           {opus.flatMap((b, n) => [
-            <Node key={b.id} id={b.id} first={!n} label={`${b.title}. ${b.by}`} hue={hue[b.id]} className={cn('w-full wide:w-[16.5%]', b.id === 'sf' && 'md:max-wide:break-before-column')}>
-              <Card beam title={b.title} by={b.by} icon={projectIcon[b.id]} hue={hue[b.id]} status={status[b.id]}><Note>{b.text}</Note>{more[b.id] && <p className="px-3 pb-3 text-[.84375rem]"><Link href={more[b.id]!} className="link font-[600]">{b.id === 'pd' ? 'How it works' : 'How they stay fast'}</Link></p>}</Card>
+            <Node key={b.id} id={b.id} first={!n} label={`${b.title}. ${b.by}`} hue={hue[b.id]} className={cn('w-full wide:w-[16.5%]', b.id === 'wc' && 'md:max-wide:break-before-column')}>
+              <Card beam title={b.title} by={b.by} icon={projectIcon[b.id]} hue={hue[b.id]} status={status[b.id]}><Note>{b.text}</Note>{more[b.id] && <p className="px-3 pb-3 text-[.84375rem]"><Link href={more[b.id]!} className="link font-[600]">{b.id === 'wc' ? 'How they stay fast' : 'How it works'}</Link></p>}</Card>
             </Node>,
             ...b.leaves.map((l, i) => (
               <Node key={leafId(b, i)} id={leafId(b, i)} from={b.id} label={`${l.title}. ${l.text}`} hue={hue[b.id]} className="ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-[calc(30.3%-1.5rem)]">

@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { Award, MapPin } from 'lucide-react'
+import { ArrowDown, Award } from 'lucide-react'
 import { about, facts, questions, type FactId } from '@/content/facts'
 import { factIcon, projectIcon } from '@/content/icons'
 import { site } from '@/content/site'
@@ -17,6 +17,7 @@ import { Canvas, Hand, Node, Tidy, Wires, useStage, type WireSpec } from '@/comp
 import { Card, Note } from '@/components/canvas/card'
 import { FactoryScene, GraphScene, MapScene, ScamScene, StepsScene } from '@/components/scenes/scenes'
 import { Name } from '@/components/site/name'
+import { Away } from './away'
 import { AskBox, type Result } from './ask-box'
 
 const scene: Record<ProjectId, ReactNode> = { pd: <MapScene />, wc: <GraphScene />, sf: <FactoryScene />, ss: <ScamScene /> }
@@ -201,18 +202,18 @@ export function Hero({ ai }: { ai: boolean }) {
   return (
     <section id="top" aria-label="Introduction">
       <div className="wrap relative md:max-wide:grid md:max-wide:grid-cols-2 md:max-wide:items-start md:max-wide:gap-8 wide:min-h-[max(48.75rem,100svh)]">
-        <div className="relative z-[1] flex flex-col justify-center pt-18 pb-8 md:max-wide:sticky md:max-wide:top-0 wide:min-h-[max(48.75rem,100svh)] wide:w-[calc(13.84rem+15.96%)] wide:pt-19 wide:pb-13.5">
-          <Name />
-          <div className="rise">
+        <div className="relative z-[1] flex flex-col justify-center pt-26 pb-8 sm:pt-18 md:max-wide:sticky md:max-wide:top-0 wide:min-h-[max(48.75rem,100svh)] wide:w-[calc(13.84rem+15.96%)] wide:pt-19 wide:pb-13.5">
+          <div data-off><Name /></div>
+          <div data-off className="rise">
             <p className="mt-5.5 text-[1.375rem] leading-[1.35] font-[620] tracking-[-.01em]">{site.role}</p>
             <p className="mt-2 text-[1.09375rem] leading-[1.5] text-pretty text-muted-foreground">{site.intro}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1">
-              <p className="flex items-center gap-1.5 text-[.96875rem] font-[560]"><MapPin className="size-[1.1em] text-person" aria-hidden />{site.city}</p>
+              <Away />
               <a href={site.github} className="link flex min-h-11 items-center gap-1.5 text-[.9375rem] font-[580]"><GitHubMark className="size-[1.0625rem]" />GitHub</a>
               <WorkGitHub />
             </div>
           </div>
-          <div className="rise mt-5.5 [--d:.08s]">
+          <div data-off className="rise mt-5.5 [--d:.08s]">
             <AskBox busy={busy} topic={topic} picked={picked} result={result} onAsk={(t) => void typed(t)} onPick={(q, ids) => pick(q, ids, 'my work')} onBack={() => setResult(null)} />
           </div>
           <p className="sr-only" aria-live="polite">{said}</p>
@@ -238,7 +239,8 @@ export function Hero({ ai }: { ai: boolean }) {
           <Hand id="me" name="Joel" kind="person" on={hands.on && !moved} press={hands.me} />
           <Hand id="agent" name={hands.say} kind="ai" on={hands.on && !moved} press={hands.agent} />
         </Canvas>
-        <Tidy stage={stage} className="bottom-8 left-[calc(var(--gutter)+30rem)]" />
+        <Tidy stage={stage} className="bottom-20 left-[calc(var(--gutter)+30rem)]" />
+        <a href="#opus" className="enter group absolute bottom-11 left-1/2 z-[3] flex h-11 -translate-x-1/2 items-center gap-2 rounded-full px-4 text-[.90625rem] font-[600] text-muted-foreground transition-colors [--d:1.6s] hover:text-foreground max-wide:hidden"><ArrowDown className="nod size-4" aria-hidden />Scroll for what I do at Opus</a>
       </div>
     </section>
   )

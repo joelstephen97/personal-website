@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { Google } from '@/components/site/google'
+import { Header } from '@/components/site/header'
 import { Ready } from '@/components/site/ready'
 import { site } from '@/content/site'
 import { description, title } from '@/lib/seo'
@@ -26,9 +27,11 @@ export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={sans.variable} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={sans.variable} suppressHydrationWarning>
       <body>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
+        <a href="#main" className="skip">Skip to content</a>
+        <Header />
         {children}
         <Ready />
         <Analytics />

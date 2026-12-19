@@ -61,6 +61,8 @@
   /* One dial for size. On a wide screen everything is in rem, so the whole page fits the window and text stays sharp. */
   @media (width >= 75rem) {
     html { font-size: min(1.18vw, clamp(14.4px, 2.0513vh, 21.6px)); scroll-padding-top: 0; }
+    /* Pages made for reading never go below the size the reader has chosen, so zooming in does what it should. */
+    html:has(.reading) { font-size: max(100%, min(1.18vw, clamp(14.4px, 2.0513vh, 21.6px))); }
   }
   @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
   body { margin: 0; font-family: var(--font-sans); font-synthesis: none; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
@@ -142,6 +144,13 @@
   .guest > span { display: block; transform-origin: 2px 2px; animation: arrive .4s var(--spring); transition: scale .3s var(--spring); }
   .guest[data-away] { opacity: 0; }
   .guest[data-press] > span { scale: .86; }
+  /* Someone who is off the screen: a pin at its edge, with an arrow towards them. Press it to go there. */
+  .pin { position: fixed; left: 0; top: 0; display: flex; align-items: center; gap: .4375rem; height: 32px; border-radius: 999px; font-size: .8125rem; font-weight: 620; white-space: nowrap; color: var(--ink); background: var(--node); box-shadow: inset 0 0 0 1.5px var(--hue, var(--line-2)), var(--lift-1); visibility: hidden; opacity: 0; scale: .6; transition: opacity .2s, scale .35s var(--spring), visibility 0s .2s; }
+  .pin[data-on] { visibility: visible; opacity: 1; scale: 1; transition: opacity .2s, scale .35s var(--spring); }
+  .pin[data-on][data-glide] { transition: transform .35s var(--soft), opacity .2s, scale .35s var(--spring); }
+  button.pin[data-on] { pointer-events: auto; }
+  /* A finger needs more to aim at than the pin itself. */
+  button.pin::before { content: ""; position: absolute; inset: -6px 0; }
   @keyframes arrive { from { opacity: 0; scale: .4; } }
   .me { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; opacity: 0; transition: opacity .2s; }
   .me[data-on] { opacity: 1; }
@@ -198,14 +207,57 @@
   @keyframes enter { from { opacity: 0; transform: translateY(1.5rem) scale(.98); } }
   .js .pop-in { opacity: 0; transform: translateY(2rem) scale(.94); }
   .js .pop-in[data-in] { opacity: 1; transform: none; transition: opacity .2s var(--d, 0s), transform .75s var(--d, 0s) var(--spring); }
-  /* ---- Pages ---- One line runs past every heading, and each heading is plugged into it. */
-  .steps { position: relative; }
-  .step-row { position: relative; display: grid; gap: .75rem; padding: 0 0 3rem 2rem; }
-  .step-row::after { content: ""; position: absolute; left: .21875rem; top: .8rem; bottom: -.8rem; width: .125rem; background: color-mix(in oklab, var(--hue) 60%, var(--bg)); }
-  .step-row:last-child::after { display: none; }
-  .step-row::before { content: ""; position: absolute; z-index: 1; left: 0; top: .3rem; width: .5625rem; height: 1rem; border-radius: .3rem; background: var(--hue); }
-  .step-row:last-child { padding-bottom: 0; }
-  @media (width >= 75rem) { .step-row { grid-template-columns: 21rem 1fr; gap: 4rem; } }
+  /* ---- Getting around ---- */
+  .skip { position: fixed; left: 1rem; top: .75rem; z-index: 100; padding: .75rem 1.25rem; border-radius: 999px; font-weight: 620; color: var(--bg); background: var(--ink); translate: 0 -5rem; transition: translate .3s var(--soft); }
+  .skip:focus { translate: 0 0; }
+  main:focus { outline: none; }
+  .top { transition: translate .4s var(--soft); }
+  .top::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 1px 0 var(--line); transition: opacity .3s; }
+  .top[data-state="back"]::before, .top:focus-within:not([data-state="top"])::before { opacity: 1; }
+  .top[data-state="away"]:not(:focus-within) { translate: 0 -101%; }
+  /* The names beside the icons: all of them on arrival, and whenever the pointer is near. */
+  .dock[data-names] .hint, .dock:hover .hint, .dock:has(:focus-visible) .hint { opacity: 1 !important; translate: 0 0 !important; scale: 1 !important; transition-delay: calc(var(--i) * 45ms); }
+  .nod { animation: nod 2.2s 2.4s infinite; }
+  @keyframes nod { 0%, 45%, 100% { transform: none; } 15% { transform: translateY(.3rem); } 30% { transform: translateY(-.06rem); } }
+
+  /* ---- Pages ---- One line runs down the contents, and the part being read is plugged into it. */
+  .mark { scroll-margin-top: 2rem; }
+  .threads { position: relative; }
+  .threads::before { content: ""; position: absolute; left: .1875rem; top: .9rem; bottom: .9rem; width: .125rem; border-radius: 1rem; background: color-mix(in oklab, var(--hue) 34%, var(--bg)); }
+  .plug { position: relative; padding-left: 1.5rem; color: var(--ink-2); transition: color .2s; }
+  .plug.sub { padding-left: 2.375rem; }
+  .plug:hover, .plug[data-in] { color: var(--ink); }
+  .plug::before { content: ""; position: absolute; left: 0; top: 50%; width: .5rem; height: .5rem; translate: 0 -50%; border-radius: .25rem; background: color-mix(in oklab, var(--hue) 45%, var(--bg)); transition: height .4s var(--spring), background-color .2s; }
+  .plug.sub::before { height: .125rem; left: .25rem; width: .75rem; border-radius: 0; }
+  .plug[aria-current] { color: var(--ink); font-weight: 680; }
+  .plug[aria-current]::before, .plug[data-in]::before { background: var(--hue); }
+  .plug[aria-current]::before { height: 1.375rem; }
+  .plug.sub[aria-current]::before { left: 0; width: .5rem; height: 1.125rem; border-radius: .25rem; }
+  .points > li { position: relative; padding-left: 1.125rem; }
+  .points > li::before { content: ""; position: absolute; left: 0; top: .56em; width: .375rem; height: .375rem; border-radius: 50%; background: var(--hue); }
+  /* The part someone has just jumped to lights up, so the eye finds it. */
+  .mark:target > h2, .mark:target > h3, .mark:target > header h2 { animation: found 1.6s .25s; }
+  @keyframes found { 20% { color: var(--hue); } }
+  .sheet summary { list-style: none; }
+  .sheet summary::-webkit-details-marker { display: none; }
+  .sheet[open] .chevron { rotate: 180deg; }
+  .sheet { interpolate-size: allow-keywords; }
+  .sheet::details-content { block-size: 0; overflow: hidden; transition: block-size .42s var(--soft), content-visibility .42s allow-discrete; }
+  .sheet[open]::details-content { block-size: auto; }
+
+  /* ---- The globe ---- */
+  .halo { position: absolute; left: -100px; top: -100px; width: 200px; height: 200px; border-radius: 50%; opacity: 0; pointer-events: none; background: radial-gradient(circle closest-side, color-mix(in oklab, var(--ai) 9%, transparent) 55%, color-mix(in oklab, var(--ai) 24%, transparent) 99%, transparent 100%); box-shadow: 0 0 16px color-mix(in oklab, var(--ai) 26%, transparent); }
+  /* The dots make room for the words and the menu. */
+  .sheet-map { mask-image: linear-gradient(90deg, rgb(0 0 0 / .1) 27%, #000 38%), linear-gradient(rgb(0 0 0 / .2) 3.5rem, #000 7rem); mask-composite: intersect; }
+  @media (width < 75rem) { .sheet-map { mask-image: linear-gradient(#000 80%, transparent); } }
+  .pinpoint { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  .pinpoint[data-on] { opacity: 1; }
+  .pinpoint > i { position: absolute; left: -.375rem; top: -.375rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--hue); }
+  .pinpoint > i:first-child { background: transparent; }
+  .pinpoint > b { position: absolute; right: .875rem; top: -.875rem; padding: .25rem .625rem; border-radius: 999px; font-size: .875rem; font-weight: 640; white-space: nowrap; color: var(--ink); background: var(--node); box-shadow: var(--lift-1); transition: opacity .2s; }
+  /* On the way to the map, everything flies off the paper, away from what was pressed. */
+  html[data-leaving] #top .node > *, html[data-leaving] #top [data-off] { translate: var(--ox, 0) var(--oy, 0); rotate: 8deg; scale: .7; opacity: 0; transition: translate .62s var(--wait, 0s) cubic-bezier(.6, -.1, .9, .5), rotate .62s var(--wait, 0s) ease-in, scale .62s var(--wait, 0s) ease-in, opacity .3s calc(var(--wait, 0s) + .26s) !important; }
+  html[data-leaving] :is(#top .wires, #top .hand, .dock, .guests, footer) { opacity: 0; transition: opacity .2s; }
 
   .raise { transition: translate .45s var(--spring), scale .3s var(--spring); }
   .raise:hover { translate: 0 -.25rem; }
@@ -215,6 +267,21 @@
 @layer utilities { .tnum { font-variant-numeric: tabular-nums; } .wdth { font-stretch: 106%; } }
 
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* From page to page: deeper slides in from the right, back from the left. The header doesn't move, and the page stays usable meanwhile. */
+::view-transition { pointer-events: none; }
+::view-transition-group(site-header) { z-index: 100; }
+::view-transition-group(.still), ::view-transition-old(.still), ::view-transition-new(.still) { animation: none; }
+::view-transition-old(.still) { display: none; }
+::view-transition-old(.forward), ::view-transition-old(.back), ::view-transition-old(.fade) { animation: turn-out .16s ease-in both; }
+::view-transition-new(.forward), ::view-transition-new(.back), ::view-transition-new(.fade) { animation: turn-in .46s .1s var(--soft) both; }
+::view-transition-old(.forward) { --to: -3rem 0; }
+::view-transition-new(.forward) { --from: 4.5rem 0; }
+::view-transition-old(.back) { --to: 3rem 0; }
+::view-transition-new(.back) { --from: -4.5rem 0; }
+::view-transition-new(.fade) { --from: 0 1.25rem; }
+@keyframes turn-out { to { opacity: 0; translate: var(--to, 0 0); } }
+@keyframes turn-in { from { opacity: 0; translate: var(--from, 0 0); } }
+::view-transition-group(.morph) { animation-duration: .5s; animation-timing-function: var(--soft); z-index: 10; }
 .metal-fx-root { background-color: var(--node) !important; }
 .digits * { font-variant-numeric: normal !important; }
 
@@ -246,6 +313,8 @@
 @keyframes sweep { 0%, 4% { transform: none; } 22%, 100% { transform: translateX(250px); } }
 .viz .bad { fill: var(--bad); font-weight: 760; animation: bad 7s infinite; }
 @keyframes bad { 0%, 12% { fill: var(--ink); } 14%, 95% { fill: var(--bad); } 99%, 100% { fill: var(--ink); } }
+.viz .drift { transform-box: view-box; transform-origin: 0 0; animation: drift 5.2s var(--d) infinite ease-in-out; }
+@keyframes drift { 0%, 100% { transform: none; } 25% { transform: translate(7px, 5px); } 50% { transform: translate(2px, 11px); } 75% { transform: translate(-5px, 4px); } }
 .viz .stamp { transform-origin: left center; animation: stamp 7s infinite; }
 @keyframes stamp { 0%, 18% { opacity: 0; transform: scale(.6) translateY(-6px); animation-timing-function: cubic-bezier(.2, 1.6, .4, 1); } 23%, 95% { opacity: 1; transform: none; } 99%, 100% { opacity: 0; transform: scale(.96); } }
 .viz .step { transform-origin: bottom; animation: step .7s var(--d) backwards var(--spring); }
@@ -262,13 +331,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
-  .viz *, .now, .scan::after, .wire .stream { animation: none !important; }
+  .viz *, .now, .nod, .scan::after, .wire .stream { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
   .viz .lit { opacity: 1; }
   .viz .ship ~ .ship, .viz .parcel, .viz .sweep { display: none; }
 }
 
 @media print {
-  .dots, .dots-near, .ripples, .wires, .hand, .guests, .me, .ask-first, .dock, header nav { display: none !important; }
+  .dots, .dots-near, .ripples, .wires, .hand, .guests, .me, .rail, .skip, .ask-first, .dock, header nav { display: none !important; }
   .stage { height: auto !important; display: grid !important; grid-template-columns: repeat(3, 1fr); }
   .node { position: static !important; transform: none !important; opacity: 1 !important; width: auto !important; break-inside: avoid; }
   .title > span, .pop-in { opacity: 1 !important; transform: none !important; }

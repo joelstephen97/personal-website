@@ -24,6 +24,14 @@ export const opus: Branch[] = [
     ],
   },
   {
+    id: 'sf', title: 'Software Factory', by: 'I lead this project', text: 'Give it a ticket, or a whole sprint. AI writes the code, and you get a pull request back.',
+    leaves: [
+      { title: 'Starts from a ticket', icon: 'plug', text: 'It takes tickets from Jira, one at a time or a whole sprint, and orchestrates the work on them.', tags: ['Jira', 'Orchestration'] },
+      { title: 'Ends in a pull request', icon: 'rocket', text: 'AI reads the repository, writes the change and opens a pull request with it.', tags: ['GitHub', 'AI coding'] },
+      { title: 'Everyone stays informed', icon: 'headset', text: 'Product managers get a message on Slack. It all runs on Opus workflows, in use inside Opus.', tags: ['Slack', 'Opus workflows'] },
+    ],
+  },
+  {
     id: 'wc', title: 'The canvases', by: 'I led four of them',
     text: 'Workflow, document, blueprint and project. I made them feel as quick and smooth as Figma, even when they are full.',
     leaves: [
@@ -33,10 +41,6 @@ export const opus: Branch[] = [
       { title: 'Smooth while people edit', icon: 'undo', text: 'Moving one node never redraws the rest. Pan, zoom and drag aim for 60 fps, and layout runs off the main thread.', tags: ['GPU transforms', 'Memoization', 'Web Workers'] },
       { title: 'Measured, then fixed', icon: 'gauge', text: 'I profile load time and frame rate, then fix the slowest part. Live updates go out small and batched.', tags: ['Profiling', 'Delta sync', 'Frame batching'] },
     ],
-  },
-  {
-    id: 'sf', title: 'Software Factory', by: 'I lead this project', text: "Opus's own workflow automation, pointed at engineering work.",
-    leaves: [{ title: 'Three tools, one flow', icon: 'plug', text: 'It connects GitHub, Jira and Slack, and it is in use inside Opus.', tags: ['GitHub', 'Jira', 'Slack'] }],
   },
   {
     id: 'tm', title: 'Team and platform', by: 'The work around the code', text: 'How we review, test and help each other get better.',
@@ -73,3 +77,6 @@ export const more: { title: string; by: string; icon: MoreIcon; hue: string; tex
   { title: 'Certifications', by: '16 listed on LinkedIn', icon: 'badge', hue: 'var(--ss)', text: 'AWS Cloud Practitioner is in progress.' },
   { title: 'Languages', by: 'English, Hindi, Malayalam', icon: 'languages', hue: 'var(--wc)', text: 'Fluent English, with conversational Hindi and Malayalam.' },
 ]
+
+/** Where each job is told in full, on the experience page. */
+export const place: Record<string, string> = { alucor: 'alucor', riot: 'riot', otani1: 'otani-engineer', otani2: 'otani-senior', opus: 'opus' }
