@@ -167,7 +167,9 @@ function rgb(css: string) {
 
 /** Sets up the drawing. Null where there is no WebGL, and the page then shows its cards without the globe. */
 export function painter(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' })
+  const how: WebGLContextAttributes = { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'low-power' }
+  // Without a graphics card the processor draws every frame. The map is still worth showing there, the flight is not.
+  const card = canvas.getContext('webgl2', { ...how, failIfMajorPerformanceCaveat: true }), gl = card ?? canvas.getContext('webgl2', how)
   if (!gl) return null
   const program = gl.createProgram()
   for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
@@ -229,6 +231,7 @@ export function painter(canvas: HTMLCanvasElement) {
   }
 
   return {
+    slow: !card,
     colour(c: Colours) {
       gl.uniform3f(u.ink, ...rgb(c.dot))
       gl.uniform3f(u.ground, ...rgb(c.land))
@@ -312,7 +315,7 @@ export function pilot(draw: (v: View) => void, view: View) {
     fly(f: Flight, quick = false) {
       const from = now
       return new Promise<boolean>((done) => {
-        let t = 0
+        let t = 0, last = 0, late = 0
         if (quick) {
           turn++
           drop()
@@ -321,6 +324,11 @@ export function pilot(draw: (v: View) => void, view: View) {
         }
         go((dt) => {
           t += dt
+          const at = performance.now()
+          if (last && at - last > 90) late++
+          last = at
+          // A device that can't keep up gets to see where the flight was going, and not a slide show on the way there.
+          if (late > 3) t = f.time
           set(along(from, f, t))
           if (t < f.time) return true
           done(true)

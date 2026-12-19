@@ -218,7 +218,7 @@ export function Place() {
     }
     el.addEventListener('webglcontextlost', lost)
     void stage.ready.then(() => {
-      if (alive) void land('paper')
+      if (alive) void land('paper', p?.slow)
     })
     return () => {
       alive = false

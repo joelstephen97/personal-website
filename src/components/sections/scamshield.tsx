@@ -90,13 +90,13 @@ export function ScamShield({ page: p }: { page: Page }) {
         <Canvas stage={stage} plan={plan} tall label="How ScamShield works. Arrow keys move between cards. Alt and an arrow key move a card." className="free:absolute free:inset-y-6 free:inset-x-0 free:z-[2]">
           <Wires of={wires} />
           <Node id="shot" first label="ScamShield, checking an address" hue={hue.ss} className="w-full max-w-[26rem] wide:w-80">
-            <Card beam title="ScamShield" by={phase === 'left' ? 'You left in time' : verdict ? outcome[verdict.level] : 'Waiting for an address'} icon={ShieldCheck} hue={hue.ss} status={status} doing={phase === 'scan' ? 'Checking this page' : 'Opening a page'}>
+            <Card level={2} beam title="ScamShield" by={phase === 'left' ? 'You left in time' : verdict ? outcome[verdict.level] : 'Waiting for an address'} icon={ShieldCheck} hue={hue.ss} status={status} doing={phase === 'scan' ? 'Checking this page' : 'Opening a page'}>
               <Browser key={address} address={address} verdict={verdict} phase={phase} onCheck={(t) => void scan(t)} onLeave={leave} />
             </Card>
           </Node>
           {shield.map((s) => (
             <Node key={s.id} id={s.id} from="shot" label={`${s.title}. ${s.text}`} hue={hue.ss} className="ml-5.5 w-[calc(100%-1.375rem)] max-w-[26rem] wide:ml-0 wide:w-85">
-              <Card title={s.title} by={s.by} icon={shieldIcon[s.icon]} hue={hue.ss}><Note>{s.text}</Note></Card>
+              <Card level={2} title={s.title} by={s.by} icon={shieldIcon[s.icon]} hue={hue.ss}><Note>{s.text}</Note></Card>
             </Node>
           ))}
         </Canvas>
