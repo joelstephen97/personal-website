@@ -194,8 +194,9 @@
 
   /* ---- Headings ---- */
   .name { display: block; overflow: clip; padding: .04em .06em .14em; margin: -.04em -.06em -.14em; }
-  .name > span { display: inline-block; animation: letter .85s calc(var(--i) * 34ms) backwards var(--spring); }
-  @keyframes letter { from { transform: translateY(108%) rotate(9deg); } }
+  .name > span { display: inline-block; animation: letter .55s calc(var(--i) * 14ms) backwards var(--spring); }
+  /* Starts part way up, so my name can be read from the first frame. */
+  @keyframes letter { from { transform: translateY(46%) rotate(6deg); } }
   .title > span { display: inline-block; }
   .js .title > span { opacity: 0; transform: translateY(1.6rem); }
   .js .title[data-in] > span { opacity: 1; transform: none; transition: opacity .25s calc(var(--i) * 70ms), transform .75s calc(var(--i) * 70ms) var(--spring); }

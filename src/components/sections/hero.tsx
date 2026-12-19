@@ -150,7 +150,7 @@ export function Hero({ ai }: { ai: boolean }) {
       // My work is there straight away. Only the answers get carried in.
       stage.show('joel', true)
       for (const p of projects) {
-        await wait(35)
+        await wait(16)
         if (!t.alive) return
         stage.show(p.id)
         stage.link(`joel-${p.id}`)
