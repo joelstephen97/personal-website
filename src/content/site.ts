@@ -3,6 +3,7 @@ export const site = {
   name: 'Joel Stephen',
   role: 'Member of Technical Staff at Opus',
   city: 'Abu Dhabi',
+  short: 'I build canvases where people and AI work on the same thing at the same time. In production since 2019.',
   intro: "I build canvases where people and AI work on the same thing at the same time. I've shipped production software since 2019, from React front ends to Python services and AI pipelines.",
   cv: '/Joel-Stephen-CV.pdf',
   email: 'joel.stephen.work@gmail.com',
@@ -19,9 +20,7 @@ export const site = {
 export const sections = [
   { id: 'top', name: 'the start' },
   { id: 'opus', name: 'Work' },
-  { id: 'scamshield', name: 'ScamShield' },
   { id: 'career', name: 'Experience' },
-  { id: 'skills', name: 'Skills' },
   { id: 'writing', name: 'Writing' },
   { id: 'contact', name: 'Contact' },
 ] as const

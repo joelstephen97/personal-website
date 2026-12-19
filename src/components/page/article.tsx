@@ -6,6 +6,9 @@ import { site } from '@/content/site'
 import { day } from '@/lib/day'
 import { trail } from '@/lib/seo'
 import { Picture } from '@/components/scenes/scenes'
+import { Career } from '@/components/sections/career'
+import { ScamShield } from '@/components/sections/scamshield'
+import { Skills } from '@/components/sections/skills'
 import { Dots } from '@/components/site/dots'
 import { Contact } from '@/components/site/contact'
 import { Footer } from '@/components/site/footer'
@@ -54,17 +57,21 @@ export function Article({ page: p }: { page: Page }) {
 
 function Whole({ page: p, back }: { page: Page; back: { name: string; path: string } }) {
   const jobs = p.kind === 'about'
+  // The skills are a canvas of their own, below the text. The plain list is for readers without one.
+  const blocks = p.blocks.filter((b) => b.id !== 'skills')
   const items: Item[] = [
-    ...p.blocks.map((b) => ({ id: idOf(b), name: b.short ?? b.title, note: jobs && b.when ? years(b.when) : undefined, parts: b.id === 'skills' ? undefined : b.parts?.map((x) => ({ id: x.id, name: x.title })) })),
+    ...blocks.map((b) => ({ id: idOf(b), name: b.short ?? b.title, note: jobs && b.when ? years(b.when) : undefined, parts: b.parts?.map((x) => ({ id: x.id, name: x.title })) })),
     ...(p.questions ? [{ id: 'questions', name: 'Questions people ask' }] : []),
+    ...(jobs ? [{ id: 'skills', name: 'Skills' }] : []),
   ]
   return (
     <article>
-      {p.path.startsWith('/writing/') ? <PostTop page={p} /> : <PageTop page={p} jobs={jobs} />}
+      {p.path.startsWith('/writing/') ? <PostTop page={p} /> : p.kind === 'app' ? <ScamShield page={p} /> : <PageTop page={p} jobs={jobs} />}
+      {jobs && <Career />}
       <div className="mt-11 wide:mt-14 wide:grid wide:grid-cols-[15.5rem_minmax(0,1fr)] wide:gap-14">
         <Contents of={items} back={back} />
         <div className={jobs ? '' : 'max-w-[42rem]'}>
-          {p.blocks.map((b) => (jobs ? <Job key={idOf(b)} of={b} /> : <Chapter key={idOf(b)} of={b} />))}
+          {blocks.map((b) => (jobs ? <Job key={idOf(b)} of={b} /> : <Chapter key={idOf(b)} of={b} />))}
           {p.questions && (
             <section id="questions" className="mark max-w-[42rem]">
               <h2 className="text-[1.5rem] leading-[1.2] font-[660] tracking-[-.024em] wide:text-[1.75rem]">Questions people ask</h2>
@@ -73,6 +80,7 @@ function Whole({ page: p, back }: { page: Page; back: { name: string; path: stri
           )}
         </div>
       </div>
+      {jobs && <Skills />}
     </article>
   )
 }
@@ -93,7 +101,7 @@ function PostTop({ page: p }: { page: Page }) {
 
 function PageTop({ page: p, jobs }: { page: Page; jobs: boolean }) {
   return (
-    <header className="wide:grid wide:min-h-[27rem] wide:grid-cols-[minmax(0,1fr)_44rem] wide:items-center wide:gap-14">
+    <header className={jobs ? '' : 'wide:grid wide:min-h-[27rem] wide:grid-cols-[minmax(0,1fr)_44rem] wide:items-center wide:gap-14'}>
       <div>
         <h1 className={big}>{p.heading}</h1>
         <p className="mt-5 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
@@ -104,7 +112,7 @@ function PageTop({ page: p, jobs }: { page: Page; jobs: boolean }) {
           </p>
         )}
       </div>
-      <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="max-wide:hidden"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div></ViewTransition>
+      {!jobs && <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="max-wide:hidden"><Graph root={p.root} cards={p.cards} hue={p.hue} /></div></ViewTransition>}
     </header>
   )
 }

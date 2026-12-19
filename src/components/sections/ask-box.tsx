@@ -1,6 +1,7 @@
 'use client'
 import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent, type ComponentProps } from 'react'
 import dynamic from 'next/dynamic'
+import { useRouter } from 'next/navigation'
 import { ArrowRight, ArrowUp, ArrowLeft } from 'lucide-react'
 import { Beam } from '@/components/brand/late-beam'
 import { facts, questions, type FactId } from '@/content/facts'
@@ -94,6 +95,7 @@ export function AskBox({ busy, topic, picked, result, onAsk, onPick, onBack }: P
 const list = (words: string[]) => new Intl.ListFormat('en', { type: 'conjunction' }).format(words)
 
 function Found({ text, answer, onBack }: Result & { onBack: () => void }) {
+  const router = useRouter()
   const { ids, have, missing, job, by } = answer
   const none = !ids.length
   const gone = missing.length ? `${list(missing)} ${missing.length > 1 ? "aren't" : "isn't"} shown here.` : ''
@@ -119,7 +121,7 @@ function Found({ text, answer, onBack }: Result & { onBack: () => void }) {
         {job && have.length > 0 && (
           <Button size="sm" onClick={() => {
             setJob({ have, missing })
-            document.getElementById('skills')?.scrollIntoView()
+            router.push('/experience#skills', { transitionTypes: ['nav-forward'] })
           }}>See them in my stack</Button>
         )}
       </div>

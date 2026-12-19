@@ -14,11 +14,11 @@
     "lint": "oxlint src scripts tests --deny-warnings",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
+    "check:build": "node scripts/check-build.mjs",
     "cv": "node scripts/build-cv.mjs",
     "land": "node scripts/build-land.mjs"
   },
   "dependencies": {
-    "@animate-ui/react": "2.5.1",
     "@dagrejs/dagre": "3.1.5",
     "@vercel/analytics": "2.0.1",
     "@vercel/speed-insights": "2.1.1",
@@ -27,7 +27,6 @@
     "clsx": "^2.1.1",
     "lucide-react": "1.94.0",
     "metal-fx": "2.0.11",
-    "motion": "15.0.3",
     "next": "16.5.3",
     "radix-ui": "^1.9.1",
     "react": "19.3.1",

@@ -298,7 +298,6 @@
 @keyframes turn-in { from { opacity: 0; translate: var(--from, 0 0); } }
 ::view-transition-group(.morph) { animation-duration: .5s; animation-timing-function: var(--soft); z-index: 10; }
 .metal-fx-root { background-color: var(--node) !important; }
-.digits * { font-variant-numeric: normal !important; }
 
 /* ---- Live scenes inside cards. They pause whenever they are off screen. ---- */
 .viz svg * { transform-box: fill-box; transform-origin: center; }

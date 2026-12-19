@@ -1,8 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight, Briefcase, Building2, CreditCard, Download, Flower2, Pause, RotateCcw, TableProperties, type LucideIcon } from 'lucide-react'
-import { site } from '@/content/site'
+import { ArrowRight, Briefcase, Building2, CreditCard, Flower2, Pause, RotateCcw, TableProperties, type LucideIcon } from 'lucide-react'
 import { jobs, type Job, place } from '@/content/work'
 import { cn } from '@/lib/cn'
 import { columns, type Edge } from '@/lib/canvas/layout'
@@ -11,7 +10,6 @@ import type { Plan } from '@/lib/canvas/stage'
 import { useOnSeen } from '@/lib/seen'
 import { Canvas, Node, Tidy, Wires, useStage, type WireSpec } from '@/components/canvas/canvas'
 import { Card, Tags, type Status } from '@/components/canvas/card'
-import { Part, pill } from '@/components/site/part'
 import { Title } from '@/components/site/text'
 import { Button } from '@/components/ui/button'
 
@@ -124,11 +122,10 @@ export function Career() {
   const status = (i: number): Status => (!open[i] ? 'idle' : open[i] < full(jobs[i]!) ? 'running' : i === END - 1 ? 'waiting' : 'done')
 
   return (
-    <section id="career" aria-label="Career" className="scroll-mt-4">
-      <div ref={box} className="wrap relative pt-5 pb-12 wide:pt-7.5 wide:pb-14">
-        <Part of="/experience" all="Full experience" more={<a href={site.cv} download className={pill}><Download className="size-4" aria-hidden />My CV</a>}>Five roles since 2019, from a Django intern to leading two projects at Opus.</Part>
+    <section id="career" aria-label="Career" className="scroll-mt-4 max-wide:hidden">
+      <div ref={box} className="relative pt-10 wide:pt-12">
         <div className="mb-4 flex items-center justify-between gap-5">
-          <Title level={3}>From 2019 to now</Title>
+          <Title level={2}>From 2019 to now</Title>
           <Button variant="card" onClick={playing ? stop : play} className="max-wide:hidden">{playing ? <><Pause />Pause</> : <><RotateCcw />Play it again</>}</Button>
         </div>
 
@@ -155,7 +152,7 @@ export function Career() {
           />
         </div>
 
-        <Canvas stage={stage} plan={plan} label="Five jobs in order. Arrow keys move between cards. Alt and an arrow key move a card." className="gap-7">
+        <Canvas stage={stage} plan={plan} label="Five jobs in order. Arrow keys move between cards. Alt and an arrow key move a card." className="gap-7 free:min-h-[26rem]">
           <Wires of={wires} />
           {jobs.map((j, i) => (
             <Node key={j.id} id={j.id} first={!i} from={jobs[i - 1]?.id} label={`${j.title} at ${j.by}, ${j.when}`} hue={shade(i)} className="w-full max-w-[34rem] wide:w-[17.8%]">
@@ -171,7 +168,7 @@ export function Career() {
             </Node>
           ))}
         </Canvas>
-        <Tidy stage={stage} className="right-(--gutter) bottom-3" />
+        <Tidy stage={stage} className="right-0 -bottom-4" />
       </div>
     </section>
   )

@@ -10,7 +10,8 @@ export type PageIcon = 'rocket' | 'users' | 'cpu' | 'layers' | 'blocks' | 'doc' 
 /** A piece of a job: a project, or a role held there. */
 export type Part = { id: string; title: string; by?: string; when?: string; points: string[]; more?: { to: string; text: string }; tools?: string[]; award?: boolean }
 /** `code` comes after the text, and `after` follows the code. `id` is its address on the page, `short` its name in the list of contents. */
-export type Block = { title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[]; award?: boolean }
+export type Shot = { src: string; w: number; h: number; alt: string; text: string }
+export type Block = { shots?: Shot[]; title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[]; award?: boolean }
 export type SceneName = 'map' | 'graph' | 'factory' | 'flower' | 'scam' | 'drag' | 'crowd'
 /** One thing on a page that lists things. Without `to`, there is no more to read. */
 export type Entry = { title: string; by: string; text: string; scene?: SceneName; hue: string; to?: string; date?: string; minutes?: number }
@@ -98,7 +99,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
               'I set up the code review practice, the quality standards and the CI/CD pipeline that runs the test bench.',
               'I built role-based access for the enterprise app, and an internal kit for settings and feature flags across services.',
               'I mentor junior and mid-level engineers, and coached the frontend team on Claude Code, Cursor and Codex.',
-              'I join discovery calls and technical demos with sales, and turn feedback into product changes.',
+              'I join discovery calls and technical demos with sales, turn feedback into product changes, and write docs.',
             ],
             tools: ['CI/CD', 'Next.js', 'Zustand'],
           },
@@ -302,7 +303,10 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       { title: 'Open source', by: 'Chrome, Firefox, GitHub', text: 'Anyone can read how it decides.', icon: 'store' },
     ],
     blocks: [
-      { title: 'What it does', text: ['A scam page works by looking like a page you trust. ScamShield compares what a page claims to be with where it really is, and warns you when the two don\'t match. An address like paypa1-login.com, with a 1 in place of an l, is a typical case.', 'You can [try it on an address](/#scamshield) on the home page without installing anything.'] },
+      { title: 'What it does', text: ['A scam page works by looking like a page you trust. ScamShield compares what a page claims to be with where it really is, and warns you when the two don\'t match. An address like paypa1-login.com, with a 1 in place of an l, is a typical case.', 'You can [try it on an address](/scamshield#try) at the top of this page without installing anything.'], shots: [
+        { src: '/scamshield-popup.webp', w: 325, h: 598, alt: 'The ScamShield popup. It says Dangerous page, looks like PayPal but is not, and lists the reasons.', text: 'The popup on a fake PayPal page, with its reasons.' },
+        { src: '/scamshield-blocked.webp', w: 698, h: 434, alt: 'The page ScamShield shows in place of a blocked site, with a button to go back to safety.', text: 'What you see when a site is already on the list.' },
+      ] },
       { title: 'Why I built it', text: ['Most scam blockers send the pages you visit to a server and wait for an answer. I wanted the same protection without a record of anyone\'s browsing in someone else\'s database, so I started ScamShield in June 2026, outside work.'] },
       { title: 'Your browsing stays with you', text: ['The checks run on your own computer, so the pages you visit are not sent to me.'] },
       { title: 'Where the warnings come from', text: ['I built its threat feed from a source of over 1 million domains. That covers sites already known to be bad. Checks on the page itself look for new ones.'] },

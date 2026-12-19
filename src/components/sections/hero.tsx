@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowDown, Award } from 'lucide-react'
+import { ArrowDown, Award, Download, Mail } from 'lucide-react'
 import { facts, questions, type FactId } from '@/content/facts'
 import { factIcon, projectIcon } from '@/content/icons'
 import { site } from '@/content/site'
@@ -18,6 +18,8 @@ import { Canvas, Hand, Node, Tidy, Wires, useStage, type WireSpec } from '@/comp
 import { Card, Note } from '@/components/canvas/card'
 import { FactoryScene, GraphScene, MapScene, ScamScene, StepsScene } from '@/components/scenes/scenes'
 import { Name } from '@/components/site/name'
+import { button } from '@/components/ui/button'
+import { count } from '@/lib/count'
 import { Away } from './away'
 import { AskBox, type Result } from './ask-box'
 
@@ -211,15 +213,19 @@ export function Hero({ ai }: { ai: boolean }) {
         <div className="relative z-[1] flex flex-col justify-center pt-26 pb-8 sm:pt-18 md:max-wide:sticky md:max-wide:top-0 wide:min-h-[max(48.75rem,100svh)] wide:w-[calc(13.84rem+15.96%)] wide:pt-19 wide:pb-13.5">
           <div data-off><Name /></div>
           <div data-off className="rise">
-            <p className="mt-5.5 text-[1.375rem] leading-[1.35] font-[620] tracking-[-.01em]">{site.role}</p>
-            <p className="mt-2 text-[1.09375rem] leading-[1.5] text-pretty text-muted-foreground">{site.intro}</p>
+            <p className="mt-4.5 text-[1.375rem] leading-[1.35] font-[620] tracking-[-.01em]">{site.role}</p>
+            <p className="mt-2 text-[1.09375rem] leading-[1.5] text-pretty text-muted-foreground">{site.short}</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1">
               <Away />
               <a href={site.github} className="link flex min-h-11 items-center gap-1.5 text-[.9375rem] font-[580]"><GitHubMark className="size-[1.0625rem]" />GitHub</a>
               <WorkGitHub />
             </div>
+            <div className="mt-2 flex flex-wrap gap-2.5">
+              <a href={site.cv} download onClick={() => count('cv')} className={button()}><Download aria-hidden />Download my CV</a>
+              <a href={`mailto:${site.email}`} onClick={() => count('email')} className={button({ variant: 'card' })}><Mail aria-hidden />Email me</a>
+            </div>
           </div>
-          <div data-off className="rise mt-5.5 [--d:.08s]">
+          <div data-off className="rise mt-4.5 [--d:.08s]">
             <AskBox busy={busy} topic={topic} picked={picked} result={result} onAsk={(t) => void typed(t)} onPick={(q, ids) => pick(q, ids, 'my work')} onBack={() => setResult(null)} />
           </div>
           <p className="sr-only" aria-live="polite">{said}</p>

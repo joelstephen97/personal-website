@@ -74,6 +74,16 @@ export const Chapter = ({ of: b }: { of: Block }) => (
       {b.after?.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
     </div>
     {b.award && <Award className="mt-6" />}
+    {b.shots && (
+      <div className="mt-6 grid gap-5 sm:grid-cols-[1fr_2.147fr] sm:items-start">
+        {b.shots.map((s) => (
+          <figure key={s.src}>
+            <img src={s.src} width={s.w} height={s.h} loading="lazy" decoding="async" alt={s.alt} className="lift h-auto w-full rounded-[.875rem] max-sm:max-w-[20rem]" />
+            <figcaption className="mt-2.5 text-[.9375rem] leading-[1.45] text-muted-foreground">{s.text}</figcaption>
+          </figure>
+        ))}
+      </div>
+    )}
     {b.tools && <Tools of={b.tools} />}
   </section>
 )

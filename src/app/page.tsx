@@ -1,14 +1,12 @@
 import { Activity } from 'react'
 import type { Metadata } from 'next'
-import { Also } from '@/components/sections/also'
-import { Career } from '@/components/sections/career'
 import { Contact } from '@/components/site/contact'
 import { Hero } from '@/components/sections/hero'
-import { Opus } from '@/components/sections/opus'
-import { ScamShield } from '@/components/sections/scamshield'
-import { Skills } from '@/components/sections/skills'
+import { Projects } from '@/components/sections/projects'
+import { Roles } from '@/components/sections/roles'
 import { Writing } from '@/components/sections/writing'
 import { Dots } from '@/components/site/dots'
+import { Moved } from '@/components/site/moved'
 import { Turn } from '@/components/site/turn'
 import { Guests } from '@/components/live/guests'
 import { Me } from '@/components/live/me'
@@ -35,15 +33,14 @@ export default function Page() {
       <main id="main" tabIndex={-1}>
         <Hero ai={ai} />
         {/* Each part wakes up on its own, so the browser never has to do it all in one go. */}
-        <Activity><Opus /></Activity>
-        <Activity><ScamShield /></Activity>
-        <Activity><Career /></Activity>
-        <Activity><Skills><Also /></Skills></Activity>
+        <Activity><Projects /></Activity>
+        <Activity><Roles /></Activity>
         <Activity><Writing articles={articles} /></Activity>
         <Activity><Contact /></Activity>
       </main>
       <Footer at="/" />
       </div></Turn>
+      <Moved />
       <Guests />
       <Me />
       <JsonLd data={homeJsonLd} />

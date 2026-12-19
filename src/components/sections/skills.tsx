@@ -1,5 +1,5 @@
 'use client'
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { BrainCircuit, Database, Eye, Monitor, PackageCheck, Radio, Server, type LucideIcon } from 'lucide-react'
 import { links, parts, tools, uses, type PartId, type Tool, type Use } from '@/content/skills'
 import { cn } from '@/lib/cn'
@@ -23,7 +23,7 @@ const touches = (u: Use, id: PartId) => parts.find((p) => p.id === id)!.tools.so
 type Tip = { tool: Tool; x: number; y: number; below: boolean }
 
 /** My tools as one working system. Pick a project, and light runs through the parts it used. */
-export function Skills({ children }: { children?: ReactNode }) {
+export function Skills() {
   const stage = useStage()
   const job = useJob()
   const [pick, setPick] = useState('pd')
@@ -64,7 +64,7 @@ export function Skills({ children }: { children?: ReactNode }) {
       }
       await wait(320)
     })()
-    if (!job) void opened.current.then(() => light(uses[0]!))
+    void opened.current.then(() => light(job ? { id: 'job', name: 'Your job', hue: 'var(--person)', text: '', on: job.have } : uses[0]!))
   }, 0.2)
 
   // A job pasted into the question box lights up here too.
@@ -100,8 +100,8 @@ export function Skills({ children }: { children?: ReactNode }) {
 
   return (
     <section id="skills" aria-label="Skills" className="scroll-mt-4">
-      <div ref={box} className="wrap relative pt-5 pb-12 wide:pb-11">
-        <Title level={3}>What I work with</Title>
+      <div ref={box} className="relative pt-5 pb-12 wide:pt-8 wide:pb-11">
+        <Title level={2}>What I work with</Title>
         <Lead className="wide:max-w-[58rem]">My tools, as one working system. Pick a project, or point at a tool, to see where I used it.</Lead>
         <div className="mt-6 wide:mt-4 wide:flex wide:items-center wide:gap-7">
           <div className="flex shrink-0 flex-wrap gap-1.5" role="group" aria-label="Show what a project used">
@@ -153,8 +153,7 @@ export function Skills({ children }: { children?: ReactNode }) {
             </div>
           )}
         </Canvas>
-        <Tidy stage={stage} className="top-7 right-(--gutter)" />
-        {children}
+        <Tidy stage={stage} className="top-7 right-0" />
       </div>
     </section>
   )
