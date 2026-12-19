@@ -66,6 +66,17 @@ describe('reading a job post', () => {
   it.each([['No Java needed.', 'Java'], ['Python rather than Ruby', 'Ruby']])('leaves out what "%s" turns down', (text, name) => expect(all(text).gone).not.toContain(name))
 })
 
+describe('telling a job from a question', () => {
+  it('reads a short job on one line', () => {
+    const r = reply('Senior Frontend Engineer. Requirements: 5 years with React and Next.js. Experience with Kubernetes. Backend services in Go.')
+    expect(r.job).toBe(true)
+    expect(r.have).toEqual(expect.arrayContaining(['React', 'Next.js']))
+    expect(r.missing).toEqual(['Go'])
+    expect(r.match!.near.map((n) => n.name)).toEqual(['Kubernetes'])
+  })
+  it.each(['Do you have 5 years of experience with React, TypeScript and Next.js in production?', 'Tell me how you made the workflow canvas fast for people with very large graphs', 'Have you used Go?'])('leaves "%s" a question', (q) => expect(reply(q).job).toBe(false))
+})
+
 describe('the link to a match', () => {
   it('holds the matched tools and nothing from the post', () => {
     const m = readJob(`Acme Secret Project, 900k\n${front}\n${platform}`), link = linkOf(m)

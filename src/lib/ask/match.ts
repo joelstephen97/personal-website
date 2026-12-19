@@ -54,8 +54,9 @@ export function rank(text: string, most = 3): FactId[] {
     .map((r) => r.id)
 }
 
-/** A pasted job post is long, or runs over several lines. A question is neither. */
-export const isJob = (text: string) => text.length > 180 || (text.length > 90 && /\n/.test(text.trim()))
+const POST = /\b(?:requirements?:|responsibilities|qualifications|must[- ]haves?|nice[- ]to[- ]haves?|(?:we are|we're|we’re) (?:looking for|hiring)|\d\+? years)/i
+/** A pasted job post is long, runs over several lines, or is worded like one. A question is none of these. */
+export const isJob = (text: string) => text.length > 180 || (text.length > 90 && /\n/.test(text.trim())) || (text.length > 60 && !text.includes('?') && POST.test(text))
 
 export function reply(text: string): Reply {
   if (isJob(text)) {
