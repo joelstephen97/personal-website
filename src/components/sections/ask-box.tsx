@@ -1,10 +1,12 @@
 'use client'
-import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent } from 'react'
+import { useRef, useState, type ClipboardEvent, type FormEvent, type KeyboardEvent, type ComponentProps } from 'react'
 import dynamic from 'next/dynamic'
 import { ArrowRight, ArrowUp, ArrowLeft } from 'lucide-react'
+import { Beam } from '@/components/brand/late-beam'
 import { facts, questions, type FactId } from '@/content/facts'
 import { site } from '@/content/site'
 import { cn } from '@/lib/cn'
+import { useStirred } from '@/lib/use-stirred'
 import { isJob } from '@/lib/ask/match'
 import type { Answer } from '@/lib/ask/client'
 import { setJob } from '@/lib/job'
@@ -12,8 +14,10 @@ import { useTheme } from '@/lib/theme'
 import { Glide } from '@/components/site/glide'
 import { Button } from '@/components/ui/button'
 
-const Orb = dynamic(() => import('thinking-orbs').then((m) => m.ThinkingOrb), { ssr: false, loading: () => <span className="size-2 rounded-full bg-ai" /> })
-const Beam = dynamic(() => import('@/components/brand/beam'), { ssr: false })
+const Dot = () => <span className="size-2 rounded-full bg-ai" />
+const Thinking = dynamic(() => import('thinking-orbs').then((m) => m.ThinkingOrb), { ssr: false, loading: Dot })
+/** A plain dot until somebody is here. */
+const Orb = (props: ComponentProps<typeof Thinking>) => (useStirred() ? <Thinking {...props} /> : <Dot />)
 
 export type Result = { text: string; answer: Answer }
 type Props = {

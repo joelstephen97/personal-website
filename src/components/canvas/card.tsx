@@ -1,10 +1,9 @@
 'use client'
 import type { PointerEvent, ReactNode } from 'react'
-import dynamic from 'next/dynamic'
 import type { LucideIcon } from 'lucide-react'
+import { Beam } from '@/components/brand/late-beam'
 import { cn } from '@/lib/cn'
 
-const Beam = dynamic(() => import('@/components/brand/beam'), { ssr: false })
 
 export type Status = 'idle' | 'running' | 'waiting' | 'done'
 type CardProps = {

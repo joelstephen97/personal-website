@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Briefcase, Download, House, Layers, Mail, PenLine, Route, ShieldCheck, type LucideIcon } from 'lucide-react'
 import { sections, site, type SectionId } from '@/content/site'
 import { cn } from '@/lib/cn'
+import { stirred } from '@/lib/stirred'
 import { useRoom } from '@/lib/live/room'
 import { colour } from '@/lib/live/person'
 import { Glide } from './glide'
@@ -10,7 +11,7 @@ import { ThemeButton } from './theme-button'
 
 const icon: Record<SectionId, LucideIcon> = { top: House, opus: Briefcase, career: Route, writing: PenLine, scamshield: ShieldCheck, skills: Layers, contact: Mail }
 
-/** The sections of this page. It is always there and always shows where you are. On arrival its names slide out for a moment, so nobody has to guess what the icons mean. */
+/** The sections of this page. It is always there and always shows where you are. When someone arrives its names slide out for a moment, so nobody has to guess what the icons mean. */
 export function Dock() {
   const [here, setHere] = useState<SectionId>('top')
   const [names, setNames] = useState(false)
@@ -24,9 +25,13 @@ export function Dock() {
       if (now) setHere(now.id)
     }, { rootMargin: '-50% 0px -49% 0px' })
     for (const s of sections) io.observe(document.getElementById(s.id)!)
-    const times = [setTimeout(() => setNames(true), 1200), setTimeout(() => setNames(false), 4600)]
+    let times: ReturnType<typeof setTimeout>[] = [], alive = true
+    void stirred().then(() => {
+      if (alive) times = [setTimeout(() => setNames(true), 500), setTimeout(() => setNames(false), 4200)]
+    })
     return () => {
       io.disconnect()
+      alive = false
       times.forEach(clearTimeout)
     }
   }, [])

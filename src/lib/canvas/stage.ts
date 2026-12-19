@@ -447,7 +447,7 @@ export class Stage {
     const spot = this.spot(id)
     const off = this.free ? { x: -64 * u, y: 104 * u } : { x: 0, y: 60 }
     const grip = { x: Math.min(150 * u, spot.w * 0.64), y: 34 * u }
-    await this.go(hand, { x: spot.x + off.x + grip.x, y: spot.y + off.y + grip.y }, 0.2)
+    await this.go(hand, { x: spot.x + off.x + grip.x, y: spot.y + off.y + grip.y }, 0.15)
     b.shown = true
     b.held = 'hand'
     b.el.dataset.shown = ''
@@ -458,7 +458,7 @@ export class Stage {
     b.scale.to = 1.035
     b.fade.to = 1
     press(true)
-    await this.#travel(hand, { x: spot.x + grip.x, y: spot.y + grip.y }, 0.34, put, put, b)
+    await this.#travel(hand, { x: spot.x + grip.x, y: spot.y + grip.y }, 0.29, put, put, b)
     b.held = null
     delete b.el.dataset.up
     jump(b.x, b.home.x)

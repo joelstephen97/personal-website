@@ -45,6 +45,8 @@ export function Hero({ ai }: { ai: boolean }) {
   /** Only one thing happens on the canvas at a time. The latest request waits its turn. */
   const turn = useRef<{ locked: boolean; next: Ask | null; alive: boolean }>({ locked: true, next: null, alive: false })
 
+  const shown = useRef(false)
+
   const plan: Plan = ({ H, grow, box, boxes }) => {
     const y = 78, h = H - 102, x = grow(452, 536), across = grow(48, 100)
     const at = columns(boxes('joel', ...projects.map((p) => p.id)), trunk, { x, y, h, across, between: 22 })
@@ -76,19 +78,23 @@ export function Hero({ ai }: { ai: boolean }) {
     setBusy(true)
     setTopic(a.topic)
     setHands((h) => ({ ...h, on: true, say: 'Thinking' }))
-    for (const i of [2, 1, 0]) {
-      stage.link(slot(i), false)
-      stage.hide(slot(i))
-      await wait(45)
+    // Nothing to clear away the first time.
+    if (a.scroll || shown.current) {
+      for (const i of [2, 1, 0]) {
+        stage.link(slot(i), false)
+        stage.hide(slot(i))
+        await wait(45)
+      }
+      await wait(170)
     }
-    await wait(170)
+    shown.current = true
     if (!t.alive) return
     // The new cards are written first and measured, so the layout knows their real size.
     flushSync(() => setAnswers(a.ids))
     stage.layout('glide')
     if (stage.free) rest(a.ids)
     if (!stage.free && a.scroll) stage.el(slot(0))?.scrollIntoView({ block: 'center', behavior: still() ? 'auto' : 'smooth' })
-    await wait(stage.free ? 150 : 380)
+    await wait(!a.scroll ? 0 : stage.free ? 150 : 380)
     for (const [i, id] of a.ids.entries()) {
       if (!t.alive) return
       const from = facts[id].at
@@ -136,22 +142,23 @@ export function Hero({ ai }: { ai: boolean }) {
     t.locked = true
     void (async () => {
       await stage.ready
-      await wait(120)
       if (!t.alive) return
       const first = stage.spot('joel')
       stage.at('me', { x: first.x - 60 * stage.u, y: first.y + first.h + 190 * stage.u })
       stage.at('agent', { x: first.x + first.w * 3.4, y: first.y + first.h + 160 * stage.u })
       setHands((h) => ({ ...h, on: true }))
-      await stage.bring('joel', 'me', press('me'))
+      // Both start at once. A line is drawn as soon as both of its ends are there.
+      const joel = stage.bring('joel', 'me', press('me'))
       const place = async (who: 'me' | 'agent', ids: ProjectId[]) => {
         for (const id of ids) {
           if (!t.alive) return
           await stage.bring(id, who, press(who))
+          await joel
           stage.link(`joel-${id}`)
           stage.spark(`joel-${id}`)
         }
       }
-      await Promise.all([place('me', ['pd', 'wc']), place('agent', ['ss', 'sf'])])
+      await Promise.all([joel.then(() => place('me', ['pd', 'wc'])), place('agent', ['ss', 'sf'])])
       if (!t.alive) return
       rest()
       // A visitor who has already asked something gets that instead of the example.

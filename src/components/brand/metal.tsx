@@ -2,13 +2,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
 import { cn } from '@/lib/cn'
+import { stirred } from '@/lib/stirred'
 import { useTheme } from '@/lib/theme'
 
 const MetalFx = dynamic(() => import('metal-fx').then((m) => m.MetalFx), { ssr: false })
 
 /**
  * A ring of moving metal behind a pill. The pill itself is ordinary HTML and works without it.
- * The ring is drawn with WebGL, so it waits until the pill is near the screen and the page is idle.
+ * The ring is drawn with WebGL, so it waits for a person, then for the pill to be near the screen and the page to be idle.
  */
 export function Metal({ preset, className, children }: { preset: 'gold' | 'chromatic'; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLSpanElement>(null)
@@ -17,15 +18,16 @@ export function Metal({ preset, className, children }: { preset: 'gold' | 'chrom
   useEffect(() => {
     const el = ref.current
     if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let idle = 0
+    let idle = 0, alive = true
     const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 400))
     const io = new IntersectionObserver(([e]) => {
       if (!e?.isIntersecting) return
       io.disconnect()
       idle = later(() => setOn(true), { timeout: 2500 })
     }, { rootMargin: '30% 0px' })
-    io.observe(el)
+    void stirred().then(() => alive && io.observe(el))
     return () => {
+      alive = false
       io.disconnect()
       window.cancelIdleCallback?.(idle)
     }
