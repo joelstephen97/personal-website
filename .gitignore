@@ -1,37 +1,27 @@
-# Nuxt dev/build outputs
-.output
-.data
-.vercel
-.nuxt
-.nitro
-.cache
-dist
-
-# Node dependencies
+# Dependencies and build output
 node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+coverage
+test-results
+playwright-report
+.vercel
 
-# Logs
-logs
-*.log
-
-# Misc
-.DS_Store
-.fleet
-.idea
-screenshots
-
-# Local env files
+# Local only
 .env
 .env.*
 !.env.example
-
-# Superpowers planning docs (local only — never commit)
-docs/superpowers/
-
-# Local tool settings
-.claude/settings.local.json
-
-# local AI-tool instructions, not published
+*.log
+.DS_Store
+.idea
+.vscode
+.lighthouseci
+.content-collections
+screenshots
+.superpowers
+docs/superpowers
 CLAUDE.md
 AGENTS.md
-.claude/
+.claude
