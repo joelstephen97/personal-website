@@ -250,11 +250,15 @@
   /* The dots make room for the words and the menu. */
   .sheet-map { mask-image: linear-gradient(90deg, rgb(0 0 0 / .1) 27%, #000 38%), linear-gradient(rgb(0 0 0 / .2) 3.5rem, #000 7rem); mask-composite: intersect; }
   @media (width < 75rem) { .sheet-map { mask-image: linear-gradient(#000 80%, transparent); } }
-  .pinpoint { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .3s; }
-  .pinpoint[data-on] { opacity: 1; }
+  /* Pins pop up at full strength. Fading in would leave their names too faint to read for a moment. */
+  .pinpoint { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; }
+  .pinpoint > i:last-of-type, .pinpoint > b { scale: .2; transition: scale .45s var(--spring); }
+  .pinpoint > b { transform-origin: 100% 100%; }
+  .pinpoint[data-on] { visibility: visible; }
+  .pinpoint[data-on] > i:last-of-type, .pinpoint[data-on] > b { scale: 1; }
   .pinpoint > i { position: absolute; left: -.375rem; top: -.375rem; width: .75rem; height: .75rem; border-radius: 50%; background: var(--hue); }
   .pinpoint > i:first-child { background: transparent; }
-  .pinpoint > b { position: absolute; right: .875rem; top: -.875rem; padding: .25rem .625rem; border-radius: 999px; font-size: .875rem; font-weight: 640; white-space: nowrap; color: var(--ink); background: var(--node); box-shadow: var(--lift-1); transition: opacity .2s; }
+  .pinpoint > b { position: absolute; right: .875rem; top: -.875rem; padding: .25rem .625rem; border-radius: 999px; font-size: .875rem; font-weight: 640; white-space: nowrap; color: var(--ink); background: var(--node); box-shadow: var(--lift-1); }
   /* On the way to the map, everything flies off the paper, away from what was pressed. */
   html[data-leaving] #top .node > *, html[data-leaving] #top [data-off] { translate: var(--ox, 0) var(--oy, 0); rotate: 8deg; scale: .7; opacity: 0; transition: translate .62s var(--wait, 0s) cubic-bezier(.6, -.1, .9, .5), rotate .62s var(--wait, 0s) ease-in, scale .62s var(--wait, 0s) ease-in, opacity .3s calc(var(--wait, 0s) + .26s) !important; }
   html[data-leaving] :is(#top .wires, #top .hand, .dock, .guests, footer) { opacity: 0; transition: opacity .2s; }

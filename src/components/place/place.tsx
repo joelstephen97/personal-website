@@ -251,7 +251,7 @@ export function Place() {
         <canvas ref={sheet} {...drag} className={`sheet-map absolute inset-0 size-full ${phase === 'space' ? 'cursor-grab touch-pan-y active:cursor-grabbing' : ''}`} />
         {ids.map((c) => (
           <div key={c} ref={(el) => void (pins.current[c] = el ?? undefined)} className="pinpoint" style={{ '--hue': hue[c] } as React.CSSProperties}>
-            <i className="now" /><i /><b className={phase === 'map' ? 'wide:opacity-0' : ''}>{cities[c].name}</b>
+            <i className="now" /><i /><b className={phase === 'map' ? 'wide:invisible' : ''}>{cities[c].name}</b>
           </div>
         ))}
       </div>
