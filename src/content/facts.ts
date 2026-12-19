@@ -18,8 +18,12 @@ export const facts = {
   feeds: { at: 'pd', title: 'From map to workflow', text: 'The process map people make feeds Opus workflow generation.', words: 'workflow workflows process discovery generation map what does' },
 
   rewrite: { at: 'wc', title: 'Canvas rewrite', text: 'Proposed building on an open-source project, then led the rewrite.', words: 'lead led leadership canvas rewrite architecture opensource decision proposal proposed refactor' },
-  graphs: { at: 'wc', title: 'Large graphs', text: 'Canvas speed, undo and redo on big workflows.', words: 'realtime performance fast speed canvas graph graphs optimise optimize undo redo large scale frontend' },
-  vue: { at: 'wc', title: 'Built with', text: 'TypeScript and Vue.', words: 'vue vuejs typescript frontend' },
+  docs: { at: 'wc', title: 'Document canvas', text: 'People write the same document together, live, as in Google Docs.', words: 'document documents google editor editing writing realtime multiplayer collaboration collaborative canvas canvases lead led' },
+  boards: { at: 'wc', title: 'Four canvases', text: 'Workflow, document, blueprint and project. I led all four.', words: 'canvas canvases blueprint project workflow document figma whiteboard lead led' },
+  graphs: { at: 'wc', title: 'Large graphs load fast', text: 'Only nodes on screen are drawn, and they get simpler as you zoom out.', words: 'performance fast speed canvas graph graphs nodes load loading optimise optimize optimization culling virtualization virtualisation viewport lod level detail progressive lazy large scale frontend figma' },
+  smooth: { at: 'wc', title: 'Smooth as you edit', text: 'GPU transforms, batched frames, and layout in a web worker, aiming for 60 fps.', words: 'performance fast smooth speed fps frame frames gpu transform transforms worker workers memo memoization rerender pan zoom drag canvas optimise optimize optimization figma undo redo' },
+  gauge: { at: 'wc', title: 'Measured first', text: 'I profile load time and frame rate, then fix the slowest part.', words: 'performance profiling profile measure budget budgets optimise optimize optimization slow bottleneck vitals' },
+  vue: { at: 'wc', title: 'Workflow canvas stack', text: 'TypeScript and Vue.', words: 'vue vuejs typescript frontend' },
 
   tools: { at: 'sf', title: 'Three tools, one flow', text: 'Connects GitHub, Jira and Slack to Opus workflows.', words: 'github jira slack integration integrations automation automate developer tools workflow' },
   inside: { at: 'sf', title: 'Used inside Opus', text: 'Opus automating its own engineering work. I lead this project.', words: 'lead led leadership software factory automation internal engineering productivity' },
@@ -65,16 +69,17 @@ export type FactId = keyof typeof facts
 export const isFact = (id: string): id is FactId => Object.hasOwn(facts, id)
 
 export const questions: { q: string; ids: FactId[] }[] = [
-  { q: 'What have you led?', ids: ['proto', 'rewrite', 'inside'] },
+  { q: 'What have you led?', ids: ['proto', 'boards', 'inside'] },
   { q: 'Show me the AI work', ids: ['pipes', 'voice', 'quiet'] },
-  { q: 'What have you built in real time?', ids: ['multi', 'engine', 'graphs'] },
+  { q: 'What have you built in real time?', ids: ['multi', 'engine', 'docs'] },
+  { q: 'How do you make a canvas fast?', ids: ['graphs', 'smooth', 'gauge'] },
   { q: 'Do you work on the backend too?', ids: ['api', 'wired', 'feed'] },
 ]
 
 /** What comes out when someone picks a project on the canvas. */
 export const about: Record<Exclude<Root, 'joel'>, FactId[]> = {
   pd: ['proto', 'multi', 'pipes'],
-  wc: ['rewrite', 'graphs', 'vue'],
+  wc: ['boards', 'graphs', 'smooth'],
   sf: ['tools', 'inside'],
   ss: ['device', 'feed', 'quiet'],
 }

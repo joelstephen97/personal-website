@@ -59,7 +59,8 @@
     <li>Shipped multiplayer editing with version history, first on Yjs (CRDT), later on a custom conflict-resolution engine.</li>
     <li>Build the product front to back: Next.js and React over FastAPI and Pydantic services on PostgreSQL, connected to other Opus services through REST, Kafka and WebSockets.</li>
     <li>Built the AI pipelines into the production service on Anthropic and OpenAI models, plus ElevenLabs text-to-speech.</li>
-    <li>Proposed starting the workflow canvas from an existing open-source project, then led its rewrite in TypeScript and Vue, including canvas speed and undo and redo on large graphs.</li>
+    <li>Proposed starting the workflow canvas from an existing open-source project, then led its rewrite in TypeScript and Vue. Also led the document canvas (live co-editing, as in Google Docs) and the blueprint and project canvases.</li>
+    <li>Made the canvases feel like Figma on large graphs: viewport culling, level of detail, progressive loading, memoized nodes, GPU transforms, frame batching, layout in Web Workers and batched delta updates, guided by profiling.</li>
     <li>Set up the team's code review practice, quality standards and the CI/CD pipeline that runs the test bench.</li>
     <li>Built role-based access for the enterprise app, and an internal SDK for settings and feature flags across services.</li>
     <li>Mentor junior and mid-level engineers, and coached the frontend team on Claude Code, Cursor and Codex. Join discovery calls and technical demos with sales.</li>

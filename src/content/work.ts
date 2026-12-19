@@ -4,12 +4,12 @@ export const hue = { joel: 'var(--person)', pd: 'var(--pd)', wc: 'var(--wc)', sf
 export type ProjectId = 'pd' | 'wc' | 'sf' | 'ss'
 export const projects: { id: ProjectId; title: string; by: string }[] = [
   { id: 'pd', title: 'Process Discovery', by: 'I lead the engineering' },
-  { id: 'wc', title: 'Workflow canvas', by: 'I led the rewrite' },
+  { id: 'wc', title: 'Opus canvases', by: 'I led four of them' },
   { id: 'sf', title: 'Software Factory', by: 'I lead this project' },
   { id: 'ss', title: 'ScamShield', by: 'My browser extension' },
 ]
 
-export type LeafIcon = 'rocket' | 'users' | 'cpu' | 'layers' | 'blocks' | 'undo' | 'plug' | 'review' | 'mentor' | 'key' | 'headset'
+export type LeafIcon = 'rocket' | 'users' | 'cpu' | 'layers' | 'blocks' | 'undo' | 'doc' | 'zoom' | 'gauge' | 'plug' | 'review' | 'mentor' | 'key' | 'headset'
 export type Leaf = { title: string; icon: LeafIcon; text: string; tags: string[] }
 export type Branch = { id: 'pd' | 'wc' | 'sf' | 'tm'; title: string; by: string; text: string; leaves: Leaf[] }
 export const opus: Branch[] = [
@@ -24,10 +24,15 @@ export const opus: Branch[] = [
     ],
   },
   {
-    id: 'wc', title: 'Workflow canvas', by: 'I led the rewrite', text: 'The canvas where Opus workflows get built.',
+    id: 'wc', title: 'The canvases', by: 'I led four of them',
+    text: 'Where people plan, write and build in Opus. I made them feel as quick and smooth as Figma, even when they are full.',
     leaves: [
-      { title: 'Proposal, then rewrite', icon: 'blocks', text: 'I proposed starting from an existing open-source project instead of from zero, then led its rewrite.', tags: ['TypeScript', 'Vue'] },
-      { title: 'Big graphs', icon: 'undo', text: 'Canvas speed, undo and redo on large workflows.', tags: ['Performance', 'Canvas'] },
+      { title: 'Workflow canvas', icon: 'blocks', text: 'Where Opus workflows get built. I proposed starting from an open-source project, then led its rewrite.', tags: ['TypeScript', 'Vue', 'Undo and redo'] },
+      { title: 'Document canvas', icon: 'doc', text: 'People write and edit the same document together, live, the way they would in Google Docs.', tags: ['Collaborative editing', 'Real time'] },
+      { title: 'Blueprint and project canvases', icon: 'layers', text: 'Two more canvases in Opus. I led both.', tags: ['Leadership', 'Canvas'] },
+      { title: 'Large graphs load fast', icon: 'zoom', text: 'Only nodes on screen are drawn. Zoomed out, they get simpler. The structure loads first, and the heavy content follows.', tags: ['Viewport culling', 'Virtualization', 'Level of detail', 'Progressive loading'] },
+      { title: 'Smooth while people edit', icon: 'undo', text: 'Moving one node never redraws the others. Pan, zoom and drag aim for 60 frames a second, and layout runs off the main thread.', tags: ['GPU transforms', 'Frame batching', 'Memoization', 'Web Workers'] },
+      { title: 'Measured, then fixed', icon: 'gauge', text: 'I profile load time and frame rate and fix the slowest part first. Live updates are sent small and batched.', tags: ['Profiling', 'Delta sync', 'Throttling'] },
     ],
   },
   {
@@ -51,7 +56,7 @@ export const jobs: Job[] = [
   { id: 'riot', title: 'Junior Software Engineer', by: 'RIOT', when: 'Sep 2019 to Feb 2023', from: '2019', points: ['Integrated 3 payment gateways into a commerce platform', 'Moved its data to a new React and Node.js site', 'Automated operations with Python scripts'], tags: ['TypeScript', 'React', 'Node.js'] },
   { id: 'otani1', title: 'Software Engineer', by: 'Otani Trading', when: 'Sep 2023 to Jul 2024', from: '2023', points: ['Worked directly with vendors, merchants and admins', 'Shipped 7 major features on a B2B platform', 'Built FastAPI services and a GraphQL API', 'Wrote end-to-end tests'], tags: ['FastAPI', 'GraphQL', 'DynamoDB', 'Vue', 'Cypress'] },
   { id: 'otani2', title: 'Senior Software Engineer', by: 'Otani Trading', when: 'Jul 2024 to Feb 2025', from: '2024', points: ['Led a web app for the international flower trade', 'Fine-tuned YOLO v5 to spot flower health and defects in photos', 'Gave growers proof of quality that enabled bulk deals worth millions', 'Owned hosting, CI/CD and monitoring'], tags: ['PyTorch', 'OpenCV', 'GraphQL', 'Figma', 'Docker'] },
-  { id: 'opus', title: 'Senior Frontend Engineer', by: 'Opus', when: 'Jun 2025 to now', from: '2025', points: ['Lead Process Discovery and Software Factory', 'Led the rewrite of the workflow canvas', 'Build React front ends and the Python services behind them', 'Set up code review and CI/CD, and mentor engineers'], tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'Kafka', 'Yjs'] },
+  { id: 'opus', title: 'Senior Frontend Engineer', by: 'Opus', when: 'Jun 2025 to now', from: '2025', points: ['Lead Process Discovery and Software Factory', 'Led the workflow, document, blueprint and project canvases', 'Build React front ends and the Python services behind them', 'Set up code review and CI/CD, and mentor engineers'], tags: ['Next.js', 'FastAPI', 'PostgreSQL', 'Kafka', 'Yjs'] },
 ]
 
 export type ShieldIcon = 'cpu' | 'database' | 'quiet' | 'store'

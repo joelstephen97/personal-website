@@ -17,7 +17,7 @@ const wires: WireSpec[] = opus.flatMap((b) => b.leaves.map((_, i) => ({ a: b.id,
 const edges: Edge[] = wires.map((w) => [w.a, w.b])
 const all = (...ids: Branch['id'][]) => opus.filter((b) => ids.includes(b.id)).flatMap((b) => [b.id, ...b.leaves.map((_, i) => leafId(b, i))])
 /** Two graphs side by side: each project on the left of its half, what came out of it on the right. */
-const halves = [all('pd', 'sf'), all('wc', 'tm')] as const
+const halves = [all('pd', 'tm'), all('wc', 'sf')] as const
 
 const plan: Plan = ({ W, grow, boxes }) => {
   const f = { y: 0, across: grow(38, 48), between: 10 }
@@ -72,7 +72,7 @@ export function Opus() {
       <div className="wrap relative pt-5 pb-12 wide:pt-7.5 wide:pb-11.5">
         <Top side={<WorkGitHub />}>
           <Title>What I do at Opus</Title>
-          <Lead className="wide:max-w-[72rem]">Opus, formerly AppliedAI, is an AI workflow platform. I lead two projects there, led its canvas rewrite, and look after how the team ships.</Lead>
+          <Lead className="wide:max-w-[72rem]">Opus, formerly AppliedAI, is an AI workflow platform. I lead two projects there, led four of its canvases, and look after how the team ships.</Lead>
         </Top>
         <Canvas stage={stage} plan={plan} label="My work at Opus, as a graph. Arrow keys move between cards. Alt and an arrow key move a card." className="md:max-wide:block md:max-wide:columns-2 md:max-wide:gap-5 md:max-wide:[&>.node]:mb-4 md:max-wide:[&>.node]:break-inside-avoid">
           <Wires of={wires} />
