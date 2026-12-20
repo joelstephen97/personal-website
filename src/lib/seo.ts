@@ -5,7 +5,7 @@ import { site } from '@/content/site'
 import { nameOf, way } from '@/content/tree'
 
 export const title = `${site.name} | Frontend Engineer, Abu Dhabi`
-export const description = 'Joel Stephen is a frontend engineer in Abu Dhabi, on the technical staff at Opus. I build shared canvases for workflows, documents and AI, in React and Python.'
+export const description = 'Joel Stephen is a software and frontend engineer in Abu Dhabi, on the technical staff at Opus. I build canvases for workflows, docs and AI, in React and Python.'
 export const url = (path: string) => (path === '/' ? site.url : `${site.url}${path}`)
 export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.path.split('/').at(-1)}`}.png`
 
@@ -26,7 +26,7 @@ const me = { '@id': `${site.url}/#me` }
 const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, alternateName: 'joelstephen.vercel.app', inLanguage: 'en', author: me, publisher: me }
 /** Spelled out on every page, so each one says by itself who it is about. */
 const person = {
-  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen',
+  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Software engineer at Opus (formerly AppliedAI) in Abu Dhabi',
   url: site.url, email: `mailto:${site.email}`, description,
   jobTitle: 'Member of Technical Staff', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
   hasOccupation: { '@type': 'Occupation', name: 'Frontend Engineer', occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills: 'React, Next.js, Vue, TypeScript, Python, workflow canvases, real-time collaboration' },

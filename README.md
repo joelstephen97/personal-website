@@ -35,7 +35,7 @@ On a narrow screen the same cards sit in normal page flow and the engine only dr
 
 **Counting visits.** Vercel counts visits without cookies. The Worker counts CV downloads, emails, store clicks and canvas tries: one number per day each, with nothing about the visitor. They are in the `counts` table of the `Tally` object: Cloudflare dashboard, Durable Objects, `Tally`, Data Studio, object name `tally`. Google Analytics only loads after a visitor says yes, and only if an ID is set.
 
-**The content lives in `src/content`.** Every page, the structured data, the sitemap, the share pictures and `/llms.txt` are built from it. To add a page, add an entry to `pages.ts`; the tests check its title, its description, its links and what it leaves out. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
+**The content lives in `src/content`.** Every page, the structured data, the sitemap, the share pictures and `/llms.txt` are built from it. Ask for any page with the header `Accept: text/markdown` and you get it as Markdown, from `src/lib/markdown.ts`. To add a page, add an entry to `pages.ts`; the tests check its title, its description, its links and what it leaves out. The CV is `cv/cv.html`, and `pnpm cv` prints it to a PDF.
 
 ## Publishing
 

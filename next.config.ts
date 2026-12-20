@@ -19,6 +19,11 @@ const config: NextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
   headers: async () => [{ source: '/(.*)', headers }],
+  // AI assistants that ask for Markdown get the same page as plain text. Files, pictures and the API are left alone.
+  rewrites: async () => ({
+    beforeFiles: [{ source: '/:path((?!_next/|api/|og/|md(?:/|$))[^.]*)', has: [{ type: 'header', key: 'accept', value: '(.*)text/markdown(.*)' }], destination: '/md/:path' }],
+    afterFiles: [], fallback: [],
+  }),
   // Old addresses go to the page that covers the same thing. The old tools have no match, so they are an honest 404.
   redirects: async () => [
     { source: '/about', destination: '/experience', permanent: true },

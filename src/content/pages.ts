@@ -452,5 +452,5 @@ export const articles: Entry[] = pages.filter((p) => p.path.startsWith('/writing
   .map((p) => ({ title: p.name, by: p.root.by, text: p.teaser ?? p.lead, scene: p.scene, hue: p.hue, to: p.path, date: p.updated, minutes: minutes(p) }))
 export const entriesOf = (p: Page) => (p.path === '/writing' ? articles : (p.entries ?? []))
 /** Every address worth indexing, with the day its words last changed. */
-export const HOME_UPDATED = '2026-12-19'
+export const HOME_UPDATED = '2026-12-20'
 export const addresses = [{ path: '', updated: HOME_UPDATED }, ...pages.map((p) => ({ path: p.path, updated: p.updated }))]
