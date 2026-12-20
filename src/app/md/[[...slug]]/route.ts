@@ -2,7 +2,7 @@ import { site } from '@/content/site'
 import { markdown, missing } from '@/lib/markdown'
 
 /** Answers for any page when the visitor asks for Markdown. The rewrite in next.config.ts sends them here. Never cached by the network, so a browser can't be handed the Markdown. */
-export async function GET(_: Request, { params }: RouteContext<'/md/[[...slug]]'>) {
+export async function GET(_: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
   const path = `/${((await params).slug ?? []).join('/')}`
   const text = markdown(path)
   return new Response(text ?? missing, {

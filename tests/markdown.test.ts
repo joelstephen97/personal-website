@@ -3,7 +3,7 @@ import { GET } from '@/app/md/[[...slug]]/route'
 import { pages } from '@/content/pages'
 import { site } from '@/content/site'
 
-const ask = (path: string) => GET(new Request(site.url + path), { params: Promise.resolve({ slug: path === '/' ? undefined : path.slice(1).split('/') }) } as never)
+const ask = (path: string) => GET(new Request(site.url + path), { params: Promise.resolve(path === '/' ? {} : { slug: path.slice(1).split('/') }) })
 
 describe('Markdown for AI assistants', () => {
   it.each(['/', ...pages.map((p) => p.path)])('%s has its words and points to the real page', async (path) => {
