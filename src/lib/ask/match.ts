@@ -1,5 +1,5 @@
 import { facts, questions, type FactId } from '@/content/facts'
-import { elsewhere, related, tools, type Tool } from '@/content/skills'
+import { basics, elsewhere, related, tools, type Tool } from '@/content/skills'
 import { readJob, type Match } from './job'
 
 /**
@@ -70,6 +70,7 @@ export function reply(text: string): Reply {
   if (known) return { ids: known.ids, missing: [], have, job }
   if (PERSONAL.test(text)) return { ids: [], missing: [], have: [], job, personal: true }
   // Asked only about something that isn't here, the honest answer is no.
-  if (missing.length && !have.length) return { ids: [], missing, have, job }
-  return { ids: rank(text), missing, have, job }
+  const named = Object.values(basics).flatMap((b) => (b.fact && b.find.test(text) ? b.fact : []))
+  if (missing.length && !have.length && !named.length) return { ids: [], missing, have, job }
+  return { ids: [...new Set([...named, ...rank(text)])].slice(0, 3), missing, have, job }
 }

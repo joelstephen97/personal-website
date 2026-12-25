@@ -6,7 +6,10 @@ import { Picture } from '@/components/scenes/scenes'
 import { cn } from '@/lib/cn'
 import { day } from '@/lib/day'
 
-/** Things to read or look at, each with its own small moving picture. The two newest are the largest. */
+/** Six columns, filled to the end of every row: the first two are wide, and so are the last two when one would be left over. */
+const span = (i: number, n: number) => (n % 3 && (i < 2 || (n % 3 === 1 && i >= n - 2)) ? 'wide:col-span-3' : 'wide:col-span-2')
+
+/** Things to read or look at, each with its own small moving picture. */
 export function Shelf({ of, level = 2, brief, className }: { of: Entry[]; level?: 2 | 3; /** Smaller: a row each on a phone, and side by side in one line on a wide screen. */ brief?: boolean; className?: string }) {
   const Heading = `h${level}` as const
   return (
@@ -26,7 +29,7 @@ export function Shelf({ of, level = 2, brief, className }: { of: Entry[]; level?
             </div>
           </>
         )
-        return <li key={e.title} className={cn('raise lift group relative flex overflow-hidden rounded-[1.375rem] bg-card has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring', !brief ? 'flex-col' : !e.date && 'md:flex-col', brief ? '' : i < 2 ? 'wide:col-span-3' : 'wide:col-span-2')} style={{ '--hue': e.hue } as React.CSSProperties}>{body}</li>
+        return <li key={e.title} className={cn('raise lift group relative flex overflow-hidden rounded-[1.375rem] bg-card has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-ring', !brief ? 'flex-col' : !e.date && 'md:flex-col', !brief && span(i, of.length))} style={{ '--hue': e.hue } as React.CSSProperties}>{body}</li>
       })}
     </ul>
   )

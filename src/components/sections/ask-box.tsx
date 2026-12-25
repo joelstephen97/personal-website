@@ -71,10 +71,10 @@ export function AskBox({ busy, topic, picked, result, onAsk, onPick, onBack }: P
           </label>
           <Button type="submit" size="icon" aria-label="Ask" disabled={!text.trim()} className={cn('size-9 rounded-[.625rem] bg-ai text-on transition-[opacity,scale] duration-300 ease-(--spring) hover:bg-ai/90', !text.trim() && 'scale-50 opacity-0 disabled:opacity-0')}><ArrowUp strokeWidth={2.4} /></Button>
         </form>
-        <div className="grid min-h-44 wide:min-h-40 *:col-start-1 *:row-start-1">
+        <div className="grid min-h-34 wide:min-h-31 *:col-start-1 *:row-start-1">
           {result ? <Found key="found" {...result} onBack={() => { onBack(); field.current?.focus() }} /> : (
             <ul key="questions" className="swap">
-              {questions.map(({ q, ids }) => (
+              {questions.slice(0, 3).map(({ q, ids }) => (
                 <li key={q}>
                   <button type="button" onClick={() => onPick(q, ids)} className="group relative flex h-11 w-full items-center justify-between wide:h-10 rounded-xl px-3 text-left text-[.90625rem] font-[540]">
                     {picked === q && <Glide id="picked" className="absolute inset-0 rounded-xl bg-ai/12" />}

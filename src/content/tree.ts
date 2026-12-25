@@ -11,9 +11,12 @@ export const tree = {
   '/work/canvases/try': { name: 'Try a canvas', hue: 'var(--wc)', up: '/work/canvases' },
   '/work/flower-trade-app': { name: 'Flower trade app', hue: 'var(--sf)', up: '/work' },
   '/scamshield': { name: 'ScamShield', hue: 'var(--ss)', up: '/work' },
+  '/work/configuration-portal': { name: 'Configuration portal', hue: 'var(--violet)', up: '/work' },
+  '/work/own-projects': { name: 'Things I build for myself', hue: 'var(--ai)', up: '/work' },
   '/experience': { name: 'Experience', hue: 'var(--person)', up: '/' },
   '/abu-dhabi': { name: 'Map of Abu Dhabi and Dubai', hue: 'var(--person)', up: '/experience' },
   '/writing': { name: 'Writing', hue: 'var(--violet)', up: '/' },
+  '/writing/draw-10000-steps': { name: 'How to draw 10,000 connected steps', hue: 'var(--wc)', up: '/writing' },
   '/writing/fast-react-canvas': { name: 'How to make a React canvas fast', hue: 'var(--wc)', up: '/writing' },
   '/writing/live-cursors': { name: 'Live cursors for 1,000 visitors', hue: 'var(--ss)', up: '/writing' },
 } as const satisfies Record<string, { name: string; hue: string; up: string | null }>
@@ -43,9 +46,11 @@ export const jobOf: Partial<Record<Path, { name: string; id: string }>> = {
   '/work/canvases': { name: 'Opus', id: 'canvases' },
   '/work/flower-trade-app': { name: 'Otani Trading', id: 'otani-senior' },
   '/scamshield': { name: 'My own projects', id: 'scamshield' },
+  '/work/configuration-portal': { name: 'Opus', id: 'configuration-portal' },
+  '/work/own-projects': { name: 'My own projects', id: 'more-projects' },
 }
 /** The project an article grew out of. */
-const about: Partial<Record<Path, Path>> = { '/writing/fast-react-canvas': '/work/canvases', '/writing/live-cursors': '/work/process-discovery' }
+const about: Partial<Record<Path, Path>> = { '/writing/draw-10000-steps': '/work/canvases/try', '/writing/fast-react-canvas': '/work/canvases', '/writing/live-cursors': '/work/process-discovery' }
 
 export type Step = { to: string; name: string; as: string; kind: 'up' | 'side' | 'down' }
 const step = (to: Path, as: string, kind: Step['kind']): Step => ({ to, name: nameOf(to), as, kind })
@@ -54,7 +59,7 @@ export function steps(p: Path): Step[] {
   const job = jobOf[p], project = about[p]
   if (job) return [step('/work', 'Back to', 'up'), { to: `/experience#${job.id}`, name: job.name, as: 'In my experience', kind: 'side' }, step(after(p), 'Next project', 'side')]
   if (project) return [step('/writing', 'Back to', 'up'), step(project, 'A project like this', 'side'), step(after(p), 'Next article', 'side')]
-  if (p === '/work/canvases/try') return [step('/work/canvases', 'Back to', 'up'), step('/writing/fast-react-canvas', 'The other kind', 'side')]
+  if (p === '/work/canvases/try') return [step('/work/canvases', 'Back to', 'up'), step('/writing/draw-10000-steps', 'How it works', 'side')]
   if (p === '/work') return [step('/experience', 'Next', 'side')]
   if (p === '/experience') return [step('/abu-dhabi', 'See where, on the', 'down'), step('/work', 'The projects in', 'side'), step('/writing', 'Next', 'side')]
   if (p === '/abu-dhabi') return [step('/experience', 'Back to', 'up')]

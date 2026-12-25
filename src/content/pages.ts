@@ -11,8 +11,10 @@ export type PageIcon = 'rocket' | 'users' | 'cpu' | 'layers' | 'blocks' | 'doc' 
 export type Part = { id: string; title: string; by?: string; when?: string; points: string[]; more?: { to: string; text: string }; tools?: string[]; award?: boolean }
 /** `code` comes after the text, and `after` follows the code. `id` is its address on the page, `short` its name in the list of contents. */
 export type Shot = { src: string; w: number; h: number; alt: string; text: string }
-export type Block = { shots?: Shot[]; title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[]; award?: boolean }
-export type SceneName = 'map' | 'graph' | 'factory' | 'flower' | 'scam' | 'drag' | 'crowd'
+/** Measurements. The first column names what was measured, and `note` says how. */
+export type Table = { name: string; head: string[]; rows: string[][]; note: string }
+export type Block = { table?: Table; shots?: Shot[]; title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[]; award?: boolean }
+export type SceneName = 'map' | 'graph' | 'factory' | 'flower' | 'scam' | 'drag' | 'crowd' | 'settings' | 'shelf'
 /** One thing on a page that lists things. Without `to`, there is no more to read. */
 export type Entry = { title: string; by: string; text: string; scene?: SceneName; hue: string; to?: string; date?: string; minutes?: number }
 export type PageKind = 'about' | 'hub' | 'article' | 'app'
@@ -30,6 +32,8 @@ export type Page = {
   lead: string
   hue: string
   updated: string
+  /** The day it went up. Without it, the day the site did. */
+  published?: string
   root: { title: string; by: string; text: string; icon: PageIcon }
   /** `to` is the part of the page a card leads to. */
   cards: { title: string; by: string; text: string; icon: PageIcon; to?: string }[]
@@ -45,7 +49,7 @@ export const PUBLISHED = '2026-12-19'
 
 const written: Omit<Page, 'name' | 'hue'>[] = [
   {
-    path: '/experience', kind: 'about', updated: PUBLISHED,
+    path: '/experience', kind: 'about', updated: '2026-12-26',
     title: 'Experience | Joel Stephen, Frontend Engineer',
     description: 'The career of Joel Stephen, frontend engineer at Opus in Abu Dhabi: React, Vue and Python, shared canvases and AI products, in production since 2019.',
     heading: 'My experience as a frontend engineer',
@@ -89,13 +93,23 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
             points: [
               'Give it a ticket or a whole sprint. AI writes the code in the repository, and you get a pull request back.',
               'It takes the work from Jira and tells product managers about it on Slack.',
-              'It runs on Opus workflows, and it is in use inside Opus.',
+              'It runs on Opus workflows, and it is in early use inside Opus.',
             ],
             more: { to: '/work/software-factory', text: 'How Software Factory works' }, tools: ['Python', 'GitHub', 'Jira', 'Slack'],
           },
           {
+            id: 'configuration-portal', title: 'Configuration portal', by: 'I built most of it',
+            points: [
+              'An internal portal where engineers compare, change and trace the settings of many services.',
+              'It has feature flags with targeting, a history with an author for every change, and a check that refuses a copy that would delete something.',
+              'Another engineer started the configuration service behind it, and I contributed to that too.',
+            ],
+            more: { to: '/work/configuration-portal', text: 'How the portal works' }, tools: ['Next.js', 'Python', 'FastAPI', 'PostgreSQL'],
+          },
+          {
             id: 'team', title: 'Team and platform', by: 'The work around the code',
             points: [
+              'I reviewed 730 pull requests by other people, and opened the 67 merges that moved finished work between release lines.',
               'I set up the code review practice, the quality standards and the CI/CD pipeline that runs the test bench.',
               'I built role-based access for the enterprise app, and an internal kit for settings and feature flags across services.',
               'I mentor junior and mid-level engineers, and coached the frontend team on Claude Code, Cursor and Codex.',
@@ -141,10 +155,11 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
         tools: ['Python', 'Django', 'SQLAlchemy'],
       },
       {
-        id: 'own-products', title: 'My own projects', short: 'Own projects', text: ['Two things I build outside work.'],
+        id: 'own-products', title: 'My own projects', short: 'Own projects', text: ['What I build outside work.'],
         parts: [
           { id: 'scamshield', title: 'ScamShield', by: 'My own project', when: 'since June 2026', points: ['A free, open-source browser extension that spots scam pages on your own device. It is on the Chrome Web Store and on Firefox.', 'I built its threat feed from a source of over 1 million domains, and tuned false alarms against 1.09 million addresses.'], more: { to: '/scamshield', text: 'How ScamShield works' } },
           { id: 'cursor-for-pms', title: 'Cursor for Product Managers', by: 'My own project', points: ['An agentic AI product for product managers.', 'Its Y Combinator X26 application reached the top 10%.'] },
+          { id: 'more-projects', title: 'And a few more', by: 'My own projects', points: ['A music app, an Android assistant, and the tools I use while I code.'], more: { to: '/work/own-projects', text: 'Things I build for myself' }, tools: ['Next.js', 'Kotlin', 'Python', 'Go'] },
         ],
       },
       { id: 'skills', title: 'Skills', text: ['What I work with, from the screen to the server.'], parts: parts.map((p) => ({ id: `skills-${p.id}`, title: p.title, points: [], tools: p.tools })) },
@@ -162,31 +177,35 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     ],
   },
   {
-    path: '/work', kind: 'hub', updated: PUBLISHED,
+    path: '/work', kind: 'hub', updated: '2026-12-26',
     title: 'Work | Joel Stephen: workflow canvases and AI products',
     description: 'What Joel Stephen has built: an AI process mapping canvas, a workflow canvas and a document editor at Opus, a flower trade app, and the ScamShield extension.',
     heading: "What I've built",
     share: ["What I've built"],
-    lead: 'Most of my work is a shared canvas with something clever behind it. Here are the projects I led, and what each one is for.',
-    root: { title: 'Joel Stephen', by: 'Projects I led', text: 'Three at Opus, one at Otani Trading, and one of my own.', icon: 'work' },
+    lead: 'Most of my work is a shared canvas with something clever behind it. Here is what each project is for, and what my part in it was.',
+    root: { title: 'Joel Stephen', by: 'What I have built', text: 'At Opus, at Otani Trading, and on my own.', icon: 'work' },
     cards: [
       { title: 'Process Discovery', by: 'Opus', text: 'An AI chat and a shared canvas that map how a company works.', icon: 'map' },
       { title: 'Opus canvases', by: 'Opus', text: 'Workflow, document, blueprint and project.', icon: 'blocks' },
       { title: 'Software Factory', by: 'Opus', text: 'Ticket in, pull request out.', icon: 'factory' },
       { title: 'Flower trade app', by: 'Otani Trading', text: 'Quality you can check from a photo.', icon: 'flower' },
       { title: 'ScamShield', by: 'My own project', text: 'Spots scam pages on your own device.', icon: 'shield' },
+      { title: 'Configuration portal', by: 'Opus', text: 'Every setting of every service, in one place.', icon: 'table' },
+      { title: 'Things I build for myself', by: 'My own projects', text: 'A music app, an Android assistant and my own tools.', icon: 'blocks' },
     ],
     blocks: [],
     entries: [
       { title: 'Process Discovery', by: 'Opus', scene: 'map', hue: 'var(--pd)', to: '/work/process-discovery', text: 'Companies rarely have one clear picture of how their own work gets done. Process Discovery puts an AI chat next to a shared canvas to build that picture, and the map feeds Opus workflow generation. I lead the engineering.' },
-      { title: 'Software Factory', by: 'Opus', scene: 'factory', hue: 'var(--sf)', to: '/work/software-factory', text: 'Give it a ticket, or a whole sprint. AI works on the code, and you get a pull request back. I lead the project, and it is in use inside Opus.' },
+      { title: 'Software Factory', by: 'Opus', scene: 'factory', hue: 'var(--sf)', to: '/work/software-factory', text: 'Give it a ticket, or a whole sprint. AI works on the code, and you get a pull request back. I lead the project, and it is in early use inside Opus.' },
       { title: 'Opus canvases', by: 'Opus', scene: 'graph', hue: 'var(--wc)', to: '/work/canvases', text: 'I led the workflow, document, blueprint and project canvases, and made them feel as quick as Figma on large graphs.' },
       { title: 'Flower trade app', by: 'Otani Trading', scene: 'flower', hue: 'var(--sf)', to: '/work/flower-trade-app', text: 'A web app for the international flower trade, with a vision model that checks flowers in photos. I led it from the first requirements to production.' },
       { title: 'ScamShield', by: 'My own project', scene: 'scam', hue: 'var(--ss)', to: '/scamshield', text: 'My own browser extension, made outside work. It warns you about scam pages, and does the checking on your device. It is free and open source, and I build it alone.' },
+      { title: 'Configuration portal', by: 'Opus', scene: 'settings', hue: 'var(--violet)', to: '/work/configuration-portal', text: 'An internal portal where engineers compare, change and trace the settings of many services. Its best feature is a refusal: it will not copy settings when the copy would delete something.' },
+      { title: 'Things I build for myself', by: 'My own projects', scene: 'shelf', hue: 'var(--ai)', to: '/work/own-projects', text: 'A music app, an Android assistant, and the tools I use while I code. One of them remembers what I decided last month, so I do not have to.' },
     ],
   },
   {
-    path: '/work/process-discovery', kind: 'article', updated: PUBLISHED,
+    path: '/work/process-discovery', kind: 'article', updated: '2026-12-26',
     title: 'Process Discovery: AI process mapping | Joel Stephen',
     description: 'How Process Discovery at Opus maps the way a company works, with an AI chat beside a multiplayer canvas. Led from prototype to production by Joel Stephen.',
     heading: 'Process Discovery, an AI canvas for mapping how a company works',
@@ -202,8 +221,12 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     blocks: [
       { title: 'What it does', text: ["Automating a process starts with knowing what the process is. Process Discovery puts an AI chat next to a shared canvas, and people use the two together to map how their company's work gets done.", "The map isn't a picture that gets filed away. It feeds Opus workflow generation, so what people draw becomes the starting point for a workflow that runs."] },
       { title: 'My part in it', text: ['I lead the engineering. I took Process Discovery from a prototype to a product that runs in production, and the team won the Opus Impact Award 2026 for it. I work on both sides of it: the Next.js and React front end, and the Python services behind it.'], award: true },
-      { title: 'Many people, one map', text: ['Several people can edit the same map at the same time. The hard part is two people changing the same thing at the same moment, because both changes have to survive or one has to win for a good reason.', 'The first version in production used Yjs, an open-source library built on CRDTs, which are data structures that merge edits without locking anyone out. Later we moved to a custom conflict-resolution engine. Version history sits on top, so a team can see what changed.'], tools: ['Yjs', 'CRDT', 'WebSockets'] },
+      { title: 'Many people, one map', text: ['Several people can edit the same map at the same time. The hard part is two people changing the same thing at the same moment, because both changes have to survive or one has to win for a good reason.', 'The first version in production used Yjs, an open-source library built on CRDTs, which are data structures that merge edits without locking anyone out. Later we moved to an engine of our own, where a server puts every edit in order. I built the web app side of that change, and worked on the services with other engineers.', 'Version history sits on top, so a team can see what changed and go back.'], tools: ['Yjs', 'CRDT', 'WebSockets'] },
+      { title: 'What happens to one edit', text: ['You rename a step. Your browser shows the new name at once and sends a small event. The server gives the event its place in the order, applies it, stores it, and confirms it to everyone who has the map open. If it is refused, only that edit rolls back, and only on your screen.', 'The AI agent goes through the same door. It never writes to the map directly. Its edits are checked, ordered and sent out like anybody else\'s.', 'Undo belongs to a person. It reverses your own last change and leaves everyone else\'s alone. And two people who open the same step at the same moment cannot both get it, because the server owns the lock.'], tools: ['WebSockets', 'Python', 'Optimistic updates'] },
       { title: 'AI that runs in production', text: ['The AI pipelines run inside the production service, on Anthropic and OpenAI models, and adapt to the situation. ElevenLabs text-to-speech runs there too.'], tools: ['Anthropic', 'OpenAI', 'ElevenLabs'] },
+      { title: 'Five designs for an AI that edits a map', text: ['An AI that edits a shared map has to do two things: make the change, and tell the truth about it. In about a month, the design went through five versions.', 'The first one came with the app I moved into the product. It asked the model for a list of operations. Some came back in the wrong shape and were dropped without a word, so the chat said "done" and the map had not changed. The next three added a reviewer, compared whole maps, and had code expand short intents.', 'The fifth replaced all of it with an agent that calls small tools. After each call it sees the new state of the map, and a tool that cannot act says why.', 'What I took from it: when a model keeps missing a rule, move the rule from the prompt into code. And never tell it that something worked when it did not.'], tools: ['Tool-calling agents', 'Structured outputs', 'Evaluation'] },
+      { title: 'Faster turns, and half a step back', text: ['In my test, almost all the time in a turn went to model calls waiting for each other. The model often left out one small field, and the whole reply was refused. I worked that field out from the rest of the data, and stopped asking again.', 'I also put the current map straight into the prompt, which made the test much faster again. But that copy was sometimes older than the last click, so the agent could repeat an edit. I took that half out and kept the first.'], table: { name: 'Agent turns before and after', head: ['Six turns', 'Before', 'After'], rows: [['Average turn', '28.8 s', '18.5 s'], ['Model calls in each turn', '5.2', '3.5'], ['Turns with a refused suggestion', '6 of 6', '0 of 6']], note: 'The same conversation before and after, with a real model and a local service. A test, not customer data.' } },
+      { title: 'The black rectangle', text: ['A perfectly clear flowchart went in, and the AI found no steps in it. The picture had a transparent background, which turned black before the model saw it. Black lines on black.', 'I put the picture on white first. The same file then gave 9 steps and 9 connections.'] },
       { title: 'The services behind it', text: ['The APIs are written in FastAPI and Pydantic, on PostgreSQL. REST, Kafka and WebSockets connect Process Discovery to the rest of Opus.'], tools: ['Next.js', 'React', 'FastAPI', 'Pydantic', 'PostgreSQL', 'Kafka'] },
     ],
     questions: [
@@ -213,7 +236,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'map',
   },
   {
-    path: '/work/software-factory', kind: 'article', updated: '2026-12-19',
+    path: '/work/software-factory', kind: 'article', updated: '2026-12-26',
     title: 'Software Factory: ticket to pull request | Joel Stephen',
     description: 'Software Factory at Opus takes a Jira ticket or a whole sprint, has AI work on the code, and opens a pull request. A project led by Joel Stephen.',
     heading: 'Software Factory, from a ticket to a pull request',
@@ -232,12 +255,12 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       { title: 'What you get back', text: ['A pull request. AI looks through the repository, writes the code, and opens the pull request with the change in it.'], tools: ['GitHub'] },
       { title: 'Keeping people in the loop', text: ['Product managers get notifications on Slack, so they hear about the work without having to ask.'], tools: ['Slack'] },
       { title: 'What it runs on', text: ['The steps are Opus workflows, the thing Opus makes. They orchestrate the tickets, the messages and the pull requests, with a Python service behind them. So Opus uses its own platform to build its own software.'], tools: ['Opus workflows', 'Python'] },
-      { title: 'Where it is now', text: ['It is in use inside Opus, and I am still working on it. I keep this page general for that reason.'] },
+      { title: 'Where it is now', text: ['It is in early use inside Opus, and I am still building it. I keep this page general for that reason.'] },
     ],
     scene: 'factory',
   },
   {
-    path: '/work/canvases', kind: 'article', updated: PUBLISHED,
+    path: '/work/canvases', kind: 'article', updated: '2026-12-26',
     title: 'Fast workflow and document canvases | Joel Stephen',
     description: 'How Joel Stephen keeps large workflow canvases fast: virtualization, level of detail, staged loading, GPU transforms, frame batching and layout in a web worker.',
     heading: 'Workflow and document canvases that stay fast when they are full',
@@ -251,8 +274,10 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       { title: 'Measured, then fixed', by: 'Profiling', text: 'I profile first, then fix the slowest part.', icon: 'gauge' },
     ],
     blocks: [
-      { title: 'The workflow canvas', text: ['This is where Opus workflows get built, as a graph of connected steps. I proposed starting from an existing open-source project instead of an empty page, then led its rewrite in TypeScript and Vue, with undo and redo.'], tools: ['TypeScript', 'Vue'] },
-      { title: 'The document canvas', text: ['People write and edit the same document together, live, the way they would in Google Docs. A document and a graph look different, but they share the same problem: many people, one thing, and nobody should have to wait for anybody else.'] },
+      { title: 'The workflow canvas', text: ['This is where Opus workflows get built, as a graph of connected steps. I proposed starting from an existing open-source project instead of an empty page, then led its rewrite in TypeScript and Vue, with undo and redo.', 'I designed its preview mode, so people can see which step runs, which one waits and which one failed. I rewrote how steps pass data to each other, and added checks that stop a broken workflow before it runs.', 'One bug from it I still think about: the builder said an input was missing when somebody had set it to `false`. The code asked whether there was a value, and to JavaScript `false` looks like nothing.'], tools: ['TypeScript', 'Vue'] },
+      { title: 'The document canvas', text: ['People write and edit the same document together, live, the way they would in Google Docs. A document and a graph look different, but they share the same problem: many people, one thing, and nobody should have to wait for anybody else.', 'I built the front end: the pages, the tables that split across them, and the live editing on top of ProseMirror.'], tools: ['React', 'Tiptap', 'ProseMirror', 'WebSockets'] },
+      { title: 'Two thousand cards for one rename', text: ['On a newer process canvas, somebody renames a step. On a test map of 2,000 steps, all 2,000 cards rendered again to show it, and that cost twelve seconds of work in a slowed browser.', 'The fix was to give React nothing new to look at: the same objects, the same callbacks, one changed card. Only the cards in view are mounted, and edits that arrive in the same frame are applied together.'], table: { name: 'Canvas speed before and after', head: ['On a test map', 'Before', 'After'], rows: [['Somebody else renames a step, 2,000 steps', '12.1 s', '0.6 s'], ['Cards rendered for that rename', '2,000', '1'], ['Drag a step for 10 frames, 179 steps', '15.3 s', '1.9 s'], ['Open 5,000 steps, development build', '123 s', '12.7 s']], note: 'Made-up maps on one laptop. The rename and the drag are main-thread time, with the processor slowed four times. Test results, not customer data.' }, after: ['It was not a straight line. The first round made panning slower, and the second fixed that. In the fourth I drew far-away steps as plain blocks. It was faster, but people could no longer use those steps, so I took it out.'], tools: ['React', 'React Flow', 'Playwright'] },
+      { title: 'The connection that looked open', text: ['After a laptop sleeps, a connection can look open for minutes and deliver nothing. People kept editing, the map showed their edits, and a later refresh took them away.', 'To make it happen on demand, I put a proxy between the browser and the server and froze it. Now the browser expects an answer to every edit. After 20 seconds of silence it opens a new connection and sends the edits again.'], tools: ['WebSockets'] },
       { title: 'Draw only what is on screen', text: ['A large graph is mostly out of view, so drawing all of it is wasted work. With virtualization, only the nodes inside the viewport are drawn, and the rest are added as they come into view.', 'Zoomed out, everything is in view again, so virtualization stops helping. That is where level of detail takes over: each node gets simpler as it gets smaller, because nobody can read a form field that is four pixels tall.'], tools: ['Virtualization', 'Level of detail'] },
       { title: 'Load in stages', text: ['The structure comes first, so people see the shape of their workflow and can start moving around it. Heavy content fills in afterwards. The wait is easier when there is something to do.'], tools: ['Progressive loading'] },
       { title: 'Keep every frame short', text: ['At 60 frames a second, a frame has under 17 milliseconds for everything. Panning and zooming move the canvas with GPU transforms, so nothing has to be laid out again. Changes that arrive in the same frame are applied together.', 'Moving one node should never redraw the others, so nodes are memoized. Automatic layout is heavy arithmetic, so it runs in a web worker, away from the thread that answers the mouse.'], tools: ['GPU transforms', 'Frame batching', 'Memoization', 'Web Workers'] },
@@ -314,6 +339,54 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'flower',
   },
   {
+    path: '/work/configuration-portal', kind: 'article', updated: '2026-12-26', published: '2026-12-26',
+    title: 'Configuration portal and feature flags | Joel Stephen',
+    description: 'An internal portal at Opus where engineers compare, change and trace the settings of many services, with feature flags. Mostly built by Joel Stephen.',
+    heading: 'A configuration portal that knows when to refuse',
+    share: ['A portal that', 'knows when', 'to refuse'],
+    lead: 'An internal portal where engineers compare, change and trace the settings of many services. I built most of it, and contributed to the service behind it.',
+    root: { title: 'Configuration portal', by: 'I built most of it', text: 'Every setting of every service, in one place.', icon: 'table' },
+    cards: [
+      { title: 'Find and compare', by: 'Across every service', text: 'Two environments side by side, with only the real differences.', icon: 'eye', to: 'what-it-does' },
+      { title: 'A careful copy', by: 'Nothing gets deleted', text: 'It builds the result first, then checks it.', icon: 'lock', to: 'the-copy-that-would-have-deleted-settings' },
+      { title: 'Feature flags', by: 'Off, on, or on for some', text: 'On for everyone asks you twice.', icon: 'plug', to: 'three-kinds-of-on' },
+      { title: 'Quick to open', by: '3.2 s to 0.5 s in a test', text: 'The page no longer waits for the slowest answer.', icon: 'gauge', to: 'waiting-for-the-slowest-one' },
+    ],
+    blocks: [
+      { title: 'What it does', text: ['An engineer searches for a setting by name or by value, across all services. They compare two environments, change what they need, and the change becomes a version with an author and a difference.', 'If somebody else changed the same value in the meantime, the save is refused. Any two moments can be compared, and an earlier version can come back.'], tools: ['Next.js', 'React', 'TypeScript'] },
+      { title: 'My part in it', text: ['I built most of the portal. Another engineer started the configuration service behind it, and I contributed to that as well.'], tools: ['Python', 'FastAPI', 'PostgreSQL', 'Kubernetes'] },
+      { title: 'The copy that would have deleted settings', text: ['The service had one way to apply settings: replace everything. So a plain copy from one environment to another would have removed whatever only the target had.', 'The portal now works out the full result first and asks for a trial run. If the plan deletes anything, it says no.'] },
+      { title: 'Three kinds of on', text: ['A feature flag is off, on for some people, or on for everyone. The last one asks for a second yes, because one wrong click there reaches the most people.', 'The portal never works out for itself who gets a feature. It asks the service, so there is only one answer.'] },
+      { title: 'Waiting for the slowest one', text: ['No page could start until every environment had answered. I sent the page first and streamed the data of each environment after it.'], table: { name: 'Portal speed before and after', head: ['In a local test', 'Before', 'After'], rows: [['First paint of the service map', '3,192 ms', '544 ms'], ['Service map data complete', '4,474 ms', '1,879 ms'], ['List of all settings, sent size', '1,064 kB', '73 kB']], note: 'Local production builds, with 1.2 to 3 seconds of delay added for each environment. The whole page still took about 3 seconds to finish in both.' } },
+      { title: 'The rule that data changed', text: ['Somebody asked for a rule that blocks duplicate links between services. Before writing it I looked at the real settings, and found valid cases it would have refused. It became a warning.'] },
+    ],
+    scene: 'settings',
+  },
+  {
+    path: '/work/own-projects', kind: 'article', updated: '2026-12-26', published: '2026-12-26',
+    title: 'Things I build for myself | Joel Stephen',
+    description: 'Projects Joel Stephen builds outside work: the ScamShield extension, a Spotify app, an Android assistant, this website, and tools for coding with AI agents.',
+    heading: 'Things I build for myself',
+    share: ['Things I build', 'for myself'],
+    lead: 'I keep a small workshop. Some of it is out in the world, and some of it only ever has one user.',
+    root: { title: 'My workshop', by: 'My own projects', text: 'Made outside work, for the fun of it or because I needed it.', icon: 'blocks' },
+    cards: [
+      { title: 'ScamShield', by: 'Chrome and Firefox', text: 'Spots scam pages on your own device.', icon: 'shield', to: 'scamshield' },
+      { title: 'Soundprint', by: 'Next.js, Spotify, Claude', text: 'Your music, counted and curated.', icon: 'layers', to: 'soundprint' },
+      { title: 'This website', by: 'Next.js, Cloudflare', text: 'Two canvas engines and live cursors.', icon: 'users', to: 'this-website' },
+      { title: 'Tools for my own work', by: 'Python, TypeScript, Go', text: 'A memory, a control panel, a library and a mirror.', icon: 'cpu', to: 'tools-for-my-own-work' },
+    ],
+    blocks: [
+      { title: 'ScamShield', text: ['A free browser extension that warns you about scam pages, with the checking done on your own device. It has had 16 releases since June 2026, and it speaks 20 languages. [Try it on an address](/scamshield), without installing anything.'], tools: ['JavaScript', 'Chrome', 'Firefox'] },
+      { title: 'Soundprint', text: [`Connect Spotify and it shows your listening as numbers, and as a poster of your year. It sorts your liked songs into a playlist, and once a week a language model picks music you probably have not heard, with a reason for each song. The code is [on GitHub](${site.github}/spotify-curator).`], tools: ['Next.js', 'Claude', 'Redis'] },
+      { title: 'Stillhand', text: ['An Android assistant. Ask in plain English and it operates apps for you. It can swap names for placeholders before the model sees them, and it stops to ask before it sends a message.'], tools: ['Kotlin', 'Android'] },
+      { title: 'This website', text: [`The canvases here run on engines I wrote. There are two: one [moves ordinary HTML cards](/writing/fast-react-canvas), the other [draws 10,000 steps](/writing/draw-10000-steps). Visitors see [each other's cursors](/writing/live-cursors). The code is [on GitHub](${site.github}/personal-website).`], tools: ['Next.js', 'React', 'Tailwind CSS', 'Cloudflare Workers'] },
+      { title: 'Tools for my own work', text: ['A memory for my coding sessions. When a session ends, it writes a short note with the decisions in it. When I start something new, it hands the right notes to my coding agent. Every line of its briefs has to point to a stored fact, or it gets deleted.', 'A control panel for the services on my laptop. It decides which run here and which are remote, and shows why something is unhealthy.', 'A versioned library of instruction packs for coding agents, so I can see when a copy on another machine is old or changed.', 'And a mirror: a dashboard of my own commits, pull requests and reviews, month by month.'], tools: ['Python', 'TypeScript', 'Go', 'MCP'] },
+      { title: 'A blind test for a small decision', text: ['The memory has to rank notes. I had an old way and a new way, and I did not trust my own taste. So I compared them blind, on real prompts, with random notes as a control.', 'The new way won 15 and lost 4. The random notes won 4 and lost 17, which told me the judge could tell good from bad. Then I made it faster: the median ranking call went from 1,228 to 353 milliseconds.'] },
+    ],
+    scene: 'shelf',
+  },
+  {
     path: '/scamshield', kind: 'app', updated: PUBLISHED,
     title: 'ScamShield: scam page blocker extension | Joel Stephen',
     description: 'ScamShield is a free, open-source browser extension by Joel Stephen. It spots scam and phishing pages before you type anything, checking on your own device.',
@@ -346,7 +419,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'scam',
   },
   {
-    path: '/writing', kind: 'hub', updated: '2026-12-19',
+    path: '/writing', kind: 'hub', updated: '2026-12-26',
     title: 'Writing on canvases and live pages | Joel Stephen',
     description: 'Articles by Joel Stephen on building fast canvases and live, shared pages with React and TypeScript, with real code and measured numbers from this website.',
     heading: 'What I learned while building',
@@ -356,6 +429,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     cards: [
       { title: 'A fast React canvas', by: 'React, TypeScript', text: 'Keep React out of the motion.', icon: 'gauge' },
       { title: 'Live cursors', by: 'Cloudflare Workers', text: 'What it takes to show 1,000 visitors to each other.', icon: 'users' },
+      { title: 'A canvas with 10,000 steps', by: 'Canvas 2D', text: 'What each trick is worth, measured.', icon: 'blocks' },
     ],
     blocks: [],
   },
@@ -423,6 +497,31 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
     teaser: 'Sending every movement to everybody stops working long before 1,000 people. What I changed, and what the test showed.',
   },
   {
+    path: '/writing/draw-10000-steps', kind: 'article', updated: '2026-12-26', published: '2026-12-26',
+    title: 'Draw 10,000 connected steps in a browser | Joel Stephen',
+    description: 'How to draw 10,000 connected steps on one canvas element: a grid that skips what is off screen, level of detail, batched paths and layout in a web worker.',
+    heading: 'How to draw 10,000 connected steps in a browser',
+    share: ['Drawing 10,000', 'connected steps', 'in a browser'],
+    lead: 'My last article was about moving a few dozen HTML cards without bothering React. That stops working when there are thousands. So I built a second canvas that draws everything itself, and put a switch on each trick that keeps it fast.',
+    root: { title: 'The big canvas', by: 'TypeScript, Canvas 2D', text: 'One element, however many steps are drawn in it.', icon: 'blocks' },
+    cards: [
+      { title: 'Only what is on screen', by: 'A grid of squares', text: '160 frames a second with it, 69 without.', icon: 'eye', to: 'only-draw-what-is-on-screen' },
+      { title: 'Less from far away', by: 'Level of detail', text: 'A step ends up as a coloured bar.', icon: 'zoom', to: 'draw-less-from-far-away' },
+      { title: 'Alike things together', by: 'One path for each colour', text: 'The smallest difference in my test.', icon: 'layers', to: 'draw-alike-things-together' },
+      { title: 'Layout elsewhere', by: 'Web worker', text: 'Five missed frames that nobody notices.', icon: 'cpu', to: 'work-out-the-layout-somewhere-else' },
+    ],
+    blocks: [
+      { title: 'Why not HTML', text: ['Every HTML card is something the browser has to lay out, style and keep in memory. One canvas element is a single thing, however many steps are drawn in it. The price is that you lose what HTML gives you for free: text people can select, buttons, focus and screen readers. So the step you pick opens as ordinary HTML, and the keyboard can follow the lines.'] },
+      { title: 'Only draw what is on screen', text: ['The canvas is divided into squares of 512 units, and each square knows which steps are in it. A frame opens only the squares in view. With this switched off, the same flight across the canvas fell from 160 to 69 frames a second.'] },
+      { title: 'Draw less from far away', text: ["Zoomed out, every step is on screen, so skipping doesn't help. A step loses its name first, then its lines and corners, until it is a coloured bar. Without this, the longest wait for a frame went from 24 to 73 milliseconds. That is the stutter you feel when you zoom out."] },
+      { title: 'Draw alike things together', text: ['All the steps of one colour go into one path and are filled in one go. This made the smallest difference in my test: 160 frames a second with it, 150 without. I kept it, because a slower machine has less to spare.'] },
+      { title: 'Work out the layout somewhere else', text: ['Tidying up sorts each column so that fewer lines cross. For 10,000 steps that took about 31 milliseconds. It sounds short, but at 160 frames a second it is five missed frames. In a web worker, nobody notices.'] },
+      { title: 'What I would do for 100,000', text: ["I haven't tested that many. I would look at WebGL first, because at that size the drawing itself becomes the limit.", `[Try to slow it down](/work/canvases/try). The code is [on GitHub](${site.github}/personal-website/tree/main/src/lib/board).`] },
+    ],
+    scene: 'graph',
+    teaser: 'One canvas element, thousands of steps, and a switch on each trick that keeps it fast. What each one is worth, measured.',
+  },
+  {
     path: '/abu-dhabi', kind: 'about', updated: '2026-12-19',
     title: 'Joel Stephen, frontend engineer in Abu Dhabi: the map',
     description: 'Where Joel Stephen lives and works, on a globe you can turn: Abu Dhabi and Dubai, with every job and the degree placed on the map. Local time included.',
@@ -446,11 +545,11 @@ export const page = (path: string) => pages.find((p) => p.path === path)
 /** A block's address on its page. */
 export const idOf = (b: Pick<Block, 'id' | 'title'>) => b.id ?? b.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 /** At the pace most people read, with code left out. */
-const minutes = (p: Page) => Math.max(1, Math.round([p.lead, ...p.blocks.flatMap((b) => [b.title, ...b.text, ...(b.after ?? [])]), ...(p.questions ?? []).flatMap((q) => [q.q, q.a])].join(' ').split(/\s+/).length / 220))
+const minutes = (p: Page) => Math.max(1, Math.round([p.lead, ...p.blocks.flatMap((b) => [b.title, ...b.text, ...(b.table ? [b.table.note] : []), ...(b.after ?? [])]), ...(p.questions ?? []).flatMap((q) => [q.q, q.a])].join(' ').split(/\s+/).length / 220))
 /** Every article, newest first. Adding a page under /writing/ is all it takes to be listed, here and on the home page. */
 export const articles: Entry[] = pages.filter((p) => p.path.startsWith('/writing/')).sort((a, b) => b.updated.localeCompare(a.updated))
   .map((p) => ({ title: p.name, by: p.root.by, text: p.teaser ?? p.lead, scene: p.scene, hue: p.hue, to: p.path, date: p.updated, minutes: minutes(p) }))
 export const entriesOf = (p: Page) => (p.path === '/writing' ? articles : (p.entries ?? []))
 /** Every address worth indexing, with the day its words last changed. */
-export const HOME_UPDATED = '2026-12-20'
+export const HOME_UPDATED = '2026-12-26'
 export const addresses = [{ path: '', updated: HOME_UPDATED }, ...pages.map((p) => ({ path: p.path, updated: p.updated }))]

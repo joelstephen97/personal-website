@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { Download, MapPin } from 'lucide-react'
 import { Article } from '@/components/page/article'
 import { big } from '@/components/page/parts'
+import { Record } from '@/components/page/record'
 import { Career } from '@/components/sections/career'
 import { Skills } from '@/components/sections/skills'
 import { JsonLd } from '@/components/site/json-ld'
@@ -25,6 +26,7 @@ export default function Experience() {
         </p>
       </header>
       <Career />
+      <Record />
     </>
   )
   return <><Article page={p} top={top} after={<Skills />} /><JsonLd data={jsonLdFor(p)} /></>

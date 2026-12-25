@@ -8,7 +8,7 @@ export const factIcon: Record<FactId, LucideIcon> = {
   proto: Rocket, award: Trophy, pipes: Cpu, voice: Mic, multi: Users, engine: Database, api: Layers, wired: Plug, front: Monitor, feeds: Route,
   rewrite: Workflow, graphs: ScanSearch, docs: FileText, boards: LayoutDashboard, smooth: MousePointer2, gauge: Gauge, vue: Blocks, tools: Plug, inside: Factory,
   quiet: BellOff, feed: Database, device: Cpu, store: Store,
-  mentor: GraduationCap, review: GitPullRequest, cicd: GitBranch, access: KeyRound, flags: ToggleRight, sales: Headset,
+  record: GitPullRequest, workshop: Blocks, mentor: GraduationCap, review: GitPullRequest, cicd: GitBranch, access: KeyRound, flags: ToggleRight, sales: Headset,
   agents: Bot, rag: BookOpenText, evals: Target, tune: SlidersHorizontal, cloud: Cloud,
   flower: Flower2, vision: Eye, deals: HandCoins, design: PenTool, gql: Waypoints, fmi: ListChecks, tests: FlaskConical,
   pay: CreditCard, move: PackageOpen, django: TableProperties,

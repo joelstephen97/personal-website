@@ -8,9 +8,9 @@ import { Part } from '@/components/site/part'
 
 const work = page('/work')!
 /** A line each. The Work page says more, and every project has a page of its own. */
-const brief = entriesOf(work).map((e) => ({ ...e, text: work.cards.find((c) => c.title === e.title)!.text }))
+const brief = entriesOf(work).slice(0, 5).map((e) => ({ ...e, text: work.cards.find((c) => c.title === e.title)!.text }))
 
-/** Everything I led, at a glance. */
+/** The five to start with. The rest are one click further. */
 export function Projects() {
   return (
     <section id="opus" aria-label="Work" className="scroll-mt-4">

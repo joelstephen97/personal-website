@@ -33,7 +33,7 @@ export function Article({ page: p, top, after }: Props) {
       <Dots />
       <Turn>
         <div>
-          <main id="main" tabIndex={-1} className="wrap relative pt-26 pb-10 sm:pt-18">
+          <main id="main" tabIndex={-1} className="wrap relative pt-18 pb-10">
             <Crumbs page={p} />
             {list.length > 0 ? (
               <>

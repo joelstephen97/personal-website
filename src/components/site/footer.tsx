@@ -19,7 +19,7 @@ function Go({ of: l, at, className }: { of: Item; at: string; className?: string
 /** The whole site on every page, laid out the way the menu is. */
 export function Footer({ at, className }: { at: string; className?: string }) {
   return (
-    <footer className={cn('wrap relative pb-10 text-left text-[.9375rem]', className)}>
+    <footer className={cn('wrap relative pb-10 text-left text-[.9375rem] max-sm:pb-24', className)}>
       <nav aria-label="All pages" className="grid grid-cols-2 gap-x-6 gap-y-7 border-t pt-7 md:grid-cols-4">
         {groups.map((g) => (
           <div key={g.name}>

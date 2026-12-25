@@ -5,6 +5,7 @@ import { trail } from '@/lib/seo'
 import { Award } from '@/components/site/award'
 import { Code } from './code'
 import { Rich } from './rich'
+import { Table } from './table'
 
 const body = 'text-pretty text-[color-mix(in_oklab,var(--ink)_84%,var(--bg))]'
 export const big = 'wdth mt-2 text-[2.5rem] leading-[1.02] font-[660] tracking-[-.038em] text-balance wide:text-[3.5rem]'
@@ -72,6 +73,7 @@ export const Chapter = ({ of: b }: { of: Block }) => (
     <div className="mt-3.5 grid gap-4.5 [&>*]:min-w-0">
       {b.text.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
       {b.code && <Code text={b.code} file={b.file} />}
+      {b.table && <Table of={b.table} />}
       {b.after?.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
     </div>
     {b.award && <Award className="mt-6" />}

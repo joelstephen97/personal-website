@@ -10,7 +10,7 @@ const note = (...items: (string | undefined)[]) => (items.some(Boolean) ? ` (${i
 
 const part = (x: Part) => `#### ${x.title}${note(x.by, x.when)}\n\n${list([...x.points, ...(x.tools ? [`Tools: ${x.tools.join(', ')}`] : [])])}`
 const block = (b: Block) => [
-  `### ${b.title}${note(b.by, b.place, b.when)}`, ...b.text, ...(b.code ? [`\`\`\`ts\n${b.code}\n\`\`\``] : []), ...(b.after ?? []),
+  `### ${b.title}${note(b.by, b.place, b.when)}`, ...b.text, ...(b.code ? [`\`\`\`ts\n${b.code}\n\`\`\``] : []), ...(b.table ? [[b.table.head, b.table.head.map(() => '---'), ...b.table.rows].map((r) => `| ${r.join(' | ')} |`).join('\n'), b.table.note] : []), ...(b.after ?? []),
   ...(b.parts ?? []).map(part), ...(b.tools ? [`Tools: ${b.tools.join(', ')}`] : []),
 ].join('\n\n')
 /** What a page says under its heading. */

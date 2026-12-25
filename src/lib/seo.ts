@@ -17,7 +17,7 @@ export const metadataFor = (p: Page): Metadata => ({
   openGraph: {
     type: p.kind === 'article' ? 'article' : 'website', url: p.path, siteName: site.name, locale: 'en_US', title: p.title, description: p.description,
     images: [{ url: picture(p), width: 1200, height: 630, alt: p.heading }],
-    ...(p.kind === 'article' && { publishedTime: PUBLISHED, modifiedTime: p.updated, authors: [site.url] }),
+    ...(p.kind === 'article' && { publishedTime: p.published ?? PUBLISHED, modifiedTime: p.updated, authors: [site.url] }),
   },
   twitter: { card: 'summary_large_image', title: p.title, description: p.description, images: [picture(p)] },
 })
@@ -59,7 +59,7 @@ export function jsonLdFor(p: Page) {
   const at = url(p.path)
   const it = {
     '@type': type[p.kind], '@id': `${at}#page`, url: at, name: p.heading, description: p.description, inLanguage: 'en', isPartOf: { '@id': website['@id'] },
-    image: url(picture(p)), datePublished: PUBLISHED, dateModified: p.updated, author: me, breadcrumb: { '@id': `${at}#trail` },
+    image: url(picture(p)), datePublished: p.published ?? PUBLISHED, dateModified: p.updated, author: me, breadcrumb: { '@id': `${at}#trail` },
   }
   const more = {
     about: { mainEntity: me },

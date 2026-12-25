@@ -216,6 +216,15 @@
   .top::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 1px 0 var(--line); transition: opacity .3s; }
   .top[data-state="back"]::before, .top[data-state="away"]::before, .top:focus-within:not([data-state="top"])::before { opacity: 1; }
   @media (width < 75rem) { .top[data-state="away"]:not(:focus-within) { translate: 0 -101%; } }
+  .tabs { transition: translate .4s var(--soft); }
+  html[data-menu="away"] .tabs:not(:focus-within) { translate: 0 101%; }
+  /* The list of contents sits on top of the menu, and comes down when the menu leaves. */
+  .reader { bottom: .75rem; transition: translate .5s var(--spring), opacity .5s var(--spring), bottom .4s var(--soft); }
+  @media (width < 40rem) { html:not([data-menu="away"]) .reader { bottom: 4.75rem; } }
+  .drop { animation: drop .32s var(--spring); }
+  @keyframes drop { from { opacity: 0; transform: translateY(-.5rem) scale(.98); } }
+  .veil { animation: appear .16s; }
+  .palette { animation: drop .32s var(--spring); }
   .nod { animation: nod 2.2s 2.4s infinite; }
   @keyframes nod { 0%, 45%, 100% { transform: none; } 15% { transform: translateY(.3rem); } 30% { transform: translateY(-.06rem); } }
 

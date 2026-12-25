@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import robots from '@/app/robots'
@@ -5,6 +6,7 @@ import sitemap from '@/app/sitemap'
 import { GET as feed } from '@/app/feed.xml/route'
 import { addresses, articles, entriesOf, idOf, page, pages, type Page } from '@/content/pages'
 import { stops } from '@/content/places'
+import { areas, months, record } from '@/content/record'
 import { site } from '@/content/site'
 import { inside, isPath, nameOf, partOf, parts, paths, steps, type Path } from '@/content/tree'
 import { place, projects } from '@/content/work'
@@ -160,5 +162,26 @@ describe('the words', () => {
   it('split into text and links', () => {
     expect(pieces('See [a page](/work) now')).toEqual([{ text: 'See ' }, { text: 'a page', href: '/work' }, { text: ' now' }])
     expect(pieces('Plain')).toEqual([{ text: 'Plain' }])
+  })
+})
+
+describe('the record', () => {
+  it('adds up, by month and by area', () => {
+    const sum = (of: { n: number }[]) => of.reduce((t, x) => t + x.n, 0)
+    expect([sum(months), sum(areas), record.atWork + record.own]).toEqual([record.merged, record.merged, record.merged])
+  })
+  it('leads to pages and parts that exist', () => {
+    for (const { to } of areas) {
+      if (!to) continue
+      const [path, id] = to.split('#'), p = page(path!)
+      expect(p, to).toBeTruthy()
+      if (id) expect(p!.blocks.map(idOf), to).toContain(id)
+    }
+  })
+  // Hashes, because this repo is public and the test would give the names away.
+  it('never names my private tools', () => {
+    const secret = new Set(['43a52bc7d59d', 'a3e051236792', '142d52c064ef', 'b7b2a8c9eef8', '41b589ea15f2', '636396f02b65'])
+    const words = new Set((all + JSON.stringify(pages)).toLowerCase().match(/[a-z0-9]+(?:-[a-z0-9]+)*/g))
+    expect([...words].filter((w) => secret.has(createHash('sha256').update(w).digest('hex').slice(0, 12)))).toEqual([])
   })
 })

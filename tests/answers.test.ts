@@ -23,6 +23,9 @@ describe('questions people type', () => {
     ['RAG', ['rag']],
     ['do you write tests', ['tests']],
     ['docker', ['cloud']],
+    ['Have you used Go?', ['workshop']],
+    ['do you know Kubernetes', ['flags']],
+    ['how many pull requests have you merged', ['record']],
   ]
   it.each(cases)('%s', (q, want) => {
     const got = reply(q).ids
@@ -34,9 +37,9 @@ describe('questions people type', () => {
   })
 
   it('says no when something is not in the stack', () => {
-    const r = reply('Do you know Kubernetes?')
+    const r = reply('Do you know Jenkins?')
     expect(r.ids).toEqual([])
-    expect(r.missing).toEqual(['Kubernetes'])
+    expect(r.missing).toEqual(['Jenkins'])
     expect(reply('have you used Rust or Java').missing).toEqual(['Rust', 'Java'])
   })
 
@@ -50,11 +53,11 @@ describe('a pasted job', () => {
   const post = `Senior Frontend Engineer
 We are looking for someone with 5+ years of React, TypeScript and Next.js.
 You will work with our Python (FastAPI) team on real-time collaboration features.
-Nice to have: Kubernetes, Go, GraphQL, AWS. You will mentor junior engineers.`
+Nice to have: Jenkins, Rust, GraphQL, AWS. You will mentor junior engineers.`
   const r = reply(post)
   it('is recognised as a job', () => expect(r.job).toBe(true))
   it('lists what matches', () => expect(r.have).toEqual(expect.arrayContaining(['React', 'TypeScript', 'Next.js', 'Python', 'FastAPI', 'GraphQL', 'AWS'])))
-  it('lists what does not', () => expect([r.missing, r.match!.near.map((n) => n.name)]).toEqual([['Go'], ['Kubernetes']]))
+  it('lists what does not', () => expect([r.missing, r.match!.near.map((n) => n.name)]).toEqual([['Rust'], ['Jenkins']]))
   it('never mistakes JavaScript for Java, or a verb for a language', () => {
     expect(reply('You know JavaScript and are ready to go').missing).toEqual([])
   })
@@ -78,7 +81,7 @@ describe('tools in a job post', () => {
 - Strong React, TypeScript and Next.js
 - Python with FastAPI or Django
 - PostgreSQL, Redis and Kafka
-- Kubernetes and Terraform
+- Jenkins and Terraform
 - LLM products, RAG and evaluation
 Design, build and ship features with the team.`
   it('finds every tool that is named, however it is spelled', () => {
@@ -86,7 +89,7 @@ Design, build and ship features with the team.`
   })
   it('says which are not here, and which are close', () => {
     expect(reply(post).missing).toContain('Terraform')
-    expect(reply(post).match!.near.map((n) => n.name)).toContain('Kubernetes')
+    expect(reply(post).match!.near.map((n) => n.name)).toContain('Jenkins')
   })
   it('counts only what is named, not what it implies', () => {
     expect(reply('We build LLM products on SQL and NoSQL databases.\nOur services are event-driven and real-time, with computer vision and text-to-speech.').have).toEqual([])

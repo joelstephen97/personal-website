@@ -23,7 +23,7 @@ Nice to have
 
 const platform = `Platform Engineer
 Must have
-* Kubernetes, Terraform and Go.
+* Jenkins, Terraform and Rust.
 * GCP or AWS
 * Swift incident response
 No PHP experience needed.`
@@ -51,8 +51,8 @@ describe('reading a job post', () => {
   it('says so when the job is mostly something else', () => {
     const r = all(platform)
     expect(r.used).toEqual(['AWS'])
-    expect(r.near.sort()).toEqual(['GCP', 'Kubernetes'])
-    expect(r.gone.sort()).toEqual(['Go', 'Terraform'])
+    expect(r.near.sort()).toEqual(['GCP', 'Jenkins'])
+    expect(r.gone.sort()).toEqual(['Rust', 'Terraform'])
   })
   it('finds nothing in a job from another field', () => {
     expect(all(nurse)).toEqual({ used: [], near: [], gone: [] })
@@ -61,18 +61,19 @@ describe('reading a job post', () => {
   it.each([
     ['AWS, Kubernetes and Go.', true], ['Go, GraphQL', true], ['services in Go', true], ['Go developer', true], ['Golang', true], ['Python/Go', true],
     ['Go above and beyond', false], ['our go-to-market team', false], ['Go-to-market in Go-to-market teams', false], ['Go and find out', false], ['ready to go.', false], ['Go to our site', false],
-  ])('reads Go in "%s" as %s', (text, is) => expect(all(text).gone.includes('Go')).toBe(is))
+  ])('reads Go in "%s" as %s', (text, is) => expect(all(text).used.includes('Go')).toBe(is))
+  it('knows the tools from my own projects and from the portal', () => expect(all('Kubernetes, Kotlin and Go, with Playwright and NestJS').used.toSorted()).toEqual(['Go', 'Kotlin', 'Kubernetes', 'NestJS', 'Playwright']))
   it('does not read JavaScript into Next.js', () => expect(all('Next.js and Node.js').used).toEqual(['Next.js', 'Node.js']))
   it.each([['No Java needed.', 'Java'], ['Python rather than Ruby', 'Ruby']])('leaves out what "%s" turns down', (text, name) => expect(all(text).gone).not.toContain(name))
 })
 
 describe('telling a job from a question', () => {
   it('reads a short job on one line', () => {
-    const r = reply('Senior Frontend Engineer. Requirements: 5 years with React and Next.js. Experience with Kubernetes. Backend services in Go.')
+    const r = reply('Senior Frontend Engineer. Requirements: 5 years with React and Next.js. Experience with Jenkins. Backend services in Rust.')
     expect(r.job).toBe(true)
     expect(r.have).toEqual(expect.arrayContaining(['React', 'Next.js']))
-    expect(r.missing).toEqual(['Go'])
-    expect(r.match!.near.map((n) => n.name)).toEqual(['Kubernetes'])
+    expect(r.missing).toEqual(['Rust'])
+    expect(r.match!.near.map((n) => n.name)).toEqual(['Jenkins'])
   })
   it.each(['Do you have 5 years of experience with React, TypeScript and Next.js in production?', 'Tell me how you made the workflow canvas fast for people with very large graphs', 'Have you used Go?'])('leaves "%s" a question', (q) => expect(reply(q).job).toBe(false))
 })
@@ -81,10 +82,10 @@ describe('the link to a match', () => {
   it('holds the matched tools and nothing from the post', () => {
     const m = readJob(`Acme Secret Project, 900k\n${front}\n${platform}`), link = linkOf(m)
     expect(link).toMatch(/^\/experience#job=[a-z0-9,-]+$/)
-    for (const word of ['acme', 'secret', '900', 'kubernetes', 'terraform', 'angular']) expect(link).not.toContain(word)
+    for (const word of ['acme', 'secret', '900', 'jenkins', 'terraform', 'angular']) expect(link).not.toContain(word)
     expect(fromLink(link.slice(link.indexOf('#')))!.used.map((u) => u.name).sort()).toEqual(m.used.map((u) => u.name).sort())
   })
-  it.each(['', '#skills', '#job=', '#job=cobol,kubernetes', '#job=<script>'])('ignores %j', (hash) => expect(fromLink(hash)).toBeNull())
+  it.each(['', '#skills', '#job=', '#job=cobol,jenkins', '#job=<script>'])('ignores %j', (hash) => expect(fromLink(hash)).toBeNull())
 })
 
 describe('the lists behind it', () => {

@@ -26,18 +26,19 @@ export const facts = {
   vue: { at: 'wc', title: 'Workflow canvas stack', text: 'TypeScript and Vue.', words: 'vue vuejs typescript frontend' },
 
   tools: { at: 'sf', title: 'Ticket in, pull request out', text: 'Takes tickets from Jira, has AI write the code, opens a pull request and tells product managers on Slack.', words: 'pull request pr ticket tickets sprint coding github jira slack integration integrations automation automate developer tools workflow' },
-  inside: { at: 'sf', title: 'Used inside Opus', text: 'Opus building its own software with it. I lead this project.', words: 'lead led leadership software factory automation internal engineering productivity' },
+  inside: { at: 'sf', title: 'In early use at Opus', text: 'Opus building its own software with it. I lead this project.', words: 'lead led leadership software factory automation internal engineering productivity' },
 
   quiet: { at: 'ss', title: 'Fewer false alarms', text: 'Tuned against 1.09 million addresses.', words: 'ai evaluation accuracy quality data tuning false scamshield' },
   feed: { at: 'ss', title: 'Threat feed', text: 'Built from a source of over 1 million domains.', words: 'backend data pipeline feed security threat scamshield domains' },
   device: { at: 'ss', title: 'On your device', text: 'It checks pages on your own computer.', words: 'privacy private security local device scamshield phishing scam' },
   store: { at: 'ss', title: 'On the Chrome Web Store', text: 'Open source. I build and maintain it alone.', words: 'opensource side project projects extension browser chrome security scamshield solo hobby personal own' },
 
+  record: { at: 'joel', title: '1,100+ pull requests', text: 'Merged in 18 months, at Opus and on my own tools. I reviewed 730 more.', words: 'pull requests commits output productivity numbers stats record merged reviewed' },
   mentor: { at: 'joel', title: 'Mentoring', text: 'I mentor junior and mid-level engineers, and coach the frontend team on AI coding tools.', words: 'mentor mentoring mentors teach coach coaching junior juniors team people grow help claude code cursor codex' },
   review: { at: 'joel', title: 'Code review', text: 'I set up the review practice and the code-quality standards at Opus.', words: 'review reviews quality standards code team process practice' },
   cicd: { at: 'joel', title: 'CI/CD', text: 'I set up the pipeline that runs the test bench at Opus.', words: 'cicd pipeline devops testing tests automation deploy deployment release' },
   access: { at: 'joel', title: 'Access control', text: 'Role-based access for the enterprise app at Opus, in Next.js, React and Zustand.', words: 'security access rbac roles permissions auth zustand react nextjs enterprise' },
-  flags: { at: 'joel', title: 'Settings and flags', text: 'An internal kit at Opus that manages settings and feature flags across services.', words: 'platform sdk flags feature settings configuration library tooling' },
+  flags: { at: 'joel', title: 'Configuration portal', text: 'An internal portal at Opus for the settings and feature flags of many services.', words: 'platform sdk flags feature settings configuration library tooling' },
   sales: { at: 'joel', title: 'With sales', text: 'I join discovery calls and technical demos, turn feedback into product changes, and write docs.', words: 'sales demo demos presales calls docs documentation writing communication stakeholder stakeholders customer customers talk present' },
 
   agents: { at: 'joel', title: 'Agents', text: 'I have built agentic systems with tool use, in production.', words: 'ai agent agents agentic tool tools llm autonomous mcp' },
@@ -58,6 +59,7 @@ export const facts = {
   django: { at: 'joel', title: 'Excel to Django', text: 'At Alucor I replaced a critical Excel workflow with a Django app.', words: 'django python excel alucor intern ldap backend first job start started' },
 
   cursor: { at: 'joel', title: 'Cursor for Product Managers', text: 'My own agentic product. Its Y Combinator X26 application reached the top 10%.', words: 'startup founder yc combinator product manager managers side project projects own ai agent entrepreneur' },
+  workshop: { at: 'joel', title: 'Tools of my own', text: 'A memory for my coding sessions, a control panel for my laptop, an Android assistant and more.', words: 'workshop golang kotlin android mcp cli' },
   degree: { at: 'joel', title: 'Computer Science (Hons)', text: 'Bachelor of Engineering from BITS Pilani Dubai Campus, 2015 to 2019.', words: 'degree education university college study studied school bits computer science qualification certificate' },
   speaks: { at: 'joel', title: 'Languages', text: 'Fluent English, with conversational Hindi and Malayalam.', words: 'language languages speak english hindi malayalam spoken' },
   place: { at: 'joel', title: 'Abu Dhabi', text: 'That is where I live and work.', words: 'where based live location located country city abu dhabi uae office remote' },

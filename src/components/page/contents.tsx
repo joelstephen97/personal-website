@@ -76,7 +76,7 @@ export function Contents({ of, back }: { of: Item[]; back: { name: string; path:
           <a href="#main" className="mt-3 ml-6 inline-flex min-h-9 items-center gap-1.5 text-[.875rem] font-[560] text-muted-foreground transition-colors hover:text-foreground"><ArrowUp className="size-4" aria-hidden />Back to the top</a>
         </div>
       </nav>
-      <nav aria-label="On this page" inert={!up} className={cn('rail fixed inset-x-3 bottom-3 z-[44] mx-auto max-w-md transition-[translate,opacity] duration-500 ease-(--spring) wide:hidden', !up && 'translate-y-24 opacity-0')}>
+      <nav aria-label="On this page" inert={!up} className={cn('rail reader fixed inset-x-3 z-[44] mx-auto max-w-md wide:hidden', !up && 'translate-y-24 opacity-0')}>
         <details ref={bar} className="sheet rounded-[1.625rem] bg-card shadow-(--lift-2)">
           <summary className="flex min-h-13 items-center gap-3 px-5 py-1.5">
             <span className="min-w-0 flex-1">

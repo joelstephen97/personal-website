@@ -1,9 +1,11 @@
 'use client'
 import { useEffect, useRef, useState, useSyncExternalStore, ViewTransition, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { ArrowDown, Award, Download, Mail } from 'lucide-react'
+import Link from 'next/link'
+import { ArrowDown, ArrowRight, Award, Download, Mail } from 'lucide-react'
 import { facts, questions, type FactId } from '@/content/facts'
 import { factIcon, projectIcon } from '@/content/icons'
+import { proof } from '@/content/record'
 import { site } from '@/content/site'
 import type { Path } from '@/content/tree'
 import { hue, projects, type ProjectId } from '@/content/work'
@@ -209,18 +211,20 @@ export function Hero({ ai }: { ai: boolean }) {
   return (
     <section id="top" aria-label="Introduction">
       <div className="wrap relative md:max-wide:grid md:max-wide:grid-cols-2 md:max-wide:items-start md:max-wide:gap-8 wide:min-h-[max(48.75rem,100svh)]">
-        <div className="relative z-[1] flex flex-col justify-center pt-26 pb-8 sm:pt-18 md:max-wide:sticky md:max-wide:top-0 wide:min-h-[max(48.75rem,100svh)] wide:w-[calc(13.84rem+15.96%)] wide:pt-19 wide:pb-13.5">
+        <div className="relative z-[1] flex flex-col justify-center pt-20 pb-8 sm:pt-18 md:max-wide:sticky md:max-wide:top-0 wide:min-h-[max(48.75rem,100svh)] wide:w-[calc(13.84rem+15.96%)] wide:pt-19 wide:pb-13.5">
           <div data-off><Name /></div>
           <div data-off className="rise">
             <p className="mt-4.5 text-[1.375rem] leading-[1.35] font-[620] tracking-[-.01em]">{site.role}</p>
             <p className="mt-2 text-[1.09375rem] leading-[1.5] text-pretty text-muted-foreground">{site.short}</p>
+            <dl className="mt-4 flex gap-6">{proof.map((p) => <div key={p.value} className="flex flex-col-reverse justify-end"><dt className="max-w-36 text-sm leading-snug text-muted-foreground">{p.name}</dt><dd className="text-2xl leading-tight font-bold tracking-tight">{p.value}</dd></div>)}</dl>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1">
               <Away />
               <a href={site.github} className="link flex min-h-11 items-center gap-1.5 text-[.9375rem] font-[580]"><GitHubMark className="size-[1.0625rem]" />GitHub</a>
               <WorkGitHub />
             </div>
-            <div className="mt-2 flex flex-wrap gap-2.5">
-              <a href={site.cv} download className={button()}><Download aria-hidden />Download my CV</a>
+            <div className="mt-2 flex flex-wrap gap-2.5 max-sm:grid max-sm:grid-cols-3 max-sm:gap-2 max-sm:*:px-0 max-sm:*:text-sm">
+              <Link href="/work" transitionTypes={['nav-forward']} className={button()}>See my work<ArrowRight aria-hidden className="max-sm:hidden" /></Link>
+              <a href={site.cv} download className={button({ variant: 'card' })}><Download aria-hidden />My CV</a>
               <a href={`mailto:${site.email}`} className={button({ variant: 'card' })}><Mail aria-hidden />Email me</a>
             </div>
           </div>

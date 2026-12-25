@@ -149,7 +149,38 @@ export function CrowdScene() {
   )
 }
 
-const scenes: Record<SceneName, () => ReactNode> = { map: MapScene, graph: GraphScene, factory: FactoryScene, flower: FlowerScene, scam: ScamScene, drag: DragScene, crowd: CrowdScene }
+const values = [[26, 26], [44, 30], [62, 18]] as const
+/** Configuration portal: two environments side by side, and the one row that differs. */
+export function SettingsScene() {
+  return (
+    <Scene>
+      {[10, 118].map((x) => <rect key={x} x={x} y="9" width="92" height="70" rx="9" fill="var(--chip)" stroke="var(--chip-line)" />)}
+      {values.map(([y, w], i) => (
+        <g key={y}>
+          {i === 1 && <g className="lit" style={d(0.3)}>{[15, 123].map((x) => <rect key={x} x={x} y={y - 8} width="82" height="16" rx="5" fill="var(--hue)" opacity=".28" />)}</g>}
+          <path d={`M22 ${y}h28M130 ${y}h28`} stroke="var(--ink-3)" strokeWidth="2.5" {...round} /><path d={`M60 ${y}h${w}`} stroke="var(--ink-2)" strokeWidth="2.5" {...round} />
+          <path d={`M168 ${y}h${i === 1 ? 14 : w}`} stroke={i === 1 ? 'var(--hue)' : 'var(--ink-2)'} strokeWidth="2.5" {...round} />
+        </g>
+      ))}
+    </Scene>
+  )
+}
+
+const things = [[10, 'var(--ss)'], [62, 'var(--pd)'], [114, 'var(--sf)'], [166, 'var(--ai)']] as const
+/** Things I build for myself: a shelf that fills up. */
+export function ShelfScene() {
+  return (
+    <Scene>
+      <path d="M8 70h204" stroke="var(--edge)" strokeWidth="2.5" {...round} />
+      {things.map(([x, c], i) => {
+        const y = i % 2 ? 26 : 34
+        return <g key={x} className="pop" style={d(0.4 + i * 0.7)}><rect x={x} y={y} width="44" height={68 - y} rx="8" fill="var(--chip)" stroke="var(--chip-line)" /><rect x={x + 8} y={y + 8} width="12" height="12" rx="4" fill={c} /><path d={`M${x + 8} 60h26`} stroke="var(--ink-3)" strokeWidth="2.5" {...round} /></g>
+      })}
+    </Scene>
+  )
+}
+
+const scenes: Record<SceneName, () => ReactNode> = { map: MapScene, graph: GraphScene, factory: FactoryScene, flower: FlowerScene, scam: ScamScene, drag: DragScene, crowd: CrowdScene, settings: SettingsScene, shelf: ShelfScene }
 /** A picture by its name, for pages that list things. */
 export function Picture({ of }: { of: SceneName }) {
   const Found = scenes[of]
