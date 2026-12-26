@@ -745,11 +745,14 @@ export class Board {
         doing = { kind: 'look' }
         return
       }
+      // The browser took the finger over to scroll the page, so it was never a tap.
+      const tap = e.type !== 'pointercancel'
       const was = doing
       doing = null
       this.#holding = false
       if (was?.kind === 'carry') {
         if (was.moved) this.#drop(was)
+        else if (!tap) return
         else if (was.more && this.selected.has(was.pick)) {
           this.selected.delete(was.pick)
           this.onChange()
@@ -765,7 +768,7 @@ export class Board {
         }
         this.#box = null
         this.choose(ids, true)
-      } else if (was?.kind === 'look' && went < 5) {
+      } else if (was?.kind === 'look' && tap && went < 5) {
         // A click far away goes closer. A click on nothing lets go of what was chosen.
         if (this.#view.k < BAR) this.#fly(this.#over(this.at(where(e)), 0.6), 700)
         else if (this.selected.size) this.choose([])

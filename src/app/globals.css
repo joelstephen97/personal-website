@@ -12,7 +12,7 @@
   --breakpoint-wide: 75rem;
 }
 @theme inline {
-  --font-sans: var(--font-canvas), system-ui, sans-serif;
+  --font-sans: var(--font-more), var(--font-canvas), "Stand-in", system-ui, sans-serif;
   --color-background: var(--bg); --color-foreground: var(--ink);
   --color-card: var(--node); --color-muted-foreground: var(--ink-2); --color-faint: var(--ink-3);
   --color-primary: var(--ink); --color-primary-foreground: var(--bg);
@@ -20,6 +20,12 @@
   --color-border: var(--line); --color-ring: var(--ai);
   --color-person: var(--person); --color-ai: var(--ai); --color-well: var(--well); --color-on: var(--node);
 }
+
+/* What shows until the typeface arrives: Arial, or Roboto on Android, at the size that makes lines break in the same places. Nothing moves when they swap. */
+@font-face { font-family: "Stand-in"; font-weight: 400 470; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); size-adjust: 104.2%; ascent-override: 104.61%; descent-override: 30.71%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; font-weight: 471 570; src: local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); size-adjust: 105.6%; ascent-override: 103.22%; descent-override: 30.30%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; font-weight: 571 690; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 101.5%; ascent-override: 107.39%; descent-override: 31.53%; line-gap-override: 0%; }
+@font-face { font-family: "Stand-in"; font-weight: 691 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 104%; ascent-override: 104.81%; descent-override: 30.77%; line-gap-override: 0%; }
 
 /* Palette: cool paper by day, deep ink by night, and six signal colours.
    Picked for contrast and to stay apart for colour-blind viewers, not only by eye. */
@@ -76,7 +82,7 @@
 @layer components {
   /* ---- Page ---- */
   .page { position: relative; overflow-x: clip; }
-  .wrap { width: 100%; max-width: 97.5rem; margin-inline: auto; padding-inline: var(--gutter); }
+  .wrap { width: 100%; max-width: 97.5rem; margin-inline: auto; padding-inline: max(var(--gutter), env(safe-area-inset-left)) max(var(--gutter), env(safe-area-inset-right)); }
   /* Each section keeps its layers to itself, so the one being dragged in can come in front as a whole. */
   main > section { position: relative; z-index: 0; }
 
@@ -91,6 +97,8 @@
   .node { position: relative; max-width: 100%; border-radius: 1.125rem; outline: none; }
   .js .node { opacity: 0; }
   .js .node:not([data-shown]) { pointer-events: none; }
+  /* On a phone the cards are part of the page, so they can be read before the scripts arrive. Only answers wait to be brought. */
+  @media (width < 75rem) { .js .stage:not([data-awake]) .node:not([data-later]) { opacity: 1; pointer-events: auto; } }
   .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; display: none; }
   .js .wires { display: block; }
   @media (width >= 75rem) {
@@ -108,7 +116,7 @@
   .node[data-dim] > .card { opacity: .45; }
   /* The edge of a card catches light where the pointer is. */
   .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.25px; pointer-events: none; opacity: 0; transition: opacity .25s; background: radial-gradient(8rem circle at var(--px, 50%) var(--py, 0%), var(--hue, var(--ink-2)), transparent); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-  .card:hover::after { opacity: 1; }
+  @media (hover: hover) { .card:hover::after { opacity: 1; } }
   /* Lights up for a moment when a spark arrives. */
   .glow { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: 0 0 0 1.5px var(--hue), 0 0 1.5rem -.25rem var(--hue); }
   .beam { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: appear .3s; }
@@ -212,7 +220,7 @@
   .skip { position: fixed; left: 1rem; top: .75rem; z-index: 100; padding: .75rem 1.25rem; border-radius: 999px; font-weight: 620; color: var(--bg); background: var(--ink); translate: 0 -5rem; transition: translate .3s var(--soft); }
   .skip:focus { translate: 0 0; }
   main:focus { outline: none; }
-  .top { transition: translate .4s var(--soft); }
+  .top { padding-top: env(safe-area-inset-top); transition: translate .4s var(--soft); }
   .top::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; background: color-mix(in oklab, var(--bg) 82%, transparent); backdrop-filter: blur(14px) saturate(1.5); box-shadow: 0 1px 0 var(--line); transition: opacity .3s; }
   .top[data-state="back"]::before, .top[data-state="away"]::before, .top:focus-within:not([data-state="top"])::before { opacity: 1; }
   @media (width < 75rem) { .top[data-state="away"]:not(:focus-within) { translate: 0 -101%; } }
@@ -284,7 +292,8 @@
   html[data-leaving] :is(#top .wires, #top .hand, .guests, footer) { opacity: 0; transition: opacity .2s; }
 
   .raise { transition: translate .45s var(--spring), scale .3s var(--spring); }
-  .raise:hover { translate: 0 -.25rem; }
+  /* A touch would leave it lifted. */
+  @media (hover: hover) { .raise:hover { translate: 0 -.25rem; } }
   .raise:active { scale: .985; }
 }
 

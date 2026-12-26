@@ -1,5 +1,5 @@
 import { out, put, reachX, reachY } from './ease'
-import type { Box, Places } from './layout'
+import { canPlace, learnToPlace, type Box, type Places } from './layout'
 import { run, still } from './loop'
 import { ripple } from './ripple'
 import { share } from '../live/share'
@@ -167,6 +167,7 @@ export class Stage {
     this.#section = root.closest('section')?.id ?? ''
     const leave = share.join(this.#section, this)
     const wide = matchMedia(WIDE)
+    const quit = new AbortController()
     const check = () => {
       const u = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
       const tall = root.dataset.tall === undefined ? 0 : innerHeight
@@ -175,17 +176,18 @@ export class Stage {
       this.#key = key
       this.free = wide.matches
       this.u = u
-      soon(this)
+      if (!this.free || canPlace()) soon(this)
+      else void learnToPlace().then(() => !quit.signal.aborted && soon(this))
     }
     this.#key = ''
     check()
+    this.#greet(root)
     const size = new ResizeObserver(check)
     size.observe(root)
-    const quit = new AbortController()
     addEventListener('resize', check, { signal: quit.signal })
     // Sizes are only final once the typeface is in.
-    if (document.fonts.status === 'loaded') soon(this, this.#settleReady)
-    else void document.fonts.ready.then(() => {
+    if (document.fonts.status === 'loaded' && (!this.free || canPlace())) soon(this, this.#settleReady)
+    else void Promise.all([document.fonts.ready, this.free && learnToPlace()]).then(() => {
       if (quit.signal.aborted) return
       soon(this, this.#settleReady)
     })
@@ -196,6 +198,21 @@ export class Stage {
       leave()
       this.#root = null
     }
+  }
+
+  /** On a narrow screen the cards could be read before this ran. The ones in view stay, and the ones further down may still make an entrance. */
+  #greet(root: HTMLElement) {
+    if (!this.free) {
+      for (const b of this.#bodies.values()) {
+        if (b.shown || b.el.dataset.later !== undefined || b.el.getBoundingClientRect().top > innerHeight) continue
+        b.shown = true
+        jump(b.scale, 1)
+        jump(b.fade, 1)
+        b.el.dataset.shown = ''
+        b.el.style.opacity = '1'
+      }
+    }
+    root.dataset.awake = ''
   }
 
   /* ---- Where things go ---- */
@@ -236,7 +253,8 @@ export class Stage {
   }
 
   #place(root: HTMLElement, how: 'jump' | 'glide', size: { w: number; h: number }) {
-    if (!this.#plan) return
+    // The screen may have grown wide a moment ago. The cards are placed as soon as that is possible.
+    if (!this.#plan || !canPlace()) return
     const { u } = this
     const W = size.w / u
     const box = (id: string): Box => {

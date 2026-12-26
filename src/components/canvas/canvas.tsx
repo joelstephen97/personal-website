@@ -36,15 +36,15 @@ export function Canvas({ stage, plan, label, tall, quiet, className, children }:
   )
 }
 
-type NodeProps = { id: string; from?: string; first?: boolean; onPick?: () => void; label: string; className?: string; hue?: string; children: ReactNode }
+type NodeProps = { id: string; from?: string; first?: boolean; /** Stays out of sight until something brings it. */ later?: boolean; onPick?: () => void; label: string; className?: string; hue?: string; children: ReactNode }
 
 /** A card's place on the canvas. The stage moves it, so nothing here may set its position. */
-export function Node({ id, from, first, onPick, label, className, hue, children }: NodeProps) {
+export function Node({ id, from, first, later, onPick, label, className, hue, children }: NodeProps) {
   const stage = use(StageContext)!
   const ref = useCallback((el: HTMLDivElement | null) => (el ? stage.card(id, el, from) : undefined), [stage, id, from])
   return (
     <div
-      ref={ref} data-card={id} className={cn('node', className)} style={{ '--hue': hue } as React.CSSProperties}
+      ref={ref} data-card={id} data-later={later ? '' : undefined} className={cn('node', className)} style={{ '--hue': hue } as React.CSSProperties}
       role={onPick ? 'button' : 'group'} aria-label={label} tabIndex={first || onPick ? 0 : -1}
       onClick={onPick}
       onKeyDown={onPick && ((e) => {

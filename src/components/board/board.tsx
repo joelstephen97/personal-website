@@ -50,6 +50,14 @@ export default function BigCanvas() {
   const [helping, setHelping] = useState(false)
   const theme = useTheme()
   const used = useRef(false)
+  // A swipe over the canvas scrolls the page, until a tap says that the canvas is what someone wants to move.
+  const [held, setHeld] = useState(false)
+  useEffect(() => {
+    if (!held) return
+    const io = new IntersectionObserver(([e]) => e && !e.isIntersecting && canvas.current?.blur())
+    io.observe(canvas.current!)
+    return () => io.disconnect()
+  }, [held])
   const use = () => {
     if (used.current) return
     used.current = true
@@ -190,9 +198,9 @@ export default function BigCanvas() {
     <div>
       <div className="lift relative h-[58svh] min-h-[24rem] md:h-[70svh] overflow-hidden rounded-[1.375rem] bg-background wide:h-[min(48rem,calc(100svh-9rem))]">
         <canvas
-          ref={canvas} tabIndex={0} role="application" onKeyDown={key} onPointerDown={use}
+          ref={canvas} tabIndex={0} role="application" onKeyDown={key} onPointerDown={use} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
           aria-label={`A canvas with ${whole(size)} connected steps. Press Enter to choose the step in the middle, then use the arrow keys to follow the lines. Alt and an arrow key move it. Plus and minus zoom, 0 shows everything.`}
-          className="block size-full cursor-grab touch-none outline-none focus-visible:shadow-[inset_0_0_0_2.5px_var(--ai)]"
+          className={cn('block size-full cursor-grab outline-none focus-visible:shadow-[inset_0_0_0_2.5px_var(--ai)]', held ? 'touch-none' : 'touch-pan-y')}
         />
         {!board && <p className="pointer-events-none absolute inset-0 grid place-items-center text-muted-foreground">Placing {whole(size)} steps</p>}
         <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-2 *:pointer-events-auto">
@@ -205,9 +213,12 @@ export default function BigCanvas() {
             <Tool name="Show everything" onClick={() => board?.fit()}><Maximize /></Tool>
           </div>
         </div>
+        {board && !chosen.length && (held
+          ? <Button variant="card" onClick={() => canvas.current?.blur()} className="absolute bottom-3 left-3 hidden pointer-coarse:flex">Done</Button>
+          : <p className="pointer-events-none absolute bottom-3 left-3 hidden h-11 items-center rounded-xl bg-card px-4 text-[.9375rem] font-[600] shadow-(--lift-1) pointer-coarse:flex">Tap to explore</p>)}
         {board && one !== null && <Step key={one} small={narrow} board={board} i={one} pick={pick} />}
         {board && chosen.length > 1 && <p className="swap absolute bottom-3 left-3 rounded-2xl bg-card px-4 py-3 text-[.9375rem] font-[600] shadow-(--lift-1)">{whole(chosen.length)} steps chosen. Drag one to move them all.</p>}
-        <canvas ref={map} aria-hidden className={cn('absolute right-3 bottom-3 h-24 w-44 cursor-pointer touch-none rounded-2xl bg-card p-0 shadow-(--lift-1) wide:h-30 wide:w-56', one !== null && 'max-md:hidden')} />
+        <canvas ref={map} aria-hidden className={cn('absolute right-3 bottom-3 h-24 w-44 max-sm:h-18 max-sm:w-32 cursor-pointer touch-none rounded-2xl bg-card p-0 shadow-(--lift-1) wide:h-30 wide:w-56', one !== null && 'max-md:hidden')} />
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-2">

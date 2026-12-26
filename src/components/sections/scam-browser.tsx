@@ -15,7 +15,7 @@ type Props = { address: string; verdict: Verdict | null; phase: 'waiting' | 'sca
 export function Browser({ address, verdict, phase, onCheck, onLeave }: Props) {
   const [text, setText] = useState(address)
   return (
-    <div className="plate relative h-[23.75rem]">
+    <div className="plate relative h-[23.75rem] max-wide:h-[27rem]">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -23,17 +23,17 @@ export function Browser({ address, verdict, phase, onCheck, onLeave }: Props) {
         }}
         className="flex items-center gap-2 p-2"
       >
-        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg bg-(--chip) px-2.5 shadow-[inset_0_0_0_1px_var(--chip-line)] focus-within:shadow-[inset_0_0_0_1.5px_var(--ai)]">
+        <label className="flex h-9 min-w-0 flex-1 items-center gap-2 max-wide:h-11 rounded-lg bg-(--chip) px-2.5 shadow-[inset_0_0_0_1px_var(--chip-line)] focus-within:shadow-[inset_0_0_0_1.5px_var(--ai)]">
           {verdict?.level === 'safe' && phase === 'done' ? <Globe className="size-3.5 shrink-0 text-faint" aria-hidden /> : <LockOpen className="size-3.5 shrink-0 text-faint" aria-hidden />}
           <span className="sr-only">Address to check. It is never opened.</span>
           <input value={text} onChange={(e) => setText(e.target.value)} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} maxLength={200} className="min-w-0 flex-1 bg-transparent text-base font-[560] outline-none wide:text-[.84375rem]" />
         </label>
-        <button type="submit" aria-label="Check this address" className="grid size-9 shrink-0 place-items-center rounded-lg bg-(--ss) text-on transition-[scale] active:scale-90"><ArrowRight className="size-4" strokeWidth={2.4} /></button>
+        <button type="submit" aria-label="Check this address" className="grid size-9 shrink-0 max-wide:size-11 place-items-center rounded-lg bg-(--ss) text-on transition-[scale] active:scale-90"><ArrowRight className="size-4" strokeWidth={2.4} /></button>
       </form>
 
       {phase === 'left' ? <p className="swap mx-auto mt-16 max-w-48 text-center text-[.875rem] leading-5 text-muted-foreground">You left before typing anything. That's the idea. Try another address.</p> : <Page dim={phase === 'done'} />}
-      {phase === 'scan' && <div className="scan top-13" />}
-      <div aria-live="polite" className="absolute inset-x-2 top-13">{phase === 'done' && <Popup key={verdict?.host ?? 'none'} verdict={verdict} onCheck={onCheck} onLeave={onLeave} />}</div>
+      {phase === 'scan' && <div className="scan top-13 max-wide:top-15" />}
+      <div aria-live="polite" className="absolute inset-x-2 top-13 max-wide:top-15">{phase === 'done' && <Popup key={verdict?.host ?? 'none'} verdict={verdict} onCheck={onCheck} onLeave={onLeave} />}</div>
     </div>
   )
 }
@@ -67,8 +67,8 @@ function Popup({ verdict, onCheck, onLeave }: Pick<Props, 'verdict' | 'onCheck' 
       </div>
       {level !== 'safe' && (
         <div className="flex flex-wrap gap-1.5 px-3 pb-3">
-          <button type="button" onClick={onLeave} className="h-8 rounded-lg bg-(--stop) px-3 text-[.78125rem] font-[620] text-white transition-[scale] active:scale-95">Leave this page</button>
-          {brand && home && <button type="button" onClick={() => onCheck(home)} className="h-8 rounded-lg px-3 text-[.78125rem] font-[620] shadow-[inset_0_0_0_1px_var(--chip-line)] transition-[scale] active:scale-95">The real {brand}</button>}
+          <button type="button" onClick={onLeave} className="h-8 rounded-lg max-wide:h-11 max-wide:text-sm bg-(--stop) px-3 text-[.78125rem] font-[620] text-white transition-[scale] active:scale-95">Leave this page</button>
+          {brand && home && <button type="button" onClick={() => onCheck(home)} className="h-8 rounded-lg max-wide:h-11 max-wide:text-sm px-3 text-[.78125rem] font-[620] shadow-[inset_0_0_0_1px_var(--chip-line)] transition-[scale] active:scale-95">The real {brand}</button>}
         </div>
       )}
       {signs.length > 0 ? (
@@ -76,7 +76,7 @@ function Popup({ verdict, onCheck, onLeave }: Pick<Props, 'verdict' | 'onCheck' 
           <p className="font-[620]">Why this verdict?</p>
           <ul>
             {signs.map((s) => (
-              <li key={s.text} className="flex gap-2 py-1 text-muted-foreground"><span className="h-5 shrink-0 rounded-md bg-[color-mix(in_oklab,var(--hue)_12%,transparent)] px-1.5 text-[.6875rem] leading-5 font-[600] text-foreground">{s.kind}</span>{s.text}</li>
+              <li key={s.text} className="flex gap-2 py-1 text-muted-foreground"><span className="h-5 shrink-0 rounded-md bg-[color-mix(in_oklab,var(--hue)_12%,transparent)] px-1.5 text-xs leading-5 font-[600] text-foreground">{s.kind}</span>{s.text}</li>
             ))}
           </ul>
         </div>

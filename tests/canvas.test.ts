@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { columns, gather, stack, type Box, type Edge } from '@/lib/canvas/layout'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { columns, gather, learnToPlace, stack, type Box, type Edge } from '@/lib/canvas/layout'
 import { makeRoom, type Push } from '@/lib/canvas/room'
 import { feel, spring, step } from '@/lib/canvas/spring'
 import { corners, sideOf, trace, type Rect } from '@/lib/canvas/wire'
@@ -82,6 +82,7 @@ describe('making room', () => {
 })
 
 describe('layout', () => {
+  beforeAll(learnToPlace)
   const boxes: Box[] = [{ id: 'a', w: 200, h: 120 }, ...['b', 'c', 'd'].map((id) => ({ id, w: 220, h: 90 }))]
   const edges: Edge[] = [['a', 'b'], ['a', 'c'], ['a', 'd']]
 

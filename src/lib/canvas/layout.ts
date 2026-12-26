@@ -1,5 +1,9 @@
-import * as dagre from '@dagrejs/dagre'
 import type { Pt } from './wire'
+
+/** Only a wide screen has cards to place, so a phone never downloads the library that places them. */
+let dagre: typeof import('@dagrejs/dagre') | undefined
+export const canPlace = () => dagre !== undefined
+export const learnToPlace = async () => void (dagre ??= await import('@dagrejs/dagre'))
 
 export type Box = { id: string; w: number; h: number }
 export type Edge = readonly [from: string, to: string]
@@ -18,6 +22,7 @@ const ROOT = ' root'
 
 /** Dagre decides where every card goes: left to right, in columns. */
 export function columns(boxes: Box[], edges: readonly Edge[], f: Frame): Places {
+  if (!dagre) throw new Error('Wait for learnToPlace first')
   const has = new Set(boxes.map((b) => b.id))
   const inner = edges.filter(([a, b]) => has.has(a) && has.has(b))
   const g = new dagre.graphlib.Graph()

@@ -170,7 +170,6 @@ export function Hero({ ai }: { ai: boolean }) {
         t.locked = false
         return answer(next)
       }
-      setPicked(questions[0]!.q)
       await answer({ key: questions[0]!.q, ids: questions[0]!.ids, topic: 'my work', scroll: false })
     })()
     return () => {
@@ -200,7 +199,7 @@ export function Hero({ ai }: { ai: boolean }) {
     const f = facts[id]
     if (f.at !== root) return null
     return (
-      <Node key={slot(i)} id={slot(i)} from={f.at} label={`${f.title}. ${f.text}`} hue={hue[f.at]} className={root === 'joel' ? 'ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-58' : 'ml-11 w-[calc(100%-2.75rem)] wide:ml-0 wide:w-58'}>
+      <Node key={slot(i)} id={slot(i)} later from={f.at} label={`${f.title}. ${f.text}`} hue={hue[f.at]} className={root === 'joel' ? 'ml-5.5 w-[calc(100%-1.375rem)] wide:ml-0 wide:w-58' : 'ml-11 w-[calc(100%-2.75rem)] wide:ml-0 wide:w-58'}>
         <Card level={0} title={f.title} by={f.at === 'joel' ? '' : projects.find((p) => p.id === f.at)!.title} icon={factIcon[id]} hue={hue[f.at]}>
           <Note><Typed key={id} text={f.text} run={typing === id} /></Note>
         </Card>

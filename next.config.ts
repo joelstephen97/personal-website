@@ -18,6 +18,8 @@ const config: NextConfig = {
   env: { NEXT_PUBLIC_LIVE_URL: live },
   reactCompiler: true,
   poweredByHeader: false,
+  // The styles travel inside the page. A phone on a slow network shows the words about a second sooner.
+  experimental: { inlineCss: true },
   headers: async () => [{ source: '/(.*)', headers }],
   // AI assistants that ask for Markdown get the same page as plain text. Files, pictures and the API are left alone.
   rewrites: async () => ({

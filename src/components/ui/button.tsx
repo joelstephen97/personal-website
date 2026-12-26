@@ -11,7 +11,7 @@ export const button = cva(
         ghost: 'hover:bg-accent hover:text-accent-foreground',
         card: 'lift bg-card hover:bg-accent',
       },
-      size: { default: 'h-11 px-5', sm: 'h-9 px-3.5 text-[.875rem]', icon: 'size-11' },
+      size: { default: 'h-11 px-5', sm: 'h-9 px-3.5 text-[.875rem] max-wide:h-11', icon: 'size-11' },
     },
     defaultVariants: { variant: 'default', size: 'default' },
   },

@@ -60,7 +60,7 @@ export function AskBox({ busy, topic, picked, result, onAsk, onPick, onBack }: P
       <div className="card rounded-[1.25rem] p-2 shadow-none [--hue:var(--ai)]">
         <form onSubmit={submit} className="group/ask relative flex min-h-12 items-center gap-3 rounded-xl pr-1 pl-3 transition-colors focus-within:bg-well">
           <span className="grid size-6 shrink-0 place-items-center text-ai" aria-hidden><Orb state="searching" speed={busy ? 1 : 0.35} size={20} color={theme === 'dark' ? '#c9d8ff' : '#2f4fd0'} /></span>
-          <label className="relative flex min-w-0 flex-1 items-center">
+          <label className="relative flex min-w-0 flex-1 items-center self-stretch">
             <span className="sr-only">Ask me anything, or paste a job</span>
             {!text && <span key={hint} className="swap pointer-events-none absolute left-0 -right-11 truncate text-[.9375rem] font-[600] group-focus-within/ask:text-muted-foreground" aria-hidden>{hint}</span>}
             <textarea
@@ -69,12 +69,13 @@ export function AskBox({ busy, topic, picked, result, onAsk, onPick, onBack }: P
               className="field-sizing-content block max-h-24 min-h-6 w-full resize-none bg-transparent text-base leading-6 font-[560] outline-none wide:text-[.9375rem]"
             />
           </label>
-          <Button type="submit" size="icon" aria-label="Ask" disabled={!text.trim()} className={cn('size-9 rounded-[.625rem] bg-ai text-on transition-[opacity,scale] duration-300 ease-(--spring) hover:bg-ai/90', !text.trim() && 'scale-50 opacity-0 disabled:opacity-0')}><ArrowUp strokeWidth={2.4} /></Button>
+          <Button type="submit" size="icon" aria-label="Ask" disabled={!text.trim()} className={cn('size-9 rounded-[.625rem] max-wide:size-11 bg-ai text-on transition-[opacity,scale] duration-300 ease-(--spring) hover:bg-ai/90', !text.trim() && 'scale-50 opacity-0 disabled:opacity-0')}><ArrowUp strokeWidth={2.4} /></Button>
         </form>
         <div className="grid min-h-34 wide:min-h-31 *:col-start-1 *:row-start-1">
           {result ? <Found key="found" {...result} onBack={() => { onBack(); field.current?.focus() }} /> : (
             <ul key="questions" className="swap">
-              {questions.slice(0, 3).map(({ q, ids }) => (
+              {/* The first one is what the canvas opens with, so it isn't offered again. */}
+              {questions.slice(1, 4).map(({ q, ids }) => (
                 <li key={q}>
                   <button type="button" onClick={() => onPick(q, ids)} className="group relative flex h-11 w-full items-center justify-between wide:h-10 rounded-xl px-3 text-left text-[.90625rem] font-[540]">
                     {picked === q && <Glide id="picked" className="absolute inset-0 rounded-xl bg-ai/12" />}

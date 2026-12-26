@@ -18,7 +18,7 @@ const ways: { title: string; by: string; href: string; icon?: LucideIcon; work?:
 
 export function Pop({ i, children }: { i: number; children: ReactNode }) {
   const ref = useSeen<HTMLLIElement>(0.35)
-  return <li ref={ref} className="pop-in" style={{ '--d': `${i * 0.06}s` } as CSSProperties}>{children}</li>
+  return <li ref={ref} className="pop-in min-w-0" style={{ '--d': `${i * 0.06}s` } as CSSProperties}>{children}</li>
 }
 
 /** How to reach me. Every page ends with it, and "Contact" in the menu goes there. */

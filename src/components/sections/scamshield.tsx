@@ -83,7 +83,7 @@ export function ScamShield({ page: p }: { page: Page }) {
           <div className="mt-6">
             <p className="text-[.9375rem] font-[600]">Try it on an address</p>
             <div className="mt-2 flex flex-wrap gap-2">
-              {tries.map((t) => <button key={t} type="button" aria-pressed={address === t} onClick={() => void scan(t)} className="raise lift h-10 rounded-full bg-card px-4 text-[.875rem] font-[560] aria-pressed:shadow-[0_0_0_2px_var(--ss)]">{t}</button>)}
+              {tries.map((t) => <button key={t} type="button" aria-pressed={address === t} onClick={() => void scan(t)} className="raise lift h-11 rounded-full bg-card px-4 text-[.875rem] font-[560] aria-pressed:shadow-[0_0_0_2px_var(--ss)]">{t}</button>)}
             </div>
           </div>
         </div>
