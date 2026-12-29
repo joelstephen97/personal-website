@@ -13,7 +13,7 @@ net.createServer((browser) => {
   browser.pipe(server).pipe(browser)
   for (const end of pair) end.on('error', () => {}).on('close', () => { pair.forEach((s) => s.destroy()); pairs.delete(pair) })
   if (frozen) freeze(pair)
-}).listen(port)
+}).listen(port, '127.0.0.1')
 
 // Nothing is closed, so neither side is told. Bytes just stop arriving.
 const freeze = ([a, b]) => { a.unpipe(b).pause(); b.unpipe(a).pause() }

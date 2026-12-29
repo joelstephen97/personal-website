@@ -44,7 +44,7 @@ const slow = http.createServer(async (ask, answer) => {
   })
   ask.pipe(up)
 })
-await new Promise((r) => slow.listen(3299, r))
+await new Promise((r) => slow.listen(3299, '127.0.0.1', r))
 
 const browser = await puppeteer.launch({ channel: 'chrome', headless: true })
 
