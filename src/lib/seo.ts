@@ -13,7 +13,10 @@ export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.p
 export const metadataFor = (p: Page): Metadata => ({
   title: p.title,
   description: p.description,
-  alternates: { canonical: p.path, ...(p.path.startsWith('/writing') && { types: { 'application/atom+xml': [{ url: '/feed.xml', title: 'Articles by Joel Stephen' }] } }) },
+  alternates: {
+    canonical: p.path,
+    types: { 'text/markdown': [{ url: `${p.path}.md`, title: `${p.name}, as Markdown` }], ...(p.path.startsWith('/writing') && { 'application/atom+xml': [{ url: '/feed.xml', title: 'Articles by Joel Stephen' }] }) },
+  },
   openGraph: {
     type: p.kind === 'article' ? 'article' : 'website', url: p.path, siteName: site.name, locale: 'en_US', title: p.title, description: p.description,
     images: [{ url: picture(p), width: 1200, height: 630, alt: p.heading }],
@@ -58,13 +61,13 @@ const type = { about: 'AboutPage', hub: 'CollectionPage', article: 'Article', ap
 export function jsonLdFor(p: Page) {
   const at = url(p.path)
   const it = {
-    '@type': type[p.kind], '@id': `${at}#page`, url: at, name: p.heading, description: p.description, inLanguage: 'en', isPartOf: { '@id': website['@id'] },
+    '@type': p.path.startsWith('/writing/') ? 'BlogPosting' : type[p.kind], '@id': `${at}#page`, url: at, name: p.heading, description: p.description, inLanguage: 'en', isPartOf: { '@id': website['@id'] },
     image: url(picture(p)), datePublished: p.published ?? PUBLISHED, dateModified: p.updated, author: me, breadcrumb: { '@id': `${at}#trail` },
   }
   const more = {
     about: { mainEntity: me },
     hub: { mainEntity: { '@type': 'ItemList', itemListElement: entriesOf(p).filter((e) => e.to).map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.title, url: url(e.to!) })) } },
-    article: { headline: p.heading, publisher: me, mainEntityOfPage: at, about: p.root.title, keywords: [...new Set(p.blocks.flatMap((b) => b.tools ?? []))].join(', ') },
+    article: { headline: p.heading, publisher: me, mainEntityOfPage: at, about: p.root.title, keywords: [...new Set([...(p.path.startsWith('/writing/') ? p.root.by.split(', ') : []), ...p.blocks.flatMap((b) => b.tools ?? [])])].join(', ') },
     app: { mainEntity: { '@id': shield['@id'] } },
   }[p.kind]
   return {

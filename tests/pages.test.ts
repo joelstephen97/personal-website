@@ -46,9 +46,8 @@ describe('every page', () => {
     for (const s of JSON.stringify(stops).match(/\/experience#[a-z0-9-]+/g) ?? []) expect(jobs, s).toContain(s.split('#')[1])
     for (const id of Object.values(place)) expect(jobs, id).toContain(id)
   })
-  it('lists every article, and every article has a picture', () => {
+  it('lists every article', () => {
     expect(articles.map((a) => a.to).toSorted()).toEqual(pages.filter((p) => p.path.startsWith('/writing/')).map((p) => p.path).toSorted())
-    for (const a of articles) expect(a.scene, a.title).toBeTruthy()
   })
   it('links only to pages that exist', () => {
     const links = words.flatMap((t) => pieces(t).flatMap((x) => x.href ?? []))

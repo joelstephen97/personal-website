@@ -18,7 +18,7 @@ import { description, homeJsonLd, title } from '@/lib/seo'
 
 // Set here and not in the layout, or every other page would claim to be this one.
 export const metadata: Metadata = {
-  alternates: { canonical: '/' },
+  alternates: { canonical: '/', types: { 'text/markdown': [{ url: '/index.md', title: 'This page, as Markdown' }] } },
   openGraph: { type: 'profile', url: '/', siteName: site.name, locale: 'en_US', title, description, firstName: 'Joel', lastName: 'Stephen' },
   twitter: { card: 'summary_large_image', title, description },
 }

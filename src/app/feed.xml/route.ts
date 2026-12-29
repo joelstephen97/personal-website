@@ -12,7 +12,7 @@ const entry = (path: string) => {
     <title>${safe(p.heading)}</title>
     <link href="${url}"/>
     <id>${url}</id>
-    <published>${at(PUBLISHED)}</published>
+    <published>${at(p.published ?? PUBLISHED)}</published>
     <updated>${at(p.updated)}</updated>
     <summary>${safe(p.description)}</summary>
   </entry>`

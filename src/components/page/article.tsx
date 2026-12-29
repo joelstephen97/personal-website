@@ -12,6 +12,7 @@ import { Steps } from '@/components/site/steps'
 import { Turn } from '@/components/site/turn'
 import { Contents, type Item } from './contents'
 import { Chapter, Crumbs, Job, big, prose } from './parts'
+import { IndexList } from './index-list'
 import { Shelf } from './shelf'
 
 
@@ -39,7 +40,7 @@ export function Article({ page: p, top, after }: Props) {
               <>
                 <h1 className={big}>{p.heading}</h1>
                 <p className="mt-4 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
-                <Shelf of={list} className="mt-8 wide:mt-9" />
+                {p.path === '/writing' ? <IndexList of={list} className="mt-8 wide:mt-10" /> : <Shelf of={list} className="mt-8 wide:mt-9" />}
               </>
             ) : <Whole page={p} top={top} after={after} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
             <Steps at={p.path} />

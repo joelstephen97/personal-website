@@ -1,3 +1,4 @@
+import { essays } from './articles'
 import { parts } from './skills'
 import { site } from './site'
 import { hueOf, nameOf, type Path } from './tree'
@@ -48,8 +49,9 @@ export type Page = {
 export const PUBLISHED = '2026-12-19'
 
 const written: Omit<Page, 'name' | 'hue'>[] = [
+  ...essays,
   {
-    path: '/experience', kind: 'about', updated: '2026-12-26',
+    path: '/experience', kind: 'about', updated: '2026-12-29',
     title: 'Experience | Joel Stephen, Frontend Engineer',
     description: 'The career of Joel Stephen, frontend engineer at Opus in Abu Dhabi: React, Vue and Python, shared canvases and AI products, in production since 2019.',
     heading: 'My experience as a frontend engineer',
@@ -111,11 +113,12 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
             points: [
               'I reviewed 730 pull requests by other people, and opened the 67 merges that moved finished work between release lines.',
               'I set up the code review practice, the quality standards and the CI/CD pipeline that runs the test bench.',
+              'I led the multi-zone setup for the third version of Opus: several Next.js apps behind one address, with smaller builds and their own releases.',
               'I built role-based access for the enterprise app, and an internal kit for settings and feature flags across services.',
               'I mentor junior and mid-level engineers, and coached the frontend team on Claude Code, Cursor and Codex.',
               'I join discovery calls and technical demos with sales, turn feedback into product changes, and write docs.',
             ],
-            tools: ['CI/CD', 'Next.js', 'Zustand'],
+            more: { to: '/writing/nextjs-multi-zones', text: 'What multi-zones really cost' }, tools: ['CI/CD', 'Next.js', 'Multi-Zones', 'Zustand'],
           },
         ],
       },
@@ -205,7 +208,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     ],
   },
   {
-    path: '/work/process-discovery', kind: 'article', updated: '2026-12-26',
+    path: '/work/process-discovery', kind: 'article', updated: '2026-12-29',
     title: 'Process Discovery: AI process mapping | Joel Stephen',
     description: 'How Process Discovery at Opus maps the way a company works, with an AI chat beside a multiplayer canvas. Led from prototype to production by Joel Stephen.',
     heading: 'Process Discovery, an AI canvas for mapping how a company works',
@@ -222,7 +225,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       { title: 'What it does', text: ["Automating a process starts with knowing what the process is. Process Discovery puts an AI chat next to a shared canvas, and people use the two together to map how their company's work gets done.", "The map isn't a picture that gets filed away. It feeds Opus workflow generation, so what people draw becomes the starting point for a workflow that runs."] },
       { title: 'My part in it', text: ['I lead the engineering. I took Process Discovery from a prototype to a product that runs in production, and the team won the Opus Impact Award 2026 for it. I work on both sides of it: the Next.js and React front end, and the Python services behind it.'], award: true },
       { title: 'Many people, one map', text: ['Several people can edit the same map at the same time. The hard part is two people changing the same thing at the same moment, because both changes have to survive or one has to win for a good reason.', 'The first version in production used Yjs, an open-source library built on CRDTs, which are data structures that merge edits without locking anyone out. Later we moved to an engine of our own, where a server puts every edit in order. I built the web app side of that change, and worked on the services with other engineers.', 'Version history sits on top, so a team can see what changed and go back.'], tools: ['Yjs', 'CRDT', 'WebSockets'] },
-      { title: 'What happens to one edit', text: ['You rename a step. Your browser shows the new name at once and sends a small event. The server gives the event its place in the order, applies it, stores it, and confirms it to everyone who has the map open. If it is refused, only that edit rolls back, and only on your screen.', 'The AI agent goes through the same door. It never writes to the map directly. Its edits are checked, ordered and sent out like anybody else\'s.', 'Undo belongs to a person. It reverses your own last change and leaves everyone else\'s alone. And two people who open the same step at the same moment cannot both get it, because the server owns the lock.'], tools: ['WebSockets', 'Python', 'Optimistic updates'] },
+      { title: 'What happens to one edit', text: ['You rename a step. Your browser shows the new name at once and sends a small event. The server gives the event its place in the order, applies it, stores it, and confirms it to everyone who has the map open. If it is refused, only that edit rolls back, and only on your screen.', 'The AI agent goes through the same door. It never writes to the map directly. Its edits are checked, ordered and sent out like anybody else\'s.', 'Undo belongs to a person. It reverses your own last change and leaves everyone else\'s alone. And two people who open the same step at the same moment cannot both get it, because the server owns the lock.', 'I wrote about three parts of this: [who owns undo](/writing/who-owns-undo), [a connection that looked open](/writing/dead-websocket), and [one rename that rendered 2,000 cards](/writing/one-rename).'], tools: ['WebSockets', 'Python', 'Optimistic updates'] },
       { title: 'AI that runs in production', text: ['The AI pipelines run inside the production service, on Anthropic and OpenAI models, and adapt to the situation. ElevenLabs text-to-speech runs there too.'], tools: ['Anthropic', 'OpenAI', 'ElevenLabs'] },
       { title: 'Five designs for an AI that edits a map', text: ['An AI that edits a shared map has to do two things: make the change, and tell the truth about it. In about a month, the design went through five versions.', 'The first one came with the app I moved into the product. It asked the model for a list of operations. Some came back in the wrong shape and were dropped without a word, so the chat said "done" and the map had not changed. The next three added a reviewer, compared whole maps, and had code expand short intents.', 'The fifth replaced all of it with an agent that calls small tools. After each call it sees the new state of the map, and a tool that cannot act says why.', 'What I took from it: when a model keeps missing a rule, move the rule from the prompt into code. And never tell it that something worked when it did not.'], tools: ['Tool-calling agents', 'Structured outputs', 'Evaluation'] },
       { title: 'Faster turns, and half a step back', text: ['In my test, almost all the time in a turn went to model calls waiting for each other. The model often left out one small field, and the whole reply was refused. I worked that field out from the rest of the data, and stopped asking again.', 'I also put the current map straight into the prompt, which made the test much faster again. But that copy was sometimes older than the last click, so the agent could repeat an edit. I took that half out and kept the first.'], table: { name: 'Agent turns before and after', head: ['Six turns', 'Before', 'After'], rows: [['Average turn', '28.8 s', '18.5 s'], ['Model calls in each turn', '5.2', '3.5'], ['Turns with a refused suggestion', '6 of 6', '0 of 6']], note: 'The same conversation before and after, with a real model and a local service. A test, not customer data.' } },
@@ -260,7 +263,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'factory',
   },
   {
-    path: '/work/canvases', kind: 'article', updated: '2026-12-26',
+    path: '/work/canvases', kind: 'article', updated: '2026-12-29',
     title: 'Fast workflow and document canvases | Joel Stephen',
     description: 'How Joel Stephen keeps large workflow canvases fast: virtualization, level of detail, staged loading, GPU transforms, frame batching and layout in a web worker.',
     heading: 'Workflow and document canvases that stay fast when they are full',
@@ -276,7 +279,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     blocks: [
       { title: 'The workflow canvas', text: ['This is where Opus workflows get built, as a graph of connected steps. I proposed starting from an existing open-source project instead of an empty page, then led its rewrite in TypeScript and Vue, with undo and redo.', 'I designed its preview mode, so people can see which step runs, which one waits and which one failed. I rewrote how steps pass data to each other, and added checks that stop a broken workflow before it runs.', 'One bug from it I still think about: the builder said an input was missing when somebody had set it to `false`. The code asked whether there was a value, and to JavaScript `false` looks like nothing.'], tools: ['TypeScript', 'Vue'] },
       { title: 'The document canvas', text: ['People write and edit the same document together, live, the way they would in Google Docs. A document and a graph look different, but they share the same problem: many people, one thing, and nobody should have to wait for anybody else.', 'I built the front end: the pages, the tables that split across them, and the live editing on top of ProseMirror.'], tools: ['React', 'Tiptap', 'ProseMirror', 'WebSockets'] },
-      { title: 'Two thousand cards for one rename', text: ['On a newer process canvas, somebody renames a step. On a test map of 2,000 steps, all 2,000 cards rendered again to show it, and that cost twelve seconds of work in a slowed browser.', 'The fix was to give React nothing new to look at: the same objects, the same callbacks, one changed card. Only the cards in view are mounted, and edits that arrive in the same frame are applied together.'], table: { name: 'Canvas speed before and after', head: ['On a test map', 'Before', 'After'], rows: [['Somebody else renames a step, 2,000 steps', '12.1 s', '0.6 s'], ['Cards rendered for that rename', '2,000', '1'], ['Drag a step for 10 frames, 179 steps', '15.3 s', '1.9 s'], ['Open 5,000 steps, development build', '123 s', '12.7 s']], note: 'Made-up maps on one laptop. The rename and the drag are main-thread time, with the processor slowed four times. Test results, not customer data.' }, after: ['It was not a straight line. The first round made panning slower, and the second fixed that. In the fourth I drew far-away steps as plain blocks. It was faster, but people could no longer use those steps, so I took it out.'], tools: ['React', 'React Flow', 'Playwright'] },
+      { title: 'Two thousand cards for one rename', text: ['On a newer process canvas, somebody renames a step. On a test map of 2,000 steps, all 2,000 cards rendered again to show it, and that cost twelve seconds of work in a slowed browser.', 'The fix was to give React nothing new to look at: the same objects, the same callbacks, one changed card. Only the cards in view are mounted, and edits that arrive in the same frame are applied together.'], table: { name: 'Canvas speed before and after', head: ['On a test map', 'Before', 'After'], rows: [['Somebody else renames a step, 2,000 steps', '12.1 s', '0.6 s'], ['Cards rendered for that rename', '2,000', '1'], ['Drag a step for 10 frames, 179 steps', '15.3 s', '1.9 s'], ['Open 5,000 steps, development build', '123 s', '12.7 s']], note: 'Made-up maps on one laptop. The rename and the drag are main-thread time, with the processor slowed four times. Test results, not customer data.' }, after: ['It was not a straight line. The first round made panning slower, and the second fixed that. In the fourth I drew far-away steps as plain blocks. It was faster, but people could no longer use those steps, so I took it out. [The whole story of that rename](/writing/one-rename) has the code.'], tools: ['React', 'React Flow', 'Playwright'] },
       { title: 'The connection that looked open', text: ['After a laptop sleeps, a connection can look open for minutes and deliver nothing. People kept editing, the map showed their edits, and a later refresh took them away.', 'To make it happen on demand, I put a proxy between the browser and the server and froze it. Now the browser expects an answer to every edit. After 20 seconds of silence it opens a new connection and sends the edits again.'], tools: ['WebSockets'] },
       { title: 'Draw only what is on screen', text: ['A large graph is mostly out of view, so drawing all of it is wasted work. With virtualization, only the nodes inside the viewport are drawn, and the rest are added as they come into view.', 'Zoomed out, everything is in view again, so virtualization stops helping. That is where level of detail takes over: each node gets simpler as it gets smaller, because nobody can read a form field that is four pixels tall.'], tools: ['Virtualization', 'Level of detail'] },
       { title: 'Load in stages', text: ['The structure comes first, so people see the shape of their workflow and can start moving around it. Heavy content fills in afterwards. The wait is easier when there is something to do.'], tools: ['Progressive loading'] },
@@ -419,14 +422,18 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'scam',
   },
   {
-    path: '/writing', kind: 'hub', updated: '2026-12-26',
-    title: 'Writing on canvases and live pages | Joel Stephen',
-    description: 'Articles by Joel Stephen on building fast canvases and live, shared pages with React and TypeScript, with real code and measured numbers from this website.',
-    heading: 'What I learned while building',
+    path: '/writing', kind: 'hub', updated: '2026-12-29',
+    title: 'Writing on frontend engineering | Joel Stephen',
+    description: 'Articles by Joel Stephen on frontend engineering: Next.js Multi-Zones, React performance, WebSockets and shared editing, with code and measured numbers.',
+    heading: 'Writing on frontend engineering',
     share: ['What I learned', 'while building'],
-    lead: 'Short articles on canvases and live pages. The code in them runs on this website, and the numbers come from my own tests.',
+    lead: 'Problems from my work on large frontends, and how I solved them. The numbers come from my own tests, and each article says how I measured them.',
     root: { title: 'Writing', by: 'Joel Stephen', text: 'Short articles with working code and measured numbers.', icon: 'pen' },
     cards: [
+      { title: 'Next.js Multi-Zones', by: 'Next.js, React', text: 'What the split costs, and how to hide it.', icon: 'layers' },
+      { title: 'One rename, 2,000 renders', by: 'React Flow', text: 'Give React nothing new to look at.', icon: 'gauge' },
+      { title: 'The WebSocket that looked open', by: 'WebSockets', text: 'Open and dead at the same time.', icon: 'plug' },
+      { title: 'Undo with other people', by: 'Shared editing', text: 'Whose change goes back?', icon: 'users' },
       { title: 'A fast React canvas', by: 'React, TypeScript', text: 'Keep React out of the motion.', icon: 'gauge' },
       { title: 'Live cursors', by: 'Cloudflare Workers', text: 'What it takes to show 1,000 visitors to each other.', icon: 'users' },
       { title: 'A canvas with 10,000 steps', by: 'Canvas 2D', text: 'What each trick is worth, measured.', icon: 'blocks' },
@@ -551,5 +558,5 @@ export const articles: Entry[] = pages.filter((p) => p.path.startsWith('/writing
   .map((p) => ({ title: p.name, by: p.root.by, text: p.teaser ?? p.lead, scene: p.scene, hue: p.hue, to: p.path, date: p.updated, minutes: minutes(p) }))
 export const entriesOf = (p: Page) => (p.path === '/writing' ? articles : (p.entries ?? []))
 /** Every address worth indexing, with the day its words last changed. */
-export const HOME_UPDATED = '2026-12-26'
+export const HOME_UPDATED = '2026-12-29'
 export const addresses = [{ path: '', updated: HOME_UPDATED }, ...pages.map((p) => ({ path: p.path, updated: p.updated }))]

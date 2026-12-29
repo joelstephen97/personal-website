@@ -1,4 +1,4 @@
-import { addresses, entriesOf, page, pages, type Block, type Page, type Part } from '@/content/pages'
+import { addresses, entriesOf, page, pages, PUBLISHED, type Block, type Page, type Part } from '@/content/pages'
 import { parts } from '@/content/skills'
 import { site } from '@/content/site'
 import { more } from '@/content/work'
@@ -20,6 +20,8 @@ const intro = `# ${site.name}\n\n> ${site.role} in ${site.city}. ${site.intro}`
 const skills = `## Skills\n\n${list(parts.map((p) => `${p.title}: ${p.tools.join(', ')}`))}`
 const others = `## More\n\n${list(more.map((m) => `${m.title} (${m.by}): ${m.text}`))}`
 export const listed = list([`[${site.name}](${site.url}): The home page, with the whole career on one canvas.`, ...pages.map((p) => `[${p.name}](${site.url}${p.path}): ${p.description}`)])
+/** The same list, leading to the Markdown. */
+export const listedMd = list([`[${site.name}](${site.url}/index.md): The home page, with the whole career on one canvas.`, ...pages.filter((p) => !p.path.startsWith('/writing/')).map((p) => `[${p.name}](${site.url}${p.path}.md): ${p.description}`)])
 export const links = list([
   `[CV, as a PDF](${site.url}${site.cv})`, `[GitHub, own projects](${site.github})`, `[GitHub, work at Opus](${site.work})`, `[LinkedIn](${site.linkedin})`,
   `[ScamShield on the Chrome Web Store](${site.store})`, `[Email](mailto:${site.email})`,
@@ -29,7 +31,7 @@ export const everything = () => full([intro, ...pages.filter((p) => p.kind !== '
 
 const home = () => [intro, 'Opus was formerly called AppliedAI.', `## Pages\n\n${listed}`, skills, others, `## Links\n\n${links}`]
 const inner = (p: Page) => [
-  `# ${p.heading}`, `${site.url}${p.path}`, ...body(p),
+  `# ${p.heading}`, `${site.url}${p.path}`, ...(p.path.startsWith('/writing/') ? [`By ${site.name}. Published ${p.published ?? PUBLISHED}, updated ${p.updated}.`] : []), ...body(p),
   ...entriesOf(p).map((e) => `## ${e.to ? `[${e.title}](${e.to})` : e.title}${note(e.by)}\n\n${e.text}`),
   `---\n\nBy [${site.name}](${site.url}), ${site.role} in ${site.city}. All pages: ${site.url}/llms.txt`,
 ]

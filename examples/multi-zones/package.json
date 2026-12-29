@@ -1,0 +1,23 @@
+{
+  "name": "multi-zones-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "next build web && next build docs",
+    "start:web": "next start web --port 3200",
+    "start:docs": "next start docs --port 3201",
+    "measure": "node measure.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "puppeteer-core": "^24.0.0",
+    "typescript": "5.9.3"
+  }
+}
