@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next'
+import { site } from './src/content/site'
 import { policy } from './src/lib/policy'
 
 // Not a secret. The live server only accepts the real site, so other builds stay solo unless told otherwise.
@@ -13,6 +14,24 @@ const headers = [
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
 ]
+
+// Old pages go to the page that covers the same thing. The old tools have no match, so they are an honest 404.
+const moved = [
+  ['/about', '/experience'],
+  ['/work/opus', '/work'],
+  ['/work/workflow-canvas', '/work/canvases'],
+  ['/work/flower-meister', '/work/flower-trade-app'],
+  ['/work/scamshield', '/scamshield'],
+  ['/project', '/work'],
+  ['/contact', '/#contact'],
+  ['/cv', '/Joel-Stephen-CV.pdf'],
+  ['/resume', '/Joel-Stephen-CV.pdf'],
+  ['/joel-stephen-resume.pdf', '/Joel-Stephen-CV.pdf'],
+] as const
+// What the old address still answers itself: pages that were open during the move, the worker that removes the old site's worker,
+// and the files that prove to Google and Bing that the old address is mine.
+const old = [{ type: 'host' as const, value: site.before.replaceAll('.', '\\.') }]
+const stay = ['_next/', 'api/', 'sw\\.js$', 'google251fc11ffa82487e\\.html$', 'a61b9e4558a78766c41121d455850959\\.txt$']
 
 const config: NextConfig = {
   env: { NEXT_PUBLIC_LIVE_URL: live },
@@ -30,18 +49,11 @@ const config: NextConfig = {
     ],
     afterFiles: [], fallback: [],
   }),
-  // Old addresses go to the page that covers the same thing. The old tools have no match, so they are an honest 404.
   redirects: async () => [
-    { source: '/about', destination: '/experience', permanent: true },
-    { source: '/work/opus', destination: '/work', permanent: true },
-    { source: '/work/workflow-canvas', destination: '/work/canvases', permanent: true },
-    { source: '/work/flower-meister', destination: '/work/flower-trade-app', permanent: true },
-    { source: '/work/scamshield', destination: '/scamshield', permanent: true },
-    { source: '/project', destination: '/work', permanent: true },
-    { source: '/contact', destination: '/#contact', permanent: true },
-    { source: '/cv', destination: '/Joel-Stephen-CV.pdf', permanent: true },
-    { source: '/resume', destination: '/Joel-Stephen-CV.pdf', permanent: true },
-    { source: '/joel-stephen-resume.pdf', destination: '/Joel-Stephen-CV.pdf', permanent: true },
+    // One step from an old address to the right page here, never two.
+    ...moved.map(([source, to]) => ({ source, has: old, destination: site.url + to, permanent: true })),
+    { source: `/:path((?!${stay.join('|')}).*)`, has: old, destination: `${site.url}/:path`, permanent: true },
+    ...moved.map(([source, destination]) => ({ source, destination, permanent: true })),
   ],
 }
 
