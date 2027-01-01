@@ -6,5 +6,5 @@
   "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }, { "name": "LOBBY", "class_name": "Lobby" }, { "name": "TALLY", "class_name": "Tally" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Lobby"] }, { "tag": "v3", "new_sqlite_classes": ["Tally"] }],
   // Only pages on these addresses may connect. Separate more with commas.
-  "vars": { "ORIGINS": "https://joelstephen.vercel.app" }
+  "vars": { "ORIGINS": "https://joelstephen.dev,https://joelstephen.vercel.app" }
 }
