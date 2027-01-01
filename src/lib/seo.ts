@@ -33,7 +33,7 @@ const me = { '@id': `${site.url}/#me` }
 const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, alternateName: 'joelstephen.dev', inLanguage: 'en', author: me, publisher: me }
 /** Spelled out on every page, so each one says by itself who it is about. */
 const person = {
-  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Software engineer at Opus (formerly AppliedAI) in Abu Dhabi',
+  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Frontend and software engineer at Opus (formerly AppliedAI) in Abu Dhabi, United Arab Emirates',
   url: site.url, email: `mailto:${site.email}`, description,
   jobTitle: 'Member of Technical Staff', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
   hasOccupation: { '@type': 'Occupation', name: 'Frontend Engineer', occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills: 'React, Next.js, Vue, TypeScript, Python, workflow canvases, real-time collaboration' },

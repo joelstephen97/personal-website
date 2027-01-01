@@ -58,7 +58,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     description: 'The career of Joel Stephen, frontend engineer at Opus in Abu Dhabi: React, Vue and Python, shared canvases and AI products, in production since 2019.',
     heading: 'My experience as a frontend engineer',
     share: ['My experience', 'as a frontend', 'engineer'],
-    lead: "I'm Joel Stephen, a frontend engineer in Abu Dhabi and a Member of Technical Staff at Opus. I've shipped production software since 2019, across five roles.",
+    lead: "I'm Joel Stephen, a frontend engineer in Abu Dhabi, UAE, and a Member of Technical Staff at Opus. I've shipped production software since 2019, across five roles.",
     root: { title: 'Joel Stephen', by: 'Member of Technical Staff', text: 'React and Vue in front, Python services behind, and AI pipelines in between.', icon: 'work' },
     cards: [
       { title: 'Opus', by: 'Jun 2025 to now', text: 'I lead Process Discovery and Software Factory.', icon: 'work', to: 'opus' },
@@ -531,12 +531,12 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
     teaser: 'One canvas element, thousands of steps, and a switch on each trick that keeps it fast. What each one is worth, measured.',
   },
   {
-    path: '/abu-dhabi', kind: 'about', updated: '2026-12-19',
+    path: '/abu-dhabi', kind: 'about', updated: '2027-01-01',
     title: 'Joel Stephen, frontend engineer in Abu Dhabi: the map',
-    description: 'Where Joel Stephen lives and works, on a globe you can turn: Abu Dhabi and Dubai, with every job and the degree placed on the map. Local time included.',
+    description: 'Where Joel Stephen lives and works in the United Arab Emirates: a globe you can turn, with every job and the degree in Abu Dhabi and Dubai on the map.',
     heading: 'Joel Stephen in Abu Dhabi',
     share: ['Abu Dhabi,', 'from space'],
-    lead: 'I live in Abu Dhabi and work at Opus. My degree and my first four roles were in Dubai, just up the coast.',
+    lead: 'I live in Abu Dhabi, in the United Arab Emirates, and work at Opus. My degree and my first four roles were in Dubai, just up the coast.',
     root: { title: 'Abu Dhabi', by: 'Where I live and work', text: 'A globe made of dots, and my career on the map.', icon: 'pin' },
     cards: [
       { title: 'Opus', by: 'Abu Dhabi, Jun 2025 to now', text: 'Member of Technical Staff.', icon: 'work' },
