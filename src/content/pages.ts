@@ -443,7 +443,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     blocks: [],
   },
   {
-    path: '/writing/fast-react-canvas', kind: 'article', updated: '2026-12-19',
+    path: '/writing/fast-react-canvas', kind: 'article', updated: '2027-01-01',
     title: 'How to make a React canvas fast | Joel Stephen',
     description: 'Keep React out of the motion: one class that moves the cards, one animation loop that stops, and reads before writes. With code from a live website.',
     heading: 'How to make a React canvas fast: keep React out of the motion',
@@ -477,7 +477,7 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
     teaser: 'Dragging a card should not make React render anything. How the canvases on this site split the work between React and a plain TypeScript class.',
   },
   {
-    path: '/writing/live-cursors', kind: 'article', updated: '2026-12-19',
+    path: '/writing/live-cursors', kind: 'article', updated: '2027-01-01',
     title: 'Live cursors for 1,000 visitors | Joel Stephen',
     description: 'How this website shows live cursors to a crowd with Cloudflare Workers and Durable Objects: small groups, bundled messages, and test results for 1,000 visitors.',
     heading: 'Live cursors for 1,000 visitors on Cloudflare Workers',
