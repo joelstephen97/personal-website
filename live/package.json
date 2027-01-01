@@ -8,10 +8,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": { "obscenity": "^0.4.5" },
-  "pnpm": { "onlyBuiltDependencies": ["esbuild", "workerd"] },
+  "pnpm": { "onlyBuiltDependencies": ["esbuild", "workerd"], "overrides": { "ws": "^8.23.4", "sharp": "^0.35.5" } },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261004.1",
     "typescript": "7.1.2",
-    "wrangler": "4.147.0"
+    "wrangler": "4.177.0"
   }
 }
