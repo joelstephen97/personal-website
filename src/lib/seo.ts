@@ -39,9 +39,8 @@ const person = {
   url: site.url, email: `mailto:${site.email}`, description: 'Joel Stephen is a software engineer and AI engineer at Opus in Abu Dhabi, UAE, who builds React front ends, Python services and AI pipelines.',
   jobTitle: 'Member of Technical Staff', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
   hasOccupation: [
-    ['Software Engineer', 'TypeScript, Python, FastAPI, PostgreSQL, Kafka, WebSockets'],
+    ['Software Engineer', 'TypeScript, React, Next.js, Vue, Python, FastAPI, PostgreSQL, Kafka, WebSockets, real-time collaboration'],
     ['AI Engineer', 'LLM pipelines, agents, RAG, evaluation, Anthropic and OpenAI models'],
-    ['Frontend Engineer', 'React, Next.js, Vue, TypeScript, workflow canvases, real-time collaboration'],
   ].map(([name, skills]) => ({ '@type': 'Occupation', name, occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills })),
   address: { '@type': 'PostalAddress', addressLocality: 'Abu Dhabi', addressCountry: 'AE' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'BITS Pilani Dubai Campus' },
