@@ -55,10 +55,10 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
   {
     path: '/experience', kind: 'about', updated: '2027-01-01',
     title: 'Experience | Joel Stephen, Frontend Engineer',
-    description: 'The career of Joel Stephen, frontend engineer at Opus in Abu Dhabi: React, Vue and Python, shared canvases and AI products, in production since 2019.',
+    description: 'The career of Joel Stephen, frontend engineer and AI engineer at Opus in Abu Dhabi, UAE: React, Vue, Python and AI products in production since 2019.',
     heading: 'My experience as a frontend engineer',
     share: ['My experience', 'as a frontend', 'engineer'],
-    lead: "I'm Joel Stephen, a frontend engineer in Abu Dhabi, UAE, and a Member of Technical Staff at Opus. I've shipped production software since 2019, across five roles.",
+    lead: "I'm Joel Stephen, a software, frontend and AI engineer in Abu Dhabi, UAE, and a Member of Technical Staff at Opus. I've shipped production software since 2019, across five roles.",
     root: { title: 'Joel Stephen', by: 'Member of Technical Staff', text: 'React and Vue in front, Python services behind, and AI pipelines in between.', icon: 'work' },
     cards: [
       { title: 'Opus', by: 'Jun 2025 to now', text: 'I lead Process Discovery and Software Factory.', icon: 'work', to: 'opus' },

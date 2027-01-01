@@ -6,7 +6,7 @@ import { nameOf, way } from '@/content/tree'
 import { moment } from './day'
 
 export const title = `${site.name} | Frontend Engineer, Abu Dhabi`
-export const description = 'Joel Stephen is a software and frontend engineer in Abu Dhabi, on the technical staff at Opus. I build canvases for workflows, docs and AI, in React and Python.'
+export const description = 'Joel Stephen is a software engineer, frontend engineer and AI engineer at Opus in Abu Dhabi, UAE. I build canvases for workflows, docs and AI.'
 export const url = (path: string) => (path === '/' ? site.url : `${site.url}${path}`)
 export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.path.split('/').at(-1)}`}.png`
 /** Google asks for an article's picture in three shapes, and picks the one that fits. The height is for a width of 1,200. */
@@ -33,10 +33,14 @@ const me = { '@id': `${site.url}/#me` }
 const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, alternateName: 'joelstephen.dev', inLanguage: 'en', author: me, publisher: me }
 /** Spelled out on every page, so each one says by itself who it is about. */
 const person = {
-  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Frontend and software engineer at Opus (formerly AppliedAI) in Abu Dhabi, United Arab Emirates',
+  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Software, frontend and AI engineer at Opus (formerly AppliedAI) in Abu Dhabi, United Arab Emirates',
   url: site.url, email: `mailto:${site.email}`, description,
   jobTitle: 'Member of Technical Staff', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
-  hasOccupation: { '@type': 'Occupation', name: 'Frontend Engineer', occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills: 'React, Next.js, Vue, TypeScript, Python, workflow canvases, real-time collaboration' },
+  hasOccupation: [
+    ['Frontend Engineer', 'React, Next.js, Vue, TypeScript, workflow canvases, real-time collaboration'],
+    ['Software Engineer', 'TypeScript, Python, FastAPI, PostgreSQL, Kafka, WebSockets'],
+    ['AI Engineer', 'LLM pipelines, agents, RAG, evaluation, Anthropic and OpenAI models'],
+  ].map(([name, skills]) => ({ '@type': 'Occupation', name, occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills })),
   address: { '@type': 'PostalAddress', addressLocality: 'Abu Dhabi', addressCountry: 'AE' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'BITS Pilani Dubai Campus' },
   award: 'Opus Impact Award 2026',
