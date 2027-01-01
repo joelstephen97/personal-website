@@ -133,7 +133,7 @@ describe('the home page', () => {
   it('fits a search result and says who, what and where', () => {
     expect(title.length).toBeLessThanOrEqual(60)
     expect(description.length).toBeLessThanOrEqual(160)
-    for (const t of [title, description]) for (const w of ['joel stephen', 'frontend engineer', 'abu dhabi']) expect(t.toLowerCase()).toContain(w)
+    for (const t of [title, description]) for (const w of ['joel stephen', 'software', 'ai engineer', 'abu dhabi']) expect(t.toLowerCase()).toContain(w)
   })
 })
 

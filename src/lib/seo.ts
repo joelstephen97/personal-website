@@ -5,9 +5,9 @@ import { site } from '@/content/site'
 import { nameOf, way } from '@/content/tree'
 import { moment } from './day'
 
-export const title = `${site.name} | Frontend Engineer, Abu Dhabi`
+export const title = `${site.name} | Software and AI Engineer, Abu Dhabi`
 /** Google cuts long ones, so what I do and where comes first. */
-export const description = "I'm Joel Stephen, a software, AI and frontend engineer at Opus in Abu Dhabi, UAE. I build canvases where people and AI work together."
+export const description = "I'm Joel Stephen, a software engineer and AI engineer at Opus in Abu Dhabi, UAE. I build canvases where people and AI work on the same thing."
 export const url = (path: string) => (path === '/' ? site.url : `${site.url}${path}`)
 export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.path.split('/').at(-1)}`}.png`
 /** Google asks for an article's picture in three shapes, and picks the one that fits. The height is for a width of 1,200. */
@@ -35,13 +35,13 @@ const me = { '@id': `${site.url}/#me` }
 const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, inLanguage: 'en', author: me, publisher: me }
 /** Spelled out on every page, so each one says by itself who it is about. */
 const person = {
-  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Software, frontend and AI engineer at Opus (formerly AppliedAI) in Abu Dhabi, United Arab Emirates. Studied at BITS Pilani Dubai Campus.',
-  url: site.url, email: `mailto:${site.email}`, description: 'Joel Stephen is a software engineer, frontend engineer and AI engineer at Opus in Abu Dhabi, UAE.',
+  '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Software engineer and AI engineer at Opus (formerly AppliedAI) in Abu Dhabi, United Arab Emirates. Studied at BITS Pilani Dubai Campus.',
+  url: site.url, email: `mailto:${site.email}`, description: 'Joel Stephen is a software engineer and AI engineer at Opus in Abu Dhabi, UAE, who builds React front ends, Python services and AI pipelines.',
   jobTitle: 'Member of Technical Staff', worksFor: { '@type': 'Organization', name: 'Opus', alternateName: 'AppliedAI' },
   hasOccupation: [
-    ['Frontend Engineer', 'React, Next.js, Vue, TypeScript, workflow canvases, real-time collaboration'],
     ['Software Engineer', 'TypeScript, Python, FastAPI, PostgreSQL, Kafka, WebSockets'],
     ['AI Engineer', 'LLM pipelines, agents, RAG, evaluation, Anthropic and OpenAI models'],
+    ['Frontend Engineer', 'React, Next.js, Vue, TypeScript, workflow canvases, real-time collaboration'],
   ].map(([name, skills]) => ({ '@type': 'Occupation', name, occupationLocation: { '@type': 'City', name: 'Abu Dhabi' }, skills })),
   address: { '@type': 'PostalAddress', addressLocality: 'Abu Dhabi', addressCountry: 'AE' },
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'BITS Pilani Dubai Campus' },

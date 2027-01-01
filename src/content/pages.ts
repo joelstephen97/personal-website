@@ -54,11 +54,11 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
   ...essays,
   {
     path: '/experience', kind: 'about', updated: '2027-01-01',
-    title: 'Experience | Joel Stephen, Frontend Engineer',
-    description: 'The career of Joel Stephen, frontend engineer and AI engineer at Opus in Abu Dhabi, UAE: React, Vue, Python and AI products in production since 2019.',
-    heading: 'My experience as a frontend engineer',
-    share: ['My experience', 'as a frontend', 'engineer'],
-    lead: "I'm Joel Stephen, a software, frontend and AI engineer in Abu Dhabi, UAE, and a Member of Technical Staff at Opus. I've shipped production software since 2019, across five roles.",
+    title: 'Experience | Joel Stephen, Software and AI Engineer',
+    description: 'The career of Joel Stephen, software engineer and AI engineer at Opus in Abu Dhabi, UAE: React, Vue, Python and AI products in production since 2019.',
+    heading: 'My experience as a software engineer',
+    share: ['My experience', 'as a software', 'engineer'],
+    lead: "I'm Joel Stephen, a software and AI engineer in Abu Dhabi, UAE, and a Member of Technical Staff at Opus. I've shipped production software since 2019, across five roles.",
     root: { title: 'Joel Stephen', by: 'Member of Technical Staff', text: 'React and Vue in front, Python services behind, and AI pipelines in between.', icon: 'work' },
     cards: [
       { title: 'Opus', by: 'Jun 2025 to now', text: 'I lead Process Discovery and Software Factory.', icon: 'work', to: 'opus' },
@@ -173,7 +173,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       },
     ],
     questions: [
-      { q: 'Who is Joel Stephen?', a: "I'm a frontend engineer in Abu Dhabi, and a Member of Technical Staff at Opus, formerly AppliedAI. I build canvases where people and AI work on the same thing at the same time." },
+      { q: 'Who is Joel Stephen?', a: "I'm a software and AI engineer in Abu Dhabi, and a Member of Technical Staff at Opus, formerly AppliedAI. I build canvases where people and AI work on the same thing at the same time." },
       { q: 'What do you specialise in?', a: 'Large interactive canvases: workflow editors, process maps and documents that several people edit at once, and that stay quick when they are full.' },
       { q: 'Do you work on the backend too?', a: 'Yes. I write the Python services behind my front ends, in FastAPI and Pydantic, on PostgreSQL, with Kafka and WebSockets between services.' },
       { q: 'Have you put AI into production?', a: 'Yes. Process Discovery runs AI pipelines on Anthropic and OpenAI models. I have also built agents with tool use, run retrieval (RAG), scored model output against test sets and fine-tuned models.' },
@@ -424,11 +424,11 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
   },
   {
     path: '/writing', kind: 'hub', updated: '2027-01-01',
-    title: 'Writing on frontend engineering | Joel Stephen',
-    description: 'Articles by Joel Stephen on frontend engineering: Next.js Multi-Zones, React performance, WebSockets and shared editing, with code and measured numbers.',
-    heading: 'Writing on frontend engineering',
+    title: 'Writing on software engineering | Joel Stephen',
+    description: 'Articles by Joel Stephen on software engineering: Next.js Multi-Zones, React performance, WebSockets and shared editing, with code and measured numbers.',
+    heading: 'Writing on software engineering',
     share: ['What I learned', 'while building'],
-    lead: 'Problems from my work on large frontends, and how I solved them. The numbers come from my own tests, and each article says how I measured them.',
+    lead: 'Problems from my work on large web apps, and how I solved them. The numbers come from my own tests, and each article says how I measured them.',
     root: { title: 'Writing', by: 'Joel Stephen', text: 'Short articles with working code and measured numbers.', icon: 'pen' },
     cards: [
       { title: 'Next.js Multi-Zones', by: 'Next.js, React', text: 'What the split costs, and how to hide it.', icon: 'layers' },
@@ -532,7 +532,7 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
   },
   {
     path: '/abu-dhabi', kind: 'about', updated: '2027-01-01',
-    title: 'Joel Stephen, frontend engineer in Abu Dhabi: the map',
+    title: 'Joel Stephen, software engineer in Abu Dhabi: the map',
     description: 'Where Joel Stephen lives and works in the United Arab Emirates: a globe you can turn, with every job and the degree in Abu Dhabi and Dubai on the map.',
     heading: 'Joel Stephen in Abu Dhabi',
     share: ['Abu Dhabi,', 'from space'],
