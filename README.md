@@ -1,6 +1,6 @@
-# joelstephen.vercel.app
+# joelstephen.dev
 
-My personal site: [joelstephen.vercel.app](https://joelstephen.vercel.app). The home page is one long canvas: cards you can pick up and throw, lines that follow, and an agent that answers questions by placing cards. Behind it, each piece of work has a page of its own.
+My personal site: [joelstephen.dev](https://joelstephen.dev). The home page is one long canvas: cards you can pick up and throw, lines that follow, and an agent that answers questions by placing cards. Behind it, each piece of work has a page of its own.
 
 ## Run it
 

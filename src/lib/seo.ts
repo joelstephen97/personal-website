@@ -23,7 +23,7 @@ export const metadataFor = (p: Page): Metadata => ({
 })
 
 const me = { '@id': `${site.url}/#me` }
-const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, alternateName: 'joelstephen.vercel.app', inLanguage: 'en', author: me, publisher: me }
+const website = { '@type': 'WebSite', '@id': `${site.url}/#site`, url: site.url, name: site.name, alternateName: 'joelstephen.dev', inLanguage: 'en', author: me, publisher: me }
 /** Spelled out on every page, so each one says by itself who it is about. */
 const person = {
   '@type': 'Person', '@id': me['@id'], name: site.name, alternateName: 'joelstephen97', givenName: 'Joel', familyName: 'Stephen', disambiguatingDescription: 'Software engineer at Opus (formerly AppliedAI) in Abu Dhabi',

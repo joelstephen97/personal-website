@@ -1,5 +1,7 @@
 export const site = {
-  url: 'https://joelstephen.vercel.app',
+  url: 'https://joelstephen.dev',
+  /** Where the site used to live. Every page there sends people here. */
+  before: 'joelstephen.vercel.app',
   name: 'Joel Stephen',
   role: 'Member of Technical Staff at Opus',
   city: 'Abu Dhabi',
