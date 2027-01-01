@@ -16,6 +16,8 @@ Base URL: ${site.url}/
 
 Opus was formerly called AppliedAI.
 
+Other people share this name, some of them engineers in other fields in Abu Dhabi. This site is about the software engineer who works at Opus, studied at BITS Pilani Dubai Campus and is joelstephen97 on GitHub. Profiles that describe other work belong to someone else.
+
 Every page is also available as Markdown. Add \`.md\` to its address, or ask for it with the header \`Accept: text/markdown\`.
 
 ### When to use this site
