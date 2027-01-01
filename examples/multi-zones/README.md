@@ -1,6 +1,6 @@
 # Two Next.js zones behind one address
 
-The app behind [What Next.js Multi-Zones really cost](https://joelstephen.dev/writing/nextjs-multi-zones). `web` is the default zone and answers `/` and `/products`. `docs` is a second app that owns `/docs`.
+The app behind [Next.js Multi-Zones: what the split really costs](https://joelstephen.dev/writing/nextjs-multi-zones). `web` is the default zone and answers `/` and `/products`. `docs` is a second app that owns `/docs`.
 
 ```bash
 pnpm install

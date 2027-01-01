@@ -1,11 +1,11 @@
 import { articles, page, PUBLISHED } from '@/content/pages'
 import { site } from '@/content/site'
+import { moment as at } from '@/lib/day'
 
 /** The articles as a feed, for anyone who reads with one. It is written when the site is built. */
 export const dynamic = 'force-static'
 
 const safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
-const at = (day: string) => `${day}T00:00:00Z`
 const entry = (path: string) => {
   const p = page(path)!, url = `${site.url}${path}`
   return `  <entry>

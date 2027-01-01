@@ -3,11 +3,15 @@ import { entriesOf, HOME_UPDATED, PUBLISHED, type Page } from '@/content/pages'
 import { tools } from '@/content/skills'
 import { site } from '@/content/site'
 import { nameOf, way } from '@/content/tree'
+import { moment } from './day'
 
 export const title = `${site.name} | Frontend Engineer, Abu Dhabi`
 export const description = 'Joel Stephen is a software and frontend engineer in Abu Dhabi, on the technical staff at Opus. I build canvases for workflows, docs and AI, in React and Python.'
 export const url = (path: string) => (path === '/' ? site.url : `${site.url}${path}`)
 export const picture = (p: Page) => `/og${p.path === '/work' ? '/work' : `/${p.path.split('/').at(-1)}`}.png`
+/** Google asks for an article's picture in three shapes, and picks the one that fits. The height is for a width of 1,200. */
+export const shapes = { '16x9': 675, '4x3': 900, '1x1': 1200 } as const
+export const pictures = (p: Page) => [picture(p), ...(p.path.startsWith('/writing/') ? Object.keys(shapes).map((s) => picture(p).replace('.png', `-${s}.png`)) : [])]
 
 /** Next replaces these objects whole instead of merging them, so each page gets a complete set, its own address included. */
 export const metadataFor = (p: Page): Metadata => ({
@@ -20,7 +24,7 @@ export const metadataFor = (p: Page): Metadata => ({
   openGraph: {
     type: p.kind === 'article' ? 'article' : 'website', url: p.path, siteName: site.name, locale: 'en_US', title: p.title, description: p.description,
     images: [{ url: picture(p), width: 1200, height: 630, alt: p.heading }],
-    ...(p.kind === 'article' && { publishedTime: p.published ?? PUBLISHED, modifiedTime: p.updated, authors: [site.url] }),
+    ...(p.kind === 'article' && { publishedTime: moment(p.published ?? PUBLISHED), modifiedTime: moment(p.updated), authors: [site.url] }),
   },
   twitter: { card: 'summary_large_image', title: p.title, description: p.description, images: [picture(p)] },
 })
@@ -50,7 +54,7 @@ export const homeJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     website, person, shield,
-    { '@type': 'ProfilePage', '@id': `${site.url}/#page`, url: site.url, name: title, description, inLanguage: 'en', isPartOf: { '@id': website['@id'] }, dateCreated: PUBLISHED, dateModified: HOME_UPDATED, mainEntity: me },
+    { '@type': 'ProfilePage', '@id': `${site.url}/#page`, url: site.url, name: title, description, inLanguage: 'en', isPartOf: { '@id': website['@id'] }, dateCreated: moment(PUBLISHED), dateModified: moment(HOME_UPDATED), mainEntity: me },
   ],
 }
 
@@ -60,14 +64,15 @@ export const trail = (p: Page) => way(p.path).map((path) => ({ name: path === '/
 const type = { about: 'AboutPage', hub: 'CollectionPage', article: 'Article', app: 'WebPage' } as const
 export function jsonLdFor(p: Page) {
   const at = url(p.path)
+  const keywords = [...new Set([...(p.path.startsWith('/writing/') ? p.root.by.split(', ') : []), ...p.blocks.flatMap((b) => b.tools ?? [])])].join(', ')
   const it = {
     '@type': p.path.startsWith('/writing/') ? 'BlogPosting' : type[p.kind], '@id': `${at}#page`, url: at, name: p.heading, description: p.description, inLanguage: 'en', isPartOf: { '@id': website['@id'] },
-    image: url(picture(p)), datePublished: p.published ?? PUBLISHED, dateModified: p.updated, author: me, breadcrumb: { '@id': `${at}#trail` },
+    image: pictures(p).map(url), datePublished: moment(p.published ?? PUBLISHED), dateModified: moment(p.updated), author: me, breadcrumb: { '@id': `${at}#trail` },
   }
   const more = {
     about: { mainEntity: me },
     hub: { mainEntity: { '@type': 'ItemList', itemListElement: entriesOf(p).filter((e) => e.to).map((e, i) => ({ '@type': 'ListItem', position: i + 1, name: e.title, url: url(e.to!) })) } },
-    article: { headline: p.heading, publisher: me, mainEntityOfPage: at, about: p.root.title, keywords: [...new Set([...(p.path.startsWith('/writing/') ? p.root.by.split(', ') : []), ...p.blocks.flatMap((b) => b.tools ?? [])])].join(', ') },
+    article: { headline: p.heading, publisher: me, mainEntityOfPage: at, about: p.root.title, ...(keywords && { keywords }) },
     app: { mainEntity: { '@id': shield['@id'] } },
   }[p.kind]
   return {

@@ -9,7 +9,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ slug?: str
     status: text ? 200 : 404,
     headers: {
       'content-type': 'text/markdown; charset=utf-8', vary: 'Accept', 'cache-control': 'public, max-age=0, must-revalidate',
-      ...(text && { link: `<${site.url}${path === '/' ? '' : path}>; rel="canonical"` }),
+      ...(text && { link: `<${site.url}${path === '/' ? '' : path}>; rel="canonical", </llms.txt>; rel="describedby"` }),
     },
   })
 }

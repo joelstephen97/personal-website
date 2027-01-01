@@ -1,8 +1,8 @@
 import { ViewTransition, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
-import { articles, entriesOf, idOf, type Page } from '@/content/pages'
+import { articles, entriesOf, idOf, PUBLISHED, type Page } from '@/content/pages'
 import { site } from '@/content/site'
-import { day } from '@/lib/day'
+import { day, moment } from '@/lib/day'
 import { trail } from '@/lib/seo'
 import { Picture } from '@/components/scenes/scenes'
 import { Dots } from '@/components/site/dots'
@@ -84,11 +84,12 @@ function Whole({ page: p, top, after, back }: Props & { back: { name: string; pa
 
 /** An article opens with its words. The picture is the one from the list, and it travels here from there. */
 function PostTop({ page: p }: { page: Page }) {
+  const first = p.published ?? PUBLISHED
   return (
     <header className="wide:grid wide:grid-cols-[minmax(0,1fr)_27rem] wide:items-center wide:gap-16 wide:pt-4">
       <div>
         <h1 className="wdth mt-2 text-[2.375rem] leading-[1.04] font-[660] tracking-[-.036em] text-balance wide:text-[3.25rem]">{p.heading}</h1>
-        <p className="mt-4 text-[1rem] font-[560] text-muted-foreground">By <Link href="/experience" rel="author" className="link text-foreground">{site.name}</Link>, <time dateTime={p.updated}>{day(p.updated)}</time>, {articles.find((a) => a.to === p.path)?.minutes} min read</p>
+        <p className="mt-4 text-[1rem] font-[560] text-muted-foreground">By <Link href="/experience" rel="author" className="link text-foreground">{site.name}</Link>, published <time dateTime={moment(first)}>{day(first)}</time>{p.updated !== first && <>, updated <time dateTime={moment(p.updated)}>{day(p.updated)}</time></>}, {articles.find((a) => a.to === p.path)?.minutes} min read</p>
         <p className="mt-5 max-w-[42rem] text-[1.25rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
       </div>
       {p.scene && <ViewTransition name={`scene${p.path.replaceAll('/', '-')}`} share="morph" default="none"><div className="lift rounded-[1.375rem] bg-card pt-1.5 pb-px max-wide:hidden"><Picture of={p.scene} /></div></ViewTransition>}

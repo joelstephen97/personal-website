@@ -18,7 +18,7 @@ export const tree = {
   '/writing': { name: 'Writing', hue: 'var(--violet)', up: '/' },
   '/writing/nextjs-multi-zones': { name: 'What Next.js Multi-Zones really cost', hue: 'var(--ai)', up: '/writing' },
   '/writing/one-rename': { name: 'One rename, 2,000 renders', hue: 'var(--pd)', up: '/writing' },
-  '/writing/dead-websocket': { name: 'The WebSocket that looked open', hue: 'var(--ss)', up: '/writing' },
+  '/writing/dead-websocket': { name: 'The WebSocket that was open and dead', hue: 'var(--ss)', up: '/writing' },
   '/writing/who-owns-undo': { name: 'Who owns undo?', hue: 'var(--pd)', up: '/writing' },
   '/writing/draw-10000-steps': { name: 'How to draw 10,000 connected steps', hue: 'var(--wc)', up: '/writing' },
   '/writing/fast-react-canvas': { name: 'How to make a React canvas fast', hue: 'var(--wc)', up: '/writing' },

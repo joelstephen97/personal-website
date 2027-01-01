@@ -13,8 +13,10 @@ export type Part = { id: string; title: string; by?: string; when?: string; poin
 /** `code` comes after the text, and `after` follows the code. `id` is its address on the page, `short` its name in the list of contents. */
 export type Shot = { src: string; w: number; h: number; alt: string; text: string }
 /** Measurements. The first column names what was measured, and `note` says how. */
-export type Table = { name: string; head: string[]; rows: string[][]; note: string }
-export type Block = { table?: Table; shots?: Shot[]; title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[]; award?: boolean }
+export type Table = { name: string; head: string[]; rows: string[][]; note: string; /** The cells are sentences, not numbers. */ words?: true }
+/** Something that happens in order. */
+export type Flow = { name: string; steps: { title: string; text: string }[] }
+export type Block = { table?: Table; flow?: Flow; shots?: Shot[]; title: string; id?: string; short?: string; by?: string; place?: string; when?: string; text: string[]; code?: string; file?: string; after?: string[]; parts?: Part[]; tools?: string[]; award?: boolean }
 export type SceneName = 'map' | 'graph' | 'factory' | 'flower' | 'scam' | 'drag' | 'crowd' | 'settings' | 'shelf'
 /** One thing on a page that lists things. Without `to`, there is no more to read. */
 export type Entry = { title: string; by: string; text: string; scene?: SceneName; hue: string; to?: string; date?: string; minutes?: number }
@@ -51,7 +53,7 @@ export const PUBLISHED = '2026-12-19'
 const written: Omit<Page, 'name' | 'hue'>[] = [
   ...essays,
   {
-    path: '/experience', kind: 'about', updated: '2026-12-29',
+    path: '/experience', kind: 'about', updated: '2027-01-01',
     title: 'Experience | Joel Stephen, Frontend Engineer',
     description: 'The career of Joel Stephen, frontend engineer at Opus in Abu Dhabi: React, Vue and Python, shared canvases and AI products, in production since 2019.',
     heading: 'My experience as a frontend engineer',
@@ -208,7 +210,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     ],
   },
   {
-    path: '/work/process-discovery', kind: 'article', updated: '2026-12-29',
+    path: '/work/process-discovery', kind: 'article', updated: '2027-01-01',
     title: 'Process Discovery: AI process mapping | Joel Stephen',
     description: 'How Process Discovery at Opus maps the way a company works, with an AI chat beside a multiplayer canvas. Led from prototype to production by Joel Stephen.',
     heading: 'Process Discovery, an AI canvas for mapping how a company works',
@@ -263,7 +265,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'factory',
   },
   {
-    path: '/work/canvases', kind: 'article', updated: '2026-12-29',
+    path: '/work/canvases', kind: 'article', updated: '2027-01-01',
     title: 'Fast workflow and document canvases | Joel Stephen',
     description: 'How Joel Stephen keeps large workflow canvases fast: virtualization, level of detail, staged loading, GPU transforms, frame batching and layout in a web worker.',
     heading: 'Workflow and document canvases that stay fast when they are full',
@@ -422,7 +424,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'scam',
   },
   {
-    path: '/writing', kind: 'hub', updated: '2026-12-29',
+    path: '/writing', kind: 'hub', updated: '2027-01-01',
     title: 'Writing on frontend engineering | Joel Stephen',
     description: 'Articles by Joel Stephen on frontend engineering: Next.js Multi-Zones, React performance, WebSockets and shared editing, with code and measured numbers.',
     heading: 'Writing on frontend engineering',
@@ -432,7 +434,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     cards: [
       { title: 'Next.js Multi-Zones', by: 'Next.js, React', text: 'What the split costs, and how to hide it.', icon: 'layers' },
       { title: 'One rename, 2,000 renders', by: 'React Flow', text: 'Give React nothing new to look at.', icon: 'gauge' },
-      { title: 'The WebSocket that looked open', by: 'WebSockets', text: 'Open and dead at the same time.', icon: 'plug' },
+      { title: 'The WebSocket that was open and dead', by: 'WebSockets', text: 'Open and dead at the same time.', icon: 'plug' },
       { title: 'Undo with other people', by: 'Shared editing', text: 'Whose change goes back?', icon: 'users' },
       { title: 'A fast React canvas', by: 'React, TypeScript', text: 'Keep React out of the motion.', icon: 'gauge' },
       { title: 'Live cursors', by: 'Cloudflare Workers', text: 'What it takes to show 1,000 visitors to each other.', icon: 'users' },
@@ -469,7 +471,7 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
       { title: 'Read everything, then write everything', text: ["Asking for an element's position right after moving another one can make the browser lay the page out again. Do that for each of thirty items and you pay for it thirty times in a frame.", "So the code that draws [visitors' cursors](/writing/live-cursors) works in two passes. The first measures each card it needs, once per frame. The second moves the cursors. With 28 other cursors moving at once on my desktop, the middle frame took 6.1 milliseconds. A 60 Hz screen gives you 16.7."] },
       { title: 'Draw only what can be seen', text: ["A cursor that is off the screen is hidden and skipped. When it comes back, it appears where it is now and doesn't fly in from its old place.", "Larger canvases need more of this: only render the nodes in view, and show less detail when zoomed out. The cards on my site are too few to need either. [This one with 10,000 steps](/work/canvases/try) needs both, and lets you switch them off."] },
       { title: 'Let the page do the layout on small screens', text: ['On a narrow screen the cards sit in normal page flow, and the engine only draws the lines between them. Scrolling, text selection and zoom work the way the browser already does them.'] },
-      { title: "Where I'd start", text: ['Open the performance panel, drag something, and look for React in the recording. If it is there on every frame, move the position out of state first.', `The code is [on GitHub](${site.github}/personal-website/tree/main/src/lib/canvas), and you can [drag the cards on the home page](/).`] },
+      { title: "Where I'd start", text: ['Open the performance panel, drag something, and look for React in the recording. If it is there on every frame, move the position out of state first. If your canvas is built on React Flow, [check what renders](/writing/one-rename) before that.', `The code is [on GitHub](${site.github}/personal-website/tree/main/src/lib/canvas), and you can [drag the cards on the home page](/).`] },
     ],
     scene: 'drag',
     teaser: 'Dragging a card should not make React render anything. How the canvases on this site split the work between React and a plain TypeScript class.',
@@ -495,7 +497,7 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
       { title: "Don't send what nobody can see", text: ["Each browser tells the server which sections are on its screen. The server answers with the sections other people can see. If nobody else is looking at yours, your browser stops sending as you move around in it.", 'When you scroll somewhere new, you get the people who are already there.'] },
       { title: 'Slow down as it fills up', text: ['With ten people or fewer, each browser sends a position at most every 80 milliseconds. With 1,000, it is every 700. Cursors glide from one point to the next, so a busy page still looks calm.', 'On the page, [the cursors are moved outside React](/writing/fast-react-canvas). If a device can\'t keep up, they move every other frame.'] },
       { title: 'What the test showed', text: ['I ran 1,000 simulated visitors against the server on one PC. They joined in 1.8 seconds, none were refused, and all of them stayed connected while moving for 10 seconds.', 'The middle delay from one visitor to another was 80 milliseconds. One in a hundred took 450 or more. There was no real network in between, so expect more delay in real life.'] },
-      { title: "The part that isn't free", text: ['Messages that arrive at the server count towards the free daily allowance on Cloudflare, and 1,000 people who never stop moving would use it up in about 23 minutes. Real visitors stop to read, so it lasts longer than that. When it does run out, the cursors go away and the rest of the page carries on.', `The server code is [on GitHub](${site.github}/personal-website/tree/main/live). To see it work, [open the home page](/) in two windows.`] },
+      { title: "The part that isn't free", text: ['Messages that arrive at the server count towards the free daily allowance on Cloudflare, and 1,000 people who never stop moving would use it up in about 23 minutes. Real visitors stop to read, so it lasts longer than that. When it does run out, the cursors go away and the rest of the page carries on.', 'A cursor can get lost and nobody minds. An edit can\'t, and [that needs more care](/writing/dead-websocket).', `The server code is [on GitHub](${site.github}/personal-website/tree/main/live). To see it work, [open the home page](/) in two windows.`] },
     ],
     questions: [
       { q: 'How do you show live cursors to a large number of people?', a: 'Split them into small groups, send one bundle of changes per beat, keep only the latest position of each person, and send nothing for places nobody is looking at.' },
@@ -504,12 +506,12 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
     teaser: 'Sending every movement to everybody stops working long before 1,000 people. What I changed, and what the test showed.',
   },
   {
-    path: '/writing/draw-10000-steps', kind: 'article', updated: '2026-12-26', published: '2026-12-26',
+    path: '/writing/draw-10000-steps', kind: 'article', updated: '2027-01-01', published: '2026-12-26',
     title: 'Draw 10,000 connected steps in a browser | Joel Stephen',
     description: 'How to draw 10,000 connected steps on one canvas element: a grid that skips what is off screen, level of detail, batched paths and layout in a web worker.',
     heading: 'How to draw 10,000 connected steps in a browser',
     share: ['Drawing 10,000', 'connected steps', 'in a browser'],
-    lead: 'My last article was about moving a few dozen HTML cards without bothering React. That stops working when there are thousands. So I built a second canvas that draws everything itself, and put a switch on each trick that keeps it fast.',
+    lead: 'You can move a few dozen HTML cards without bothering React. With thousands of them, the cards themselves are too much. So I built a second canvas that draws everything itself, and put a switch on each trick that keeps it fast.',
     root: { title: 'The big canvas', by: 'TypeScript, Canvas 2D', text: 'One element, however many steps are drawn in it.', icon: 'blocks' },
     cards: [
       { title: 'Only what is on screen', by: 'A grid of squares', text: '160 frames a second with it, 69 without.', icon: 'eye', to: 'only-draw-what-is-on-screen' },
@@ -518,12 +520,13 @@ isMoved = () => this.#moved`, file: 'src/lib/canvas/stage.ts', after: ['A compon
       { title: 'Layout elsewhere', by: 'Web worker', text: 'Five missed frames that nobody notices.', icon: 'cpu', to: 'work-out-the-layout-somewhere-else' },
     ],
     blocks: [
-      { title: 'Why not HTML', text: ['Every HTML card is something the browser has to lay out, style and keep in memory. One canvas element is a single thing, however many steps are drawn in it. The price is that you lose what HTML gives you for free: text people can select, buttons, focus and screen readers. So the step you pick opens as ordinary HTML, and the keyboard can follow the lines.'] },
+      { title: 'Why not HTML', text: ['Every HTML card is something the browser has to lay out, style and keep in memory. One canvas element is a single thing, however many steps are drawn in it. The price is that you lose what HTML gives you for free: text people can select, buttons, focus and screen readers. So the step you pick opens as ordinary HTML, and the keyboard can follow the lines.', 'For a few dozen cards, [HTML and transforms](/writing/fast-react-canvas) are the better choice.'] },
+      { title: 'What each trick is worth', text: ['A button under [the canvas](/work/canvases/try) flies the same route every time, across it and out until all of it is in view. I ran it once with everything on, and then with one trick switched off at a time.'], table: { name: 'The same flight with one trick switched off', head: ['Switched off', 'Frames a second', 'To draw one', 'Longest wait'], rows: [['Nothing', '160', '0.6 ms', '24 ms'], ['Draw alike things together', '150', '0.7 ms', '24 ms'], ['Simplify from far away', '120', '0.4 ms', '73 ms'], ['Skip what is off screen', '69', '3.1 ms', '48 ms']], note: '10,000 steps, one run each in Chrome on my desktop PC. Your numbers will differ. "Test it on this device" under the canvas gives you yours.' } },
       { title: 'Only draw what is on screen', text: ['The canvas is divided into squares of 512 units, and each square knows which steps are in it. A frame opens only the squares in view. With this switched off, the same flight across the canvas fell from 160 to 69 frames a second.'] },
       { title: 'Draw less from far away', text: ["Zoomed out, every step is on screen, so skipping doesn't help. A step loses its name first, then its lines and corners, until it is a coloured bar. Without this, the longest wait for a frame went from 24 to 73 milliseconds. That is the stutter you feel when you zoom out."] },
       { title: 'Draw alike things together', text: ['All the steps of one colour go into one path and are filled in one go. This made the smallest difference in my test: 160 frames a second with it, 150 without. I kept it, because a slower machine has less to spare.'] },
       { title: 'Work out the layout somewhere else', text: ['Tidying up sorts each column so that fewer lines cross. For 10,000 steps that took about 31 milliseconds. It sounds short, but at 160 frames a second it is five missed frames. In a web worker, nobody notices.'] },
-      { title: 'What I would do for 100,000', text: ["I haven't tested that many. I would look at WebGL first, because at that size the drawing itself becomes the limit.", `[Try to slow it down](/work/canvases/try). The code is [on GitHub](${site.github}/personal-website/tree/main/src/lib/board).`] },
+      { title: 'What I would do for 100,000', text: ["I haven't tested that many. I would look at WebGL first, because at that size the drawing itself becomes the limit.", `[Try to slow it down](/work/canvases/try), or read what [2,000 React cards](/writing/one-rename) needed first. The code is [on GitHub](${site.github}/personal-website/tree/main/src/lib/board).`] },
     ],
     scene: 'graph',
     teaser: 'One canvas element, thousands of steps, and a switch on each trick that keeps it fast. What each one is worth, measured.',
@@ -558,5 +561,5 @@ export const articles: Entry[] = pages.filter((p) => p.path.startsWith('/writing
   .map((p) => ({ title: p.name, by: p.root.by, text: p.teaser ?? p.lead, scene: p.scene, hue: p.hue, to: p.path, date: p.updated, minutes: minutes(p) }))
 export const entriesOf = (p: Page) => (p.path === '/writing' ? articles : (p.entries ?? []))
 /** Every address worth indexing, with the day its words last changed. */
-export const HOME_UPDATED = '2026-12-29'
+export const HOME_UPDATED = '2027-01-01'
 export const addresses = [{ path: '', updated: HOME_UPDATED }, ...pages.map((p) => ({ path: p.path, updated: p.updated }))]

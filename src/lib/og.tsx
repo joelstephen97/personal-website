@@ -13,15 +13,18 @@ const from = { x: 690, y: 315 }
 
 type Card = { title: string; by: string; hue: string }
 /** A share picture in the look of the site: words on the left, a small graph on the right. */
-export async function share({ lines, big, under, text, hue, cards }: { lines: string[]; big: number; under?: string; text: string; hue: string; cards: Card[] }) {
+export async function share({ height = size.height, lines, big, under, text, hue, cards }: { height?: number; lines: string[]; big: number; under?: string; text: string; hue: string; cards: Card[] }) {
   const [name, strong, plain] = await Promise.all([font('name'), font('strong'), font('text')])
   const top = (size.height - cards.length * H - (cards.length - 1) * GAP) / 2
   const row = (i: number) => top + i * (H + GAP)
   return new ImageResponse(
     <div style={{ width: '100%', height: '100%', display: 'flex', background: c.bg, color: c.ink, fontFamily: 'Strong' }}>
-      <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: 'absolute', left: 0, top: 0 }}>
+      <svg width="1200" height={height} viewBox={`0 0 1200 ${height}`} style={{ position: 'absolute', left: 0, top: 0 }}>
         <defs><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="1.6" fill="#27324a" /></pattern></defs>
-        <rect width="1200" height="630" fill="url(#dots)" />
+        <rect width="1200" height={height} fill="url(#dots)" />
+      </svg>
+      <div style={{ position: 'absolute', left: 0, top: (height - size.height) / 2, width: 1200, height: 630, display: 'flex' }}>
+      <svg width="1200" height="630" viewBox="0 0 1200 630" style={{ position: 'absolute', left: 0, top: 0 }}>
         {cards.map((p, i) => {
           const y = row(i) + H / 2, m = (from.x + X) / 2, r = Math.min(18, Math.abs(y - from.y) / 2) * Math.sign(y - from.y)
           return <path key={p.title} d={r ? `M${from.x} ${from.y}H${m - 18}Q${m} ${from.y} ${m} ${from.y + r}V${y - r}Q${m} ${y} ${m + 18} ${y}H${X}` : `M${from.x} ${from.y}H${X}`} fill="none" stroke={hues[p.hue]} strokeWidth="3.5" />
@@ -42,7 +45,8 @@ export async function share({ lines, big, under, text, hue, cards }: { lines: st
           </div>
         </div>
       ))}
+      </div>
     </div>,
-    { ...size, fonts: [{ name: 'Name', data: name }, { name: 'Strong', data: strong }, { name: 'Text', data: plain }] },
+    { ...size, height, fonts: [{ name: 'Name', data: name }, { name: 'Strong', data: strong }, { name: 'Text', data: plain }] },
   )
 }

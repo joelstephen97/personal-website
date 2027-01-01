@@ -5,6 +5,7 @@ import { trail } from '@/lib/seo'
 import { Award } from '@/components/site/award'
 import { Code } from './code'
 import { Rich } from './rich'
+import { Flow } from './flow'
 import { Table } from './table'
 
 const body = 'text-pretty text-[color-mix(in_oklab,var(--ink)_84%,var(--bg))]'
@@ -75,6 +76,7 @@ export const Chapter = ({ of: b }: { of: Block }) => (
       {b.code && <Code text={b.code} file={b.file} />}
       {b.table && <Table of={b.table} />}
       {b.after?.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
+      {b.flow && <Flow of={b.flow} />}
     </div>
     {b.award && <Award className="mt-6" />}
     {b.shots && (
