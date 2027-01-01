@@ -20,7 +20,6 @@ const touch: Place[] = [
   { name: 'LinkedIn', by: 'joelthomasstephen', to: site.linkedin, kind: 'Get in touch', also: 'contact profile' },
   { name: 'GitHub', by: 'joelstephen97, my own projects', to: site.github, kind: 'Get in touch', also: 'code repositories' },
 ]
-const numbers: Place = { name: 'My work in numbers', by: 'Experience', to: '/experience#record', kind: 'In the pages', hue: 'var(--person)', also: 'pull requests commits record months statistics reviews' }
-export const places: Place[] = [numbers, ...pageAt, ...touch, ...skills, ...parts]
+export const places: Place[] = [...pageAt, ...touch, ...skills, ...parts]
 /** Shown before anything is typed. */
 export const first: Place[] = [...touch.slice(0, 2), ...pageAt.filter((p) => ['/work/process-discovery', '/work/canvases', '/work/canvases/try', '/scamshield', '/experience'].includes(p.to)).map((p) => ({ ...p, name: p.to === '/' ? p.name : nameOf(p.to as never) }))]

@@ -5,7 +5,6 @@ import Link from 'next/link'
 import { ArrowDown, ArrowRight, Award, Download, Mail } from 'lucide-react'
 import { facts, questions, type FactId } from '@/content/facts'
 import { factIcon, projectIcon } from '@/content/icons'
-import { proof } from '@/content/record'
 import { site } from '@/content/site'
 import type { Path } from '@/content/tree'
 import { hue, projects, type ProjectId } from '@/content/work'
@@ -215,7 +214,6 @@ export function Hero({ ai }: { ai: boolean }) {
           <div data-off className="rise">
             <p className="mt-4.5 text-[1.375rem] leading-[1.35] font-[620] tracking-[-.01em]">{site.role}</p>
             <p className="mt-2 text-[1.09375rem] leading-[1.5] text-pretty text-muted-foreground">{site.short}</p>
-            <dl className="mt-4 flex gap-6">{proof.map((p) => <div key={p.value} className="flex flex-col-reverse justify-end"><dt className="max-w-36 text-sm leading-snug text-muted-foreground">{p.name}</dt><dd className="text-2xl leading-tight font-bold tracking-tight">{p.value}</dd></div>)}</dl>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1">
               <Away />
               <a href={site.github} className="link flex min-h-11 items-center gap-1.5 text-[.9375rem] font-[580]"><GitHubMark className="size-[1.0625rem]" />GitHub</a>

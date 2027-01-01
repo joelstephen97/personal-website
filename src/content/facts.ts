@@ -33,7 +33,6 @@ export const facts = {
   device: { at: 'ss', title: 'On your device', text: 'It checks pages on your own computer.', words: 'privacy private security local device scamshield phishing scam' },
   store: { at: 'ss', title: 'On the Chrome Web Store', text: 'Open source. I build and maintain it alone.', words: 'opensource side project projects extension browser chrome security scamshield solo hobby personal own' },
 
-  record: { at: 'joel', title: '1,100+ pull requests', text: 'Merged in 18 months, at Opus and on my own tools. I reviewed 730 more.', words: 'pull requests commits output productivity numbers stats record merged reviewed' },
   mentor: { at: 'joel', title: 'Mentoring', text: 'I mentor junior and mid-level engineers, and coach the frontend team on AI coding tools.', words: 'mentor mentoring mentors teach coach coaching junior juniors team people grow help claude code cursor codex' },
   review: { at: 'joel', title: 'Code review', text: 'I set up the review practice and the code-quality standards at Opus.', words: 'review reviews quality standards code team process practice' },
   cicd: { at: 'joel', title: 'CI/CD', text: 'I set up the pipeline that runs the test bench at Opus.', words: 'cicd pipeline devops testing tests automation deploy deployment release' },

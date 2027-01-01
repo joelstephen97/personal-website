@@ -25,7 +25,6 @@ describe('questions people type', () => {
     ['docker', ['cloud']],
     ['Have you used Go?', ['workshop']],
     ['do you know Kubernetes', ['flags']],
-    ['how many pull requests have you merged', ['record']],
   ]
   it.each(cases)('%s', (q, want) => {
     const got = reply(q).ids

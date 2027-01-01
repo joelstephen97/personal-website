@@ -113,7 +113,6 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
           {
             id: 'team', title: 'Team and platform', by: 'The work around the code',
             points: [
-              'I reviewed 730 pull requests by other people, and opened the 67 merges that moved finished work between release lines.',
               'I set up the code review practice, the quality standards and the CI/CD pipeline that runs the test bench.',
               'I led the multi-zone setup for the third version of Opus: several Next.js apps behind one address, with smaller builds and their own releases.',
               'I built role-based access for the enterprise app, and an internal kit for settings and feature flags across services.',
@@ -368,7 +367,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'settings',
   },
   {
-    path: '/work/own-projects', kind: 'article', updated: '2026-12-26', published: '2026-12-26',
+    path: '/work/own-projects', kind: 'article', updated: '2027-01-01', published: '2026-12-26',
     title: 'Things I build for myself | Joel Stephen',
     description: 'Projects Joel Stephen builds outside work: the ScamShield extension, a Spotify app, an Android assistant, this website, and tools for coding with AI agents.',
     heading: 'Things I build for myself',
@@ -379,14 +378,14 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       { title: 'ScamShield', by: 'Chrome and Firefox', text: 'Spots scam pages on your own device.', icon: 'shield', to: 'scamshield' },
       { title: 'Soundprint', by: 'Next.js, Spotify, Claude', text: 'Your music, counted and curated.', icon: 'layers', to: 'soundprint' },
       { title: 'This website', by: 'Next.js, Cloudflare', text: 'Two canvas engines and live cursors.', icon: 'users', to: 'this-website' },
-      { title: 'Tools for my own work', by: 'Python, TypeScript, Go', text: 'A memory, a control panel, a library and a mirror.', icon: 'cpu', to: 'tools-for-my-own-work' },
+      { title: 'Tools for my own work', by: 'Python, TypeScript, Go', text: 'A memory, a control panel and a library.', icon: 'cpu', to: 'tools-for-my-own-work' },
     ],
     blocks: [
       { title: 'ScamShield', text: ['A free browser extension that warns you about scam pages, with the checking done on your own device. It has had 16 releases since June 2026, and it speaks 20 languages. [Try it on an address](/scamshield), without installing anything.'], tools: ['JavaScript', 'Chrome', 'Firefox'] },
       { title: 'Soundprint', text: [`Connect Spotify and it shows your listening as numbers, and as a poster of your year. It sorts your liked songs into a playlist, and once a week a language model picks music you probably have not heard, with a reason for each song. The code is [on GitHub](${site.github}/spotify-curator).`], tools: ['Next.js', 'Claude', 'Redis'] },
       { title: 'Stillhand', text: ['An Android assistant. Ask in plain English and it operates apps for you. It can swap names for placeholders before the model sees them, and it stops to ask before it sends a message.'], tools: ['Kotlin', 'Android'] },
       { title: 'This website', text: [`The canvases here run on engines I wrote. There are two: one [moves ordinary HTML cards](/writing/fast-react-canvas), the other [draws 10,000 steps](/writing/draw-10000-steps). Visitors see [each other's cursors](/writing/live-cursors). The code is [on GitHub](${site.github}/personal-website).`], tools: ['Next.js', 'React', 'Tailwind CSS', 'Cloudflare Workers'] },
-      { title: 'Tools for my own work', text: ['A memory for my coding sessions. When a session ends, it writes a short note with the decisions in it. When I start something new, it hands the right notes to my coding agent. Every line of its briefs has to point to a stored fact, or it gets deleted.', 'A control panel for the services on my laptop. It decides which run here and which are remote, and shows why something is unhealthy.', 'A versioned library of instruction packs for coding agents, so I can see when a copy on another machine is old or changed.', 'And a mirror: a dashboard of my own commits, pull requests and reviews, month by month.'], tools: ['Python', 'TypeScript', 'Go', 'MCP'] },
+      { title: 'Tools for my own work', text: ['A memory for my coding sessions. When a session ends, it writes a short note with the decisions in it. When I start something new, it hands the right notes to my coding agent. Every line of its briefs has to point to a stored fact, or it gets deleted.', 'A control panel for the services on my laptop. It decides which run here and which are remote, and shows why something is unhealthy.', 'And a versioned library of instruction packs for coding agents, so I can see when a copy on another machine is old or changed.'], tools: ['Python', 'TypeScript', 'Go', 'MCP'] },
       { title: 'A blind test for a small decision', text: ['The memory has to rank notes. I had an old way and a new way, and I did not trust my own taste. So I compared them blind, on real prompts, with random notes as a control.', 'The new way won 15 and lost 4. The random notes won 4 and lost 17, which told me the judge could tell good from bad. Then I made it faster: the median ranking call went from 1,228 to 353 milliseconds.'] },
     ],
     scene: 'shelf',
