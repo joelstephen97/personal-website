@@ -13,5 +13,5 @@ export async function GET(_: Request, { params }: { params: Promise<{ name: stri
   const { name } = await params
   const p = pages.find((x) => pictures(x).some((y) => file(y) === name))!
   const shape = Object.entries(shapes).find(([s]) => name.endsWith(`-${s}.png`))
-  return share({ height: shape?.[1], lines: p.share, big: 76, text: `${site.name}, ${site.role}`, hue: p.hue, cards: p.cards.slice(0, 4).map((c) => ({ title: c.title, by: c.by, hue: p.hue })) })
+  return share({ height: shape?.[1], lines: p.share, big: 66, text: `${site.name}, ${site.role}`, hue: p.hue, cards: p.cards.slice(0, 4).map((c) => ({ title: c.title, by: c.by, hue: p.hue })) })
 }

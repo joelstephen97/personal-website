@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   creator: site.name,
   // Search and AI answers may quote as much of the text as they like.
   robots: { index: true, follow: true, 'max-snippet': -1, 'max-image-preview': 'large', 'max-video-preview': -1 },
-  icons: { icon: [{ url: '/favicon.ico', sizes: '48x48' }, { url: '/icon-192.png', type: 'image/png', sizes: '192x192' }, { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' }], apple: '/apple-touch-icon.png' },
+  icons: { icon: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }, { url: '/favicon.ico', sizes: '48x48' }, { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' }], apple: '/apple-touch-icon.png' },
   authors: [{ name: site.name, url: site.url }],
 }
 export const viewport: Viewport = { viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: light)', color: '#eceff5' }, { media: '(prefers-color-scheme: dark)', color: '#0c121f' }] }

@@ -123,6 +123,13 @@ describe('the way around', () => {
 })
 
 describe('the home page', () => {
+  it('gives search results a name, a picture without words, and no date', () => {
+    const [about, , , home] = homeJsonLd['@graph'] as Record<string, unknown>[]
+    expect(about).toMatchObject({ '@type': 'WebSite', name: site.name })
+    expect(about).not.toHaveProperty('alternateName')
+    expect(home).toMatchObject({ '@type': 'ProfilePage', primaryImageOfPage: { url: `${site.url}/og/canvas.png` } })
+    expect(JSON.stringify(home)).not.toContain('date')
+  })
   it('fits a search result and says who, what and where', () => {
     expect(title.length).toBeLessThanOrEqual(60)
     expect(description.length).toBeLessThanOrEqual(160)
