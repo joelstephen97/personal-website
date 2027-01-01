@@ -1,5 +1,5 @@
 'use client'
-import type { CSSProperties, ReactNode } from 'react'
+import { useId, type CSSProperties, type ReactNode } from 'react'
 import { Factory, LockOpen, ShieldAlert } from 'lucide-react'
 import type { SceneName } from '@/content/pages'
 import { liveRef } from '@/lib/seen'
@@ -73,13 +73,15 @@ export function FactoryScene() {
 
 /** ScamShield: an address is read, and the one wrong letter gives it away. */
 export function ScamScene() {
+  // The same drawing can be on a page twice.
+  const id = useId()
   return (
     <Scene>
-      <defs><clipPath id="scam-bar"><rect x="10" y="14" width="200" height="28" rx="9" /></clipPath><linearGradient id="scam-light"><stop offset="0" stopColor="var(--ink)" stopOpacity="0" /><stop offset="1" stopColor="var(--ink)" stopOpacity=".28" /></linearGradient></defs>
+      <defs><clipPath id={`${id}bar`}><rect x="10" y="14" width="200" height="28" rx="9" /></clipPath><linearGradient id={`${id}light`}><stop offset="0" stopColor="var(--ink)" stopOpacity="0" /><stop offset="1" stopColor="var(--ink)" stopOpacity=".28" /></linearGradient></defs>
       <rect x="10" y="14" width="200" height="28" rx="9" fill="var(--chip)" stroke="var(--chip-line)" />
       <LockOpen x={20} y={21} width={14} height={14} color="var(--ink-3)" strokeWidth={2.2} />
       <text x="42" y="32.5" fontSize="13" fontWeight="560" fill="var(--ink)">paypa<tspan className="bad">1</tspan>-login.com</text>
-      <g clipPath="url(#scam-bar)"><rect className="sweep" x="-40" y="14" width="50" height="28" fill="url(#scam-light)" /></g>
+      <g clipPath={`url(#${id}bar)`}><rect className="sweep" x="-40" y="14" width="50" height="28" fill={`url(#${id}light)`} /></g>
       <g className="stamp"><rect x="10" y="52" width="122" height="24" rx="8" fill="var(--stop)" /><ShieldAlert x={18} y={57} width={14} height={14} color="#fff" strokeWidth={2.2} /><text x="38" y="68" fontSize="11.5" fontWeight="620" fill="#fff">Fake login page</text></g>
     </Scene>
   )

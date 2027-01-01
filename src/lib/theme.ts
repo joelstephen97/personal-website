@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom'
 import { useSyncExternalStore } from 'react'
-import { KEY } from './boot'
+import { bar, KEY } from './boot'
 
 export type Theme = 'light' | 'dark'
 const listeners = new Set<() => void>()
@@ -11,22 +11,26 @@ export const useTheme = () => useSyncExternalStore((f) => {
   return () => void listeners.delete(f)
 }, read, () => 'light' as Theme)
 
-/** The new theme opens as a circle from wherever it was asked for. */
-export function toggleTheme(from: { x: number; y: number }) {
+/** The browser picks its bar from the system's theme. The visitor's own choice comes first. */
+export const tint = () => document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => (m.content = bar[read()]))
+
+/**
+ * Changes the colours of the live page, all in one frame.
+ * No view transition here: it shows a picture of the old page, which stays put while someone scrolls and goes soft on most screens.
+ */
+export function toggleTheme() {
+  const root = document.documentElement
   const next: Theme = read() === 'dark' ? 'light' : 'dark'
-  const set = () => {
-    document.documentElement.classList.toggle('dark', next === 'dark')
-    flushSync(() => listeners.forEach((f) => f()))
-  }
+  root.dataset.swap = ''
+  root.classList.toggle('dark', next === 'dark')
+  flushSync(() => listeners.forEach((f) => f()))
+  tint()
+  // Reading a style makes the browser settle the new colours now, while fading is off.
+  void getComputedStyle(root).opacity
+  delete root.dataset.swap
   try {
     localStorage.setItem(KEY, next)
   } catch {
     // Private windows may refuse. The theme still changes for this visit.
   }
-  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return set()
-  const r = Math.hypot(Math.max(from.x, innerWidth - from.x), Math.max(from.y, innerHeight - from.y))
-  const at = `at ${from.x}px ${from.y}px`
-  void document.startViewTransition(set).ready.then(() => {
-    document.documentElement.animate({ clipPath: [`circle(0 ${at})`, `circle(${r}px ${at})`] }, { duration: 620, easing: 'cubic-bezier(.4, 0, .1, 1)', pseudoElement: '::view-transition-new(root)' })
-  })
 }

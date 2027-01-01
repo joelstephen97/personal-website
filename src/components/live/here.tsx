@@ -23,11 +23,14 @@ export function Here() {
   const all = [{ id: me }, ...guests]
   return (
     <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger ref={button} className="enter flex h-11 items-center gap-2 rounded-full px-3 text-[.90625rem] font-[560] text-muted-foreground transition-colors hover:bg-card hover:text-foreground data-[state=open]:bg-card">
-        <span className="flex -space-x-1.5" aria-hidden>{all.slice(0, 4).map((g) => <i key={g.id} className="size-4 rounded-full ring-2 ring-background" style={{ background: colour(g.id) }} />)}</span>
-        {everyone > 1 && `${everyone.toLocaleString('en')} here`}
-        {everyone > 1 && !name && <span className="text-foreground">Add your name</span>}
-        {everyone < 2 && (name ?? "Who's visiting?")}
+      <Popover.Trigger ref={button} className="enter flex h-11 min-w-11 shrink-0 items-center justify-center whitespace-nowrap gap-2 max-wide:gap-0 max-[22.5rem]:hidden rounded-full px-3 text-[.90625rem] font-[560] text-muted-foreground transition-colors hover:bg-card hover:text-foreground data-[state=open]:bg-card">
+        <span className="flex -space-x-1.5 max-wide:[&>:nth-child(n+3)]:hidden" aria-hidden>{all.slice(0, 4).map((g) => <i key={g.id} className="size-4 rounded-full ring-2 ring-background" style={{ background: colour(g.id) }} />)}</span>
+        {/* Only the dots where room is short. The words are still read out. */}
+        <span className="flex gap-2 max-wide:sr-only">
+          {everyone > 1 && `${everyone.toLocaleString('en')} here`}
+          {everyone > 1 && !name && <span className="text-foreground">Add your name</span>}
+          {everyone < 2 && (name ?? "Who's visiting?")}
+        </span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content

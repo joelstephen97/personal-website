@@ -70,7 +70,7 @@ export function Contents({ of, back }: { of: Item[]; back: { name: string; path:
   return (
     <>
       <nav aria-label="On this page" className="rail max-wide:hidden">
-        <div className="sticky top-20 max-h-[calc(100svh-6rem)] overflow-y-auto overscroll-contain pr-2 pb-2">
+        <div className="sticky top-20 max-h-[calc(100svh-6rem)] overflow-y-auto overscroll-contain pr-2 pb-2 [scrollbar-color:var(--line-2)_transparent] [scrollbar-width:thin]">
           <p className="mb-2 pl-6 text-[.875rem] font-[560] text-muted-foreground">On this page</p>
           {links}
           <a href="#main" className="mt-3 ml-6 inline-flex min-h-9 items-center gap-1.5 text-[.875rem] font-[560] text-muted-foreground transition-colors hover:text-foreground"><ArrowUp className="size-4" aria-hidden />Back to the top</a>

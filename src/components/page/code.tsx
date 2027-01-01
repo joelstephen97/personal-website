@@ -2,7 +2,7 @@ import { tokens, type Token } from '@/lib/code'
 import { site } from '@/content/site'
 import { Copy } from './copy'
 
-const ink: Record<NonNullable<Token['kind']>, string> = { word: 'var(--pd)', name: 'var(--ai)', text: 'var(--ss)', number: 'var(--person)', note: 'var(--ink-3)' }
+const ink: Record<NonNullable<Token['kind']>, string> = { word: 'var(--pd)', name: 'var(--ai)', text: 'var(--ss-ink)', number: 'var(--person)', note: 'var(--ink-3)' }
 /** A piece of code from this site, with a link to the file it comes from. */
 export const Code = ({ text, file }: { text: string; file?: string }) => (
   <figure className="lift overflow-hidden rounded-[1.125rem] bg-card">

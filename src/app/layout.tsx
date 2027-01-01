@@ -7,7 +7,7 @@ import { Header } from '@/components/site/header'
 import { Ready } from '@/components/site/ready'
 import { site } from '@/content/site'
 import { description, title } from '@/lib/seo'
-import { boot } from '@/lib/boot'
+import { bar, boot } from '@/lib/boot'
 import './globals.css'
 
 // The letters the site is written in. This file is part of the first load, so it holds nothing else.
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   icons: { icon: [{ url: '/icon-192.png', type: 'image/png', sizes: '192x192' }, { url: '/favicon.ico', sizes: '48x48' }, { url: '/icon.svg', type: 'image/svg+xml', sizes: 'any' }], apple: '/apple-touch-icon.png' },
   authors: [{ name: site.name, url: site.url }],
 }
-export const viewport: Viewport = { viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: light)', color: '#eceff5' }, { media: '(prefers-color-scheme: dark)', color: '#0c121f' }] }
+export const viewport: Viewport = { viewportFit: 'cover', themeColor: [{ media: '(prefers-color-scheme: light)', color: bar.light }, { media: '(prefers-color-scheme: dark)', color: bar.dark }] }
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (

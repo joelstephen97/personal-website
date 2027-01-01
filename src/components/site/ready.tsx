@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { site } from '@/content/site'
 import { count } from '@/lib/count'
 import { credit } from '@/lib/quote'
+import { tint } from '@/lib/theme'
 
 /** The links worth counting, wherever they are on the site. */
 function tally(e: MouseEvent) {
@@ -18,6 +19,7 @@ function tally(e: MouseEvent) {
 export function Ready() {
   useEffect(() => {
     ;(window as { __ready?: boolean }).__ready = true
+    tint()
     addEventListener('click', tally)
     document.addEventListener('copy', credit)
     return () => {

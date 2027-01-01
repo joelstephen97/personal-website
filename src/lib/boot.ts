@@ -1,4 +1,6 @@
 export const KEY = 'theme'
+/** The colour of the browser's own bar on a phone: the same as the page. */
+export const bar = { light: '#eceff5', dark: '#0c121f' }
 
 /**
  * Runs before the first paint: sets the theme, and tells CSS that JavaScript is here to place the cards.

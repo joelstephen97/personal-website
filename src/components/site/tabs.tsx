@@ -7,11 +7,11 @@ import { Glide } from './glide'
 const icon: Record<(typeof parts)[number], LucideIcon> = { '/': House, '/work': Layers, '/experience': BriefcaseBusiness, '/writing': PenLine }
 const tab = 'relative flex h-14 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-semibold transition-colors'
 
-/** The menu on a phone, where a thumb can reach it. It steps aside with the header while someone reads down. */
+/** The menu on a phone or a small tablet, where a thumb can reach it. It steps aside with the header while someone reads down. */
 export function Tabs({ at }: { at: string }) {
   return (
-    <nav aria-label="Main" className="tabs fixed inset-x-0 bottom-0 z-[45] border-t bg-[color-mix(in_oklab,var(--bg)_90%,transparent)] px-2 pt-1 pb-[max(.25rem,env(safe-area-inset-bottom))] backdrop-blur-xl sm:hidden">
-      <ul className="grid grid-cols-5">
+    <nav aria-label="Main" className="tabs fixed inset-x-0 bottom-0 z-[45] border-t bg-[color-mix(in_oklab,var(--bg)_90%,transparent)] px-2 pt-1 pb-[max(.25rem,env(safe-area-inset-bottom))] backdrop-blur-xl menu:hidden">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
         {parts.map((p) => {
           const Icon = icon[p], lit = partOf(at) === p
           return (

@@ -20,7 +20,7 @@ const Here = dynamic(() => import('@/components/live/here').then((m) => m.Here),
 
 const item = 'relative flex h-11 items-center rounded-full px-3 text-base font-semibold transition-colors'
 
-/** The same on every page, with every part of the site in view. On a wide screen it never leaves. On a small one it steps aside while someone reads down, and is back with the first move up. A phone has the menu at the bottom instead. */
+/** The same on every page, with every part of the site in view. On a wide screen it never leaves. On a small one it steps aside while someone reads down, and is back with the first move up. A phone or a small tablet has the menu at the bottom instead. */
 export function Header() {
   const at = usePathname(), home = at === '/'
   const [state, setState] = useState<'top' | 'away' | 'back'>('top')
@@ -55,7 +55,9 @@ export function Header() {
       <header data-state={state} className="top fixed inset-x-0 top-0 z-[45]">
         <div className="wrap flex h-14 items-center gap-x-3 sm:h-16">
           <Link href="/" aria-label={`${site.name}, home`} aria-current={home ? 'page' : undefined} transitionTypes={home ? undefined : ['nav-back']} className={cn('-ml-1 flex h-11 items-center px-1 text-[1.0625rem] font-[680] tracking-[-.02em] whitespace-nowrap transition-[opacity,translate] duration-300', home && state === 'top' && 'pointer-events-none -translate-y-2 opacity-0')}>{site.name}</Link>
-          <nav aria-label="Main" className="ml-auto max-sm:hidden">
+          {/* It arrives late and grows as people join. Here, at the front, it pushes nothing aside. */}
+          <div className="ml-auto flex items-center menu:-mr-3">{(home || at === '/work/canvases/try') && <Here />}</div>
+          <nav aria-label="Main" className="max-menu:hidden menu:ml-3">
             <ul className="flex items-center">
               {parts.map((p) => {
                 const on = at === p, lit = partOf(at) === p
@@ -70,7 +72,7 @@ export function Header() {
               <li><a href="#contact" className={cn(item, 'text-muted-foreground hover:text-foreground')}>Contact</a></li>
             </ul>
           </nav>
-          <div className="flex items-center max-sm:ml-auto">{(home || at === '/work/canvases/try') && <Here />}<a href={site.cv} download className="flex h-11 items-center gap-1.5 rounded-full px-3 text-base font-semibold text-foreground transition-colors hover:bg-card wide:hidden"><Download className="size-4" aria-hidden />CV</a><FindButton /><ThemeButton className="-mr-2.5 hover:bg-card" /></div>
+          <div className="flex items-center max-menu:-ml-3"><a href={site.cv} download className="flex h-11 items-center gap-1.5 rounded-full px-3 text-base font-semibold text-foreground transition-colors hover:bg-card wide:hidden"><Download className="size-4" aria-hidden />CV</a><FindButton /><ThemeButton className="-mr-2.5 hover:bg-card" /></div>
         </div>
       </header>
     </ViewTransition>
