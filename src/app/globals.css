@@ -74,7 +74,8 @@
     /* Pages made for reading never go below the size the reader has chosen, so zooming in does what it should. */
     html:has(.reading) { font-size: max(100%, min(1.18vw, clamp(14.4px, 2.0513vh, 21.6px))); }
   }
-  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  /* Only a jump inside the page glides. If every scroll did, the one that Tab makes would still be running when the next page opens, and that page would start half way down. */
+  @media (prefers-reduced-motion: no-preference) { html[data-glide] { scroll-behavior: smooth; } }
   body { margin: 0; font-family: var(--font-sans); font-synthesis: none; color: var(--ink); -webkit-font-smoothing: antialiased; overflow-x: clip; }
   button, [role="button"], summary { cursor: pointer; }
   /* While the theme changes, every colour changes at once. Only the sun and the moon turn. Anything already moving keeps moving. */

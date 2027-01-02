@@ -1,7 +1,9 @@
 import { ViewTransition, type CSSProperties, type ReactNode } from 'react'
 import Link from 'next/link'
 import { articles, entriesOf, idOf, PUBLISHED, type Page } from '@/content/pages'
+import { play } from '@/content/menu'
 import { site } from '@/content/site'
+import { hueOf } from '@/content/tree'
 import { day, moment } from '@/lib/day'
 import { trail } from '@/lib/seo'
 import { Picture } from '@/components/scenes/scenes'
@@ -41,6 +43,12 @@ export function Article({ page: p, top, after, live }: Props) {
                 <h1 className={big}>{p.heading}</h1>
                 <p className="mt-4 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
                 {p.path === '/writing' ? <IndexList of={list} className="mt-8 wide:mt-10" /> : <Shelf of={list} className="mt-8 wide:mt-9" />}
+                {p.path === '/work' && (
+                  <section aria-labelledby="play" className="mt-12 wide:mt-16">
+                    <h2 id="play" className="text-[1.5rem] leading-[1.2] font-[660] tracking-[-.024em] wide:text-[1.75rem]">Two to play with</h2>
+                    <Shelf of={play.map((x) => ({ title: x.name, by: 'In your browser', text: x.text, scene: x.scene, hue: hueOf(x.to), to: x.to }))} level={3} brief className="mt-5" />
+                  </section>
+                )}
               </>
             ) : <Whole page={p} top={top} after={after} live={live} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
             <Steps at={p.path} />

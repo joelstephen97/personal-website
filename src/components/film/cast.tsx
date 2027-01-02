@@ -3,7 +3,7 @@ import { createContext, memo, use, useSyncExternalStore, type CSSProperties, typ
 import { Handle, Position, ViewportPortal, type EdgeProps, type EdgeTypes, type NodeProps, type NodeTypes } from '@xyflow/react'
 import { BaggageClaim, Camera, House, Luggage, ScanLine, Tag, TriangleAlert, type LucideIcon } from 'lucide-react'
 import { Card } from '@/components/canvas/card'
-import { DOTS, type StepId } from '@/lib/film/film'
+import { DOTS, stepNames, type StepId } from '@/lib/film/film'
 import { ROOM, type Director } from '@/lib/film/director'
 
 const DirectorContext = createContext<Director | null>(null)
@@ -36,13 +36,13 @@ function Room() {
   )
 }
 
-const steps: Record<StepId, { title: string; by: string; doing: string; icon: LucideIcon; hue: string; scene: ReactNode }> = {
-  bag: { title: 'Bag missing', by: 'A passenger asks', doing: 'Asking for help', icon: TriangleAlert, hue: 'var(--person)', scene: <><rect x="14" y="14" width="112" height="22" rx="11" fill="var(--hue)" /><path d="M26 25h84" /><rect x="78" y="44" width="108" height="22" rx="11" fill="var(--chip)" /><path d="M90 55h60" className="soft" /></> },
-  tag: { title: 'Read the tag', by: 'Number 4F 208', doing: 'Reading', icon: Tag, hue: 'var(--pd)', scene: <><rect x="40" y="12" width="120" height="56" rx="9" fill="var(--chip)" />{[52, 58, 68, 73, 84, 90, 94, 106, 112, 122, 127, 138, 144].map((x, i) => <path key={x} d={`M${x} 24v32`} className="soft" strokeWidth={i % 3 ? 2.5 : 4.5} />)}<path d="M34 40h132" className="beam-x" /></> },
-  belts: { title: 'Search the belts', by: '14 belts', doing: 'Looking', icon: BaggageClaim, hue: 'var(--wc)', scene: <><path d="M14 58h172" className="belt" />{[26, 74, 122, 170].map((x, i) => <rect key={x} className="case" style={{ '--d': `${i * -0.4}s` } as CSSProperties} x={x - 14} y="28" width="28" height="22" rx="5" fill={i === 2 ? 'var(--hue)' : 'var(--chip)'} />)}</> },
-  cameras: { title: 'Ask the cameras', by: '212 cameras', doing: 'Watching', icon: Camera, hue: 'var(--violet)', scene: <>{[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} className="screen" style={{ '--d': `${i * 0.13}s` } as CSSProperties} x={16 + (i % 3) * 58} y={12 + Math.floor(i / 3) * 31} width="52" height="25" rx="5" fill="var(--chip)" />)}</> },
-  match: { title: 'Is it the one?', by: 'Two answers', doing: 'Comparing', icon: ScanLine, hue: 'var(--ai)', scene: <><rect x="26" y="18" width="52" height="42" rx="8" fill="var(--chip)" /><rect x="122" y="18" width="52" height="42" rx="8" fill="var(--chip)" /><path d="M40 39h24M136 39h24" className="soft" /><path d="m92 39 6 6 11-12" className="tick" /></> },
-  home: { title: 'Send it home', by: 'Before dinner', doing: 'On its way', icon: House, hue: 'var(--ss)', scene: <><path d="M20 62h160" className="soft" /><path d="M118 62V36l24-18 24 18v26" className="roof" /><path d="M24 52c30-26 56-26 84-6" className="way" /></> },
+const steps: Record<StepId, { by: string; doing: string; icon: LucideIcon; hue: string; scene: ReactNode }> = {
+  bag: { by: 'A passenger asks', doing: 'Asking for help', icon: TriangleAlert, hue: 'var(--person)', scene: <><rect x="14" y="14" width="112" height="22" rx="11" fill="var(--hue)" /><path d="M26 25h84" /><rect x="78" y="44" width="108" height="22" rx="11" fill="var(--chip)" /><path d="M90 55h60" className="soft" /></> },
+  tag: { by: 'Number 4F 208', doing: 'Reading', icon: Tag, hue: 'var(--pd)', scene: <><rect x="40" y="12" width="120" height="56" rx="9" fill="var(--chip)" />{[52, 58, 68, 73, 84, 90, 94, 106, 112, 122, 127, 138, 144].map((x, i) => <path key={x} d={`M${x} 24v32`} className="soft" strokeWidth={i % 3 ? 2.5 : 4.5} />)}<path d="M34 40h132" className="beam-x" /></> },
+  belts: { by: '14 belts', doing: 'Looking', icon: BaggageClaim, hue: 'var(--wc)', scene: <><path d="M14 58h172" className="belt" />{[26, 74, 122, 170].map((x, i) => <rect key={x} className="case" style={{ '--d': `${i * -0.4}s` } as CSSProperties} x={x - 14} y="28" width="28" height="22" rx="5" fill={i === 2 ? 'var(--hue)' : 'var(--chip)'} />)}</> },
+  cameras: { by: '212 cameras', doing: 'Watching', icon: Camera, hue: 'var(--violet)', scene: <>{[0, 1, 2, 3, 4, 5].map((i) => <rect key={i} className="screen" style={{ '--d': `${i * 0.13}s` } as CSSProperties} x={16 + (i % 3) * 58} y={12 + Math.floor(i / 3) * 31} width="52" height="25" rx="5" fill="var(--chip)" />)}</> },
+  match: { by: 'Two answers', doing: 'Comparing', icon: ScanLine, hue: 'var(--ai)', scene: <><rect x="26" y="18" width="52" height="42" rx="8" fill="var(--chip)" /><rect x="122" y="18" width="52" height="42" rx="8" fill="var(--chip)" /><path d="M40 39h24M136 39h24" className="soft" /><path d="m92 39 6 6 11-12" className="tick" /></> },
+  home: { by: 'Before dinner', doing: 'On its way', icon: House, hue: 'var(--ss)', scene: <><path d="M20 62h160" className="soft" /><path d="M118 62V36l24-18 24 18v26" className="roof" /><path d="M24 52c30-26 56-26 84-6" className="way" /></> },
 }
 
 function Step({ id }: NodeProps) {
@@ -53,7 +53,7 @@ function Step({ id }: NodeProps) {
       <Handle type="target" position={Position.Left} isConnectable={false} className="middle" />
       <Handle type="source" position={Position.Right} isConnectable={false} className="middle" />
       <div ref={film.part(id)} className="step" style={hue(s.hue)} data-state={status}>
-        <Card level={0} title={s.title} by={s.by} doing={s.doing} icon={s.icon} hue={s.hue} status={status} beam>
+        <Card level={0} title={stepNames[id as StepId]} by={s.by} doing={s.doing} icon={s.icon} hue={s.hue} status={status} beam>
           <div className="plate viz"><svg viewBox="0 0 200 80" aria-hidden className="block w-full">{s.scene}</svg></div>
         </Card>
       </div>

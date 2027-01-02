@@ -1,7 +1,7 @@
 import type { Edge, Node, ReactFlowInstance, ReactFlowStoreApi } from '@xyflow/react'
 import { run, still } from '@/lib/canvas/loop'
 import type { Rect } from '@/lib/canvas/wire'
-import { centre, chapterAt, CARD, cuts, DOOR, DOT, DOTS, frame, LENGTH, linkId, links, stepIds, type Cut, type Frame, type StepId } from './film'
+import { centre, chapterAt, CARD, cuts, DOOR, DOT, DOTS, frame, LENGTH, linkId, links, stepIds, type Cut, type Frame, type StepId, stepNames } from './film'
 import { clamp, ease, fly, lerp, springy, type Shot } from './move'
 import { Rope } from './rope'
 
@@ -15,6 +15,8 @@ const first: State = { playing: false, yours: false, chapter: 0, steps: quiet, h
 /** How long things take to go back to where the film had them. */
 const RETURN = 0.8
 
+/** The lines are for the eye. Read aloud, they would be 125 pictures without a meaning. */
+const unread = { ariaLabel: null, ariaRole: 'none', domAttributes: { 'aria-hidden': true } } as unknown as Partial<Edge>
 /** The nodes at the first moment. React Flow owns them from here on, so each one can be dragged like any other. */
 export function cast(cut: Cut): { nodes: Node[]; edges: Edge[] } {
   const dots = Array.from({ length: DOTS }, (_, i): Node => i === DOOR
@@ -24,8 +26,8 @@ export function cast(cut: Cut): { nodes: Node[]; edges: Edge[] } {
   return {
     nodes: [...dots, ...steps],
     edges: [
-      ...dots.slice(1).map((d, i): Edge => ({ id: `thread-${i}`, type: 'thread', source: dots[i]!.id, target: d.id, data: { i }, focusable: false, selectable: false, zIndex: 0 })),
-      ...links.map(([a, b]): Edge => ({ id: linkId(a, b), type: 'rope', source: a, target: b, focusable: false, selectable: false, zIndex: 2 })),
+      ...dots.slice(1).map((d, i): Edge => ({ id: `thread-${i}`, type: 'thread', source: dots[i]!.id, target: d.id, data: { i }, focusable: false, selectable: false, zIndex: 0, ...unread })),
+      ...links.map(([a, b]): Edge => ({ id: linkId(a, b), type: 'rope', source: a, target: b, focusable: false, selectable: false, zIndex: 2, ...unread })),
     ],
   }
 }
@@ -182,7 +184,8 @@ export class Director {
       const off = this.#off.get(n.id), x = p.x + (off ? off.x * k : 0), y = p.y + (off ? off.y * k : 0), focusable = n.type === 'step' ? open : n.focusable
       if (Math.abs(n.position.x - x) < 0.01 && Math.abs(n.position.y - y) < 0.01 && n.focusable === focusable) return n
       any = true
-      return { ...n, position: { x, y }, focusable }
+      // A name belongs to something that can be reached. Before that, it would be a label on nothing.
+      return { ...n, position: { x, y }, focusable, ariaLabel: n.type === 'step' && open ? stepNames[n.id as StepId] : undefined }
     })
     this.#writing = true
     if (any) optionsStore.getState().setNodes(nodes)

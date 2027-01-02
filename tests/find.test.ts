@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { first, places } from '@/content/finder'
-import { lines } from '@/content/menu'
+import { lines, play } from '@/content/menu'
 import { page } from '@/content/pages'
 import { site } from '@/content/site'
 import { inside } from '@/content/tree'
@@ -10,7 +10,7 @@ import { quote } from '@/lib/quote'
 const top = (typed: string) => search(places, typed)[0]?.places[0]
 
 describe('quick search', () => {
-  it.each([['process', '/work/process-discovery'], ['scam', '/scamshield'], ['resume', site.cv], ['cv', site.cv], ['hire', `mailto:${site.email}`], ['flower', '/work/flower-trade-app'], ['experience', '/experience']])('takes "%s" to %s', (typed, to) => expect(top(typed)?.to).toBe(to))
+  it.each([['process', '/work/process-discovery'], ['scam', '/scamshield'], ['resume', site.cv], ['cv', site.cv], ['hire', `mailto:${site.email}`], ['flower', '/work/flower-trade-app'], ['animation', '/work/canvases/react-flow'], ['react flow', '/work/canvases/react-flow'], ['projects', '/work'], ['blog', '/writing'], ['career', '/experience'], ['experience', '/experience']])('takes "%s" to %s', (typed, to) => expect(top(typed)?.to).toBe(to))
   it('finds skills, and says where they were used', () => {
     const react = search(places, 'react').flatMap((g) => g.places).find((p) => p.kind === 'Skills' && p.name === 'React')
     expect(react?.by).toMatch(/Process Discovery/)
@@ -25,6 +25,8 @@ describe('quick search', () => {
   })
 })
 it('says something about every project in the Work menu', () => expect(Object.keys(lines).toSorted()).toEqual([...inside('/work')].toSorted()))
+
+it('shows everything there is to play with in the Work menu', () => expect(play.map((p) => p.to).toSorted()).toEqual(inside('/work').flatMap(inside).toSorted()))
 
 describe('a copy', () => {
   it('leaves names and addresses alone', () => expect(quote(site.email, '/')).toBeNull())

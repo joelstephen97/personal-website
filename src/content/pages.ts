@@ -181,7 +181,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     ],
   },
   {
-    path: '/work', kind: 'hub', updated: '2026-12-26',
+    path: '/work', kind: 'hub', updated: '2027-01-02',
     title: 'Work | Joel Stephen: workflow canvases and AI products',
     description: 'What Joel Stephen has built: an AI process mapping canvas, a workflow canvas and a document editor at Opus, a flower trade app, and the ScamShield extension.',
     heading: "What I've built",

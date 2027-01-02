@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ChevronDown } from 'lucide-react'
-import { lines } from '@/content/menu'
+import { lines, play } from '@/content/menu'
 import { hueOf, inside, nameOf } from '@/content/tree'
 import { cn } from '@/lib/cn'
 
@@ -49,7 +49,7 @@ export function WorkMenu({ at, children }: { at: string; children: ReactNode }) 
               </Link>
             </li>
           ))}
-          <li className="mt-1 border-t pt-1"><Link href="/work/canvases/try" transitionTypes={['nav-forward']} onClick={() => setOpen(false)} className="flex min-h-11 items-center justify-between rounded-2xl px-3.5 text-base font-semibold transition-colors hover:bg-accent">Try a canvas with 10,000 steps<ArrowRight className="size-4 text-muted-foreground" aria-hidden /></Link></li>
+          {play.map((p, i) => <li key={p.to} className={i ? undefined : 'mt-1 border-t pt-1'}><Link href={p.to} transitionTypes={['nav-forward']} onClick={() => setOpen(false)} aria-current={at === p.to ? 'page' : undefined} className="flex min-h-11 items-center justify-between rounded-2xl px-3.5 text-base font-semibold transition-colors hover:bg-accent aria-[current=page]:bg-accent">{p.name}<ArrowRight className="size-4 text-muted-foreground" aria-hidden /></Link></li>)}
         </ul>
       </div>
     </div>

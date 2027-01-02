@@ -2,12 +2,13 @@ import type { Place } from '@/lib/find'
 import { idOf, pages } from './pages'
 import { site } from './site'
 import { basics, tools } from './skills'
-import { nameOf } from './tree'
+import { nameOf, type Path } from './tree'
 
 /** Everything quick search knows, built from the pages themselves. It loads when search is first opened. */
+const called: Partial<Record<Path, string>> = { '/work': 'projects portfolio', '/experience': 'career jobs background education', '/writing': 'blog articles posts', '/work/canvases/react-flow': 'animation motion video xyflow', '/work/canvases/try': 'demo play performance', '/abu-dhabi': 'location dubai uae where' }
 const pageAt: Place[] = [
   { name: 'Home', by: 'My work at a glance', to: '/', kind: 'Pages', hue: 'var(--ink)' },
-  ...pages.map((p): Place => ({ name: p.name, by: p.root.by, to: p.path, kind: 'Pages', hue: p.hue, also: `${p.heading} ${p.root.text}` })),
+  ...pages.map((p): Place => ({ name: p.name, by: p.root.by, to: p.path, kind: 'Pages', hue: p.hue, also: `${p.heading} ${p.root.text}`, called: called[p.path] })),
 ]
 const parts: Place[] = pages.flatMap((p) => p.blocks.flatMap((b) => [
   { name: b.title, by: p.name, to: `${p.path}#${idOf(b)}`, kind: 'In the pages', hue: p.hue, also: [b.by, b.place, ...(b.tools ?? [])].filter(Boolean).join(' ') } satisfies Place,
@@ -22,4 +23,4 @@ const touch: Place[] = [
 ]
 export const places: Place[] = [...pageAt, ...touch, ...skills, ...parts]
 /** Shown before anything is typed. */
-export const first: Place[] = [...touch.slice(0, 2), ...pageAt.filter((p) => ['/work/process-discovery', '/work/canvases', '/work/canvases/try', '/scamshield', '/experience'].includes(p.to)).map((p) => ({ ...p, name: p.to === '/' ? p.name : nameOf(p.to as never) }))]
+export const first: Place[] = [...touch.slice(0, 2), ...pageAt.filter((p) => ['/work/process-discovery', '/work/canvases', '/work/canvases/try', '/work/canvases/react-flow', '/scamshield', '/experience'].includes(p.to)).map((p) => ({ ...p, name: p.to === '/' ? p.name : nameOf(p.to as never) }))]

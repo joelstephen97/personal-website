@@ -7,14 +7,16 @@ import { run, still } from '@/lib/canvas/loop'
 import { feel, spring, step } from '@/lib/canvas/spring'
 import type { Pt, Rect } from '@/lib/canvas/wire'
 import { Rope } from '@/lib/film/rope'
+import { ariaLabelConfig, say } from './keys'
 
 /** What the seven small canvases share. */
 export type Chip = Node<{ name: string; hue: string; pins?: boolean; i?: number }, 'chip'>
 export const chip = (id: string, name: string, hue: string, x: number, y: number, more: Partial<Chip> & { pins?: boolean } = {}): Chip => {
   const { pins, ...rest } = more
-  return { id, type: 'chip', position: { x, y }, data: { name, hue: `var(--${hue})`, pins }, ...rest }
+  return { id, type: 'chip', position: { x, y }, ariaLabel: name, data: { name, hue: `var(--${hue})`, pins }, ...rest }
 }
-export const line = (source: string, target: string, more: Partial<Edge> = {}): Edge => ({ id: `${source}>${target}`, source, target, type: 'rope', ...more })
+const capital = (t: string) => t[0]!.toUpperCase() + t.slice(1)
+export const line = (source: string, target: string, more: Partial<Edge> = {}): Edge => ({ id: `${source}>${target}`, source, target, type: 'rope', ariaLabel: `Line from ${capital(source)} to ${capital(target)}`, ...more })
 
 /** A named thing with a colour. `children` go on top of it. */
 export function Body({ data, children }: { data: Chip['data']; children?: ReactNode }) {
@@ -91,16 +93,25 @@ function bring(flow: ReactFlowInstance, el: Element, n: Node) {
   if (!n.parentId && (x !== n.position.x || y !== n.position.y)) glide(flow, { [n.id]: { x, y } })
 }
 
-/** A small canvas that leaves the page alone: the wheel and a finger on the background still scroll it. */
-export function Small<N extends Node>({ hint, tools, children, ...rest }: ReactFlowProps<N> & { hint: string; tools?: ReactNode }) {
+/** Puts the keyboard on a card, without moving the page. */
+export const focusOn = (root: Element | null | undefined, id: string) => setTimeout(() => root?.querySelector<HTMLElement>(`[data-id="${id}"]`)?.focus({ preventScroll: true }), 60)
+
+/** A small canvas that leaves the page alone: the wheel and a finger on the background still scroll it. `keys` says how to use it without a mouse. */
+export function Small<N extends Node>({ name, hint, keys = say, tools, children, ...rest }: ReactFlowProps<N> & { name: string; hint: string; keys?: string; tools?: ReactNode }) {
   const flow = useReactFlow(), box = useRef<HTMLDivElement>(null)
+  /** Somebody who came here with Tab is told about the keys, until there is news. */
+  const [first] = useState(hint), [tabbed, setTabbed] = useState(false), help = tabbed && hint === first
   /** Each canvas describes itself to screen readers, so each needs a name of its own. */
   const id = useId()
   return (
     <figure className="lift overflow-hidden rounded-[1.125rem] bg-card">
-      <div ref={box} className="demo h-[21rem] bg-background">
+      <div
+        ref={box} className="demo h-[21rem] bg-background"
+        onFocus={(e) => setTabbed((e.target as Element).matches('.react-flow__node:focus-visible'))} onBlur={() => setTabbed(false)}
+        onKeyUp={(e) => e.key.startsWith('Arrow') && flow.getNodes().forEach((n) => n.selected && box.current && bring(flow, box.current, n))}
+      >
         <ReactFlow<N>
-          id={id}
+          id={id} aria-label={name} ariaLabelConfig={{ ...ariaLabelConfig, 'node.a11yDescription.default': keys }} edgesFocusable={false} autoPanOnNodeFocus={false}
           nodeTypes={nodeTypes} edgeTypes={edgeTypes} fitView fitViewOptions={{ padding: '12%', maxZoom: 1.15 }} minZoom={0.05}
           panOnDrag={false} zoomOnScroll={false} zoomOnPinch={false} zoomOnDoubleClick={false} preventScrolling={false} nodesConnectable={false} selectionKeyCode={null} deleteKeyCode={null}
           autoPanOnNodeDrag={false} autoPanOnConnect={false} defaultEdgeOptions={{ type: 'rope' }} onNodeDragStop={(_, n) => setTimeout(() => box.current && bring(flow, box.current, flow.getNode(n.id) ?? n), 30)}
@@ -109,7 +120,7 @@ export function Small<N extends Node>({ hint, tools, children, ...rest }: ReactF
           {children}
         </ReactFlow>
       </div>
-      <figcaption className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-4 py-2 text-[.9375rem] leading-[1.4] text-muted-foreground"><span className="min-w-0 flex-1 basis-32" aria-live="polite">{hint}</span>{tools}</figcaption>
+      <figcaption className="flex min-h-15 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t px-4 py-2 text-[.9375rem] leading-[1.4] text-muted-foreground"><span className={help ? 'sr-only' : 'min-w-0 flex-1 basis-32'} aria-live="polite">{hint}</span>{help && <span className="min-w-0 flex-1 basis-32" aria-hidden>{keys}</span>}{tools}</figcaption>
     </figure>
   )
 }

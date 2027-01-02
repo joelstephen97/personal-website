@@ -1,5 +1,5 @@
-/** Something quick search can lead to. `also` holds words people might type that are not on screen. */
-export type Place = { name: string; by: string; to: string; kind: Kind; hue?: string; also?: string }
+/** Something quick search can lead to. `also` holds words people might type that are not on screen, and `called` holds other names for it, as good as its own. */
+export type Place = { name: string; by: string; to: string; kind: Kind; hue?: string; also?: string; called?: string }
 export type Kind = 'Pages' | 'In the pages' | 'Skills' | 'Get in touch'
 export const kinds: Kind[] = ['Pages', 'Get in touch', 'Skills', 'In the pages']
 
@@ -10,7 +10,7 @@ const split = (t: string) => plain(t).split(/[^\p{L}\p{N}+#]+/u).filter(Boolean)
 export function fit(p: Place, typed: string) {
   const asked = split(typed)
   if (!asked.length) return 0
-  const name = plain(p.name), names = split(p.name), rest = split(`${p.by} ${p.also ?? ''}`)
+  const name = plain(p.name), names = split(`${p.name} ${p.called ?? ''}`), rest = split(`${p.by} ${p.also ?? ''}`)
   let score = 0
   for (const w of asked) {
     if (names.includes(w)) score += 12

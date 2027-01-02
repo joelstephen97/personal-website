@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn'
 import { PHONE, useMedia } from '@/lib/media'
 import { chapterAt, chapters, cuts, LENGTH } from '@/lib/film/film'
 import { cast, Director } from '@/lib/film/director'
+import { ariaLabelConfig } from '@/components/flow/keys'
 import { Directed, edgeTypes, Helper, nodeTypes, Paper } from './cast'
 
 /** Each cut has its own nodes, so turning a tablet starts the film again. */
@@ -71,6 +72,8 @@ function Screen({ tall }: { tall: boolean }) {
             defaultNodes={start.nodes} defaultEdges={start.edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
             minZoom={0.002} maxZoom={4} connectionMode={ConnectionMode.Loose} zIndexMode="manual" elevateNodesOnSelect={false}
             nodesDraggable={free} panOnDrag={free} zoomOnScroll={inside} zoomOnPinch={inside} zoomOnDoubleClick={false} preventScrolling={inside} nodesConnectable={false} deleteKeyCode={null} selectionKeyCode={null}
+            autoPanOnNodeFocus={false} ariaLabelConfig={ariaLabelConfig}
+            onKeyDownCapture={(e) => /^(Arrow|Enter$| $)/.test(e.key) && (e.target as Element).matches('.react-flow__node') && film.take()}
             onNodeDragStart={() => film.take()} onMoveStart={(e) => e && film.take()}
             aria-label="The film. Each card is a node that can be moved."
           >

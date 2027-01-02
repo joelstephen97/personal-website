@@ -38,12 +38,30 @@ export function Header() {
     }
     addEventListener('scroll', look, { signal, passive: true })
     addEventListener('hashchange', () => (quiet.current = performance.now() + 900), { signal })
+    const root = document.documentElement
+    let timer = 0
+    const land = () => {
+      clearTimeout(timer)
+      delete root.dataset.glide
+    }
     document.addEventListener('click', (e) => {
-      if (e.target instanceof Element && e.target.closest('a[href^="#"]')) quiet.current = performance.now() + 900
+      const a = e.target instanceof Element ? e.target.closest('a') : null
+      if (!a) return
+      // A glide that is still going would carry on into the next page.
+      if ('glide' in root.dataset) scrollTo({ top: scrollY, behavior: 'instant' })
+      land()
+      if (!a.hash || a.pathname !== location.pathname) return
+      quiet.current = performance.now() + 900
+      root.dataset.glide = ''
+      timer = window.setTimeout(land, 1200)
     }, { signal, capture: true })
+    addEventListener('keydown', land, { signal, capture: true })
     // Arriving in the middle of a page is arriving to read.
     setState(scrollY < 40 ? 'top' : 'away')
-    return () => quit.abort()
+    return () => {
+      land()
+      quit.abort()
+    }
   }, [at])
 
   // The bar at the bottom of a page and the menu on a phone follow the header.

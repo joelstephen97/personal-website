@@ -27,6 +27,7 @@ export const chapterAt = (t: number) => chapters.findLastIndex((c) => t >= c.at)
 
 export const stepIds = ['bag', 'tag', 'belts', 'cameras', 'match', 'home'] as const
 export type StepId = (typeof stepIds)[number]
+export const stepNames: Record<StepId, string> = { bag: 'Bag missing', tag: 'Read the tag', belts: 'Search the belts', cameras: 'Ask the cameras', match: 'Is it the one?', home: 'Send it home' }
 export const links: [StepId, StepId][] = [['bag', 'tag'], ['tag', 'belts'], ['tag', 'cameras'], ['belts', 'match'], ['cameras', 'match'], ['match', 'home']]
 export const linkId = (a: string, b: string) => `${a}>${b}`
 
