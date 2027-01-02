@@ -1,0 +1,57 @@
+/* The film. It comes with the film's own scripts, so no other page carries it. */
+.film .react-flow { --xy-background-color: transparent; background: none; }
+.film .paper { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle at center, var(--dot) 1px, transparent 1.4px); }
+/* Until the picture is pressed, a finger on it scrolls the page. */
+.film:not([data-inside]) :is(.react-flow__pane, .react-flow__node) { touch-action: pan-y; }
+.film .react-flow__node { cursor: grab; }
+.film .react-flow__node.dragging { cursor: grabbing; }
+.film .react-flow__node-dot, .film .react-flow__node-room { border-radius: 50%; }
+.film .react-flow__attribution { background: none; padding: 0 .5rem; }
+.film .react-flow__attribution a { color: var(--ink-3); font-size: .6875rem; }
+.film .middle { left: 50%; top: 50%; width: 1px; height: 1px; min-width: 0; min-height: 0; opacity: 0; pointer-events: none; transform: none; }
+.film .dot { display: block; width: 100%; height: 100%; border-radius: 50%; background: color-mix(in oklab, var(--ink) var(--glow, 0%), var(--hue)); }
+.film .room { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 1300px; height: 1300px; border-radius: 650px; overflow: clip; background: color-mix(in oklab, color-mix(in oklab, var(--hue) 9%, var(--plate)) var(--open, 0%), color-mix(in oklab, var(--ink) var(--glow, 0%), var(--hue))); }
+.film .room p { position: absolute; left: 44px; top: 34px; font-size: 22px; font-weight: 620; letter-spacing: -.01em; color: var(--ink-2); opacity: calc(var(--open, 0%) * 4 - 300%); }
+.film .step { transform-origin: 50% 50%; visibility: hidden; }
+.film .step .plate { height: 86px; }
+.film .step .plate path { fill: none; stroke: var(--plate); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.film .step .plate .soft { stroke: var(--ink-3); }
+.film .step .plate .beam-x, .film .step .plate .belt, .film .step .plate .way { stroke: var(--hue); }
+.film .step .plate .belt { stroke-dasharray: 10 8; }
+.film .step .plate .way { stroke-dasharray: 1 9; }
+.film .step .plate .roof { stroke: var(--ink-2); transition: stroke .3s; }
+.film .step .plate .tick { stroke: var(--hue); stroke-dasharray: 30; stroke-dashoffset: 30; transition: stroke-dashoffset .4s var(--soft); }
+.film .step .plate .screen { transition: fill .2s var(--d); }
+.film .step[data-state="running"] .beam-x { animation: film-scan .7s ease-in-out infinite alternate; }
+.film .step[data-state="running"] :is(.belt, .way) { animation: film-belt .5s linear infinite; }
+.film .step[data-state="running"] .case { animation: film-case .5s var(--d) ease-in-out infinite alternate; }
+.film .step[data-state="running"] .screen { animation: film-screen .9s var(--d) infinite; }
+.film .step[data-state="done"] .tick { stroke-dashoffset: 0; }
+.film .step[data-state="done"] .roof { stroke: var(--hue); }
+.film .step[data-state="done"] .screen:nth-of-type(5) { fill: var(--hue); }
+@keyframes film-scan { from { transform: translateY(-16px); } to { transform: translateY(16px); } }
+@keyframes film-belt { to { stroke-dashoffset: -36; } }
+@keyframes film-case { to { transform: translateY(-5px); } }
+@keyframes film-screen { 30% { fill: var(--hue); } 70% { fill: var(--chip); } }
+.film .thread { fill: none; stroke: color-mix(in oklab, var(--hue) 55%, var(--bg)); stroke-width: 190; stroke-linecap: round; opacity: 0; }
+.film .rope { opacity: 0; }
+.film .rope path { fill: none; stroke-linecap: round; }
+.film .rope .line { stroke: color-mix(in oklab, var(--hue) 62%, var(--plate)); stroke-width: 3.5; stroke-dasharray: 1 2; stroke-dashoffset: 1; }
+.film .rope .tail { stroke: var(--hue); stroke-width: 4; opacity: 0; }
+.film .rope .tail:nth-of-type(3) { stroke-width: 6; }
+.film .rope .tail:nth-of-type(4) { stroke: color-mix(in oklab, var(--hue) 50%, white); stroke-width: 8; }
+.film .rope .cap circle { fill: var(--hue); stroke: var(--plate); stroke-width: 3; transform-box: fill-box; transform-origin: center; transition: scale .35s var(--bouncy); }
+.film .rope .parcel { opacity: 0; }
+.film .rope .parcel circle { fill: var(--ink); }
+.film .rope .parcel svg { color: var(--bg); }
+.film .rope .parcel svg path, .film .rope .parcel svg circle { stroke: var(--bg); fill: none; }
+.film .helper { position: absolute; left: 0; top: 0; z-index: 10; margin: -4px; pointer-events: none; }
+.film .helper svg { transform-origin: 3px 3px; transition: opacity .25s, scale .25s var(--spring); filter: drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
+.film .helper[data-hand="away"] svg { opacity: 0; scale: .5; }
+.film .helper[data-hand="press"] svg { scale: .84; }
+.film-time { appearance: none; width: 100%; height: 2.75rem; background: none; cursor: pointer; }
+.film-time::-webkit-slider-runnable-track { height: .375rem; border-radius: 1rem; background: linear-gradient(90deg, var(--ink) calc(var(--at) * 1%), var(--line-2) 0); }
+.film-time::-moz-range-track { height: .375rem; border-radius: 1rem; background: linear-gradient(90deg, var(--ink) calc(var(--at) * 1%), var(--line-2) 0); }
+.film-time::-webkit-slider-thumb { appearance: none; width: 1.125rem; height: 1.125rem; margin-top: -.375rem; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--node); transition: scale .2s var(--spring); }
+.film-time::-moz-range-thumb { width: 1.125rem; height: 1.125rem; border: 0; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--node); }
+.film-time:hover::-webkit-slider-thumb { scale: 1.2; }

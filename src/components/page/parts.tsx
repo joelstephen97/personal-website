@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Link from 'next/link'
 import { ArrowRight, ChevronRight } from 'lucide-react'
 import { idOf, type Block, type Page, type Part } from '@/content/pages'
@@ -68,10 +69,11 @@ export function Job({ of: b }: { of: Block }) {
   )
 }
 
-export const Chapter = ({ of: b }: { of: Block }) => (
+export const Chapter = ({ of: b, live }: { of: Block; live?: ReactNode }) => (
   <section id={idOf(b)} className="mark pb-11">
     <h2 className="text-[1.5rem] leading-[1.2] font-[660] tracking-[-.024em] text-balance wide:text-[1.75rem]">{b.title}</h2>
     <div className="mt-3.5 grid gap-4.5 [&>*]:min-w-0">
+      {live}
       {b.text.map((t) => <p key={t} className={prose}><Rich text={t} /></p>)}
       {b.code && <Code text={b.code} file={b.file} />}
       {b.table && <Table of={b.table} />}

@@ -6,7 +6,7 @@ import { page, pages } from '@/content/pages'
 import { jsonLdFor, metadataFor } from '@/lib/seo'
 
 /** Pages with a route of their own, because they bring scripts that the others don't need. */
-const OWN = ['/experience', '/scamshield', '/abu-dhabi', '/work/canvases/try']
+const OWN = ['/experience', '/scamshield', '/abu-dhabi', '/work/canvases/try', '/work/canvases/react-flow']
 
 /** Only the pages in the list exist. Every other address is a real 404. */
 export const dynamicParams = false

@@ -3,6 +3,7 @@ import { canPlace, learnToPlace, type Box, type Places } from './layout'
 import { run, still } from './loop'
 import { ripple } from './ripple'
 import { share } from '../live/share'
+import { wait } from '../wait'
 import { makeRoom, type Push } from './room'
 import { feel, jump, spring, step, tune, type Spring } from './spring'
 import { corners, melt, sideOf, trace, type Port, type Pt, type Rect, type Side } from './wire'
@@ -90,6 +91,10 @@ const land = feel(0.5, 0.26)
 const glide = feel(0.5, 0.3)
 const follow = feel(0.36, 0.18)
 const snap = feel(0.3, 0.3)
+/** The length of each stroke of a light as a share of its line, its width, and how strong it is. */
+const TAIL = [[0.36, 0.11, 0.45], [0.2, 0.19, 0.75], [0.05, 0.3, 1]] as const
+/** When the head of a light reaches the end of the line, as a share of the whole run. */
+const LANDS = 0.48
 const ARROWS: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
 
 export class Stage {
@@ -394,21 +399,51 @@ export class Stage {
     this.#wires.get(id)?.g.toggleAttribute('data-drawn', drawn)
   }
 
-  /** A spark runs down the line, and the card it reaches gives a little. */
+  /** A light with a tail runs down the line, and the card it reaches gives a little. */
   spark(id: string) {
     const w = this.#wires.get(id)
-    const path = w?.paths[2]
-    if (!w || !path || still()) return
-    path.animate(
-      [
-        { strokeDasharray: '.001 2', strokeDashoffset: 0, opacity: 1 },
-        { strokeDasharray: '.4 2', strokeDashoffset: -0.4, opacity: 1 },
-        { strokeDasharray: '.001 2', strokeDashoffset: -1, opacity: 1, offset: 0.96 },
-        { strokeDasharray: '.001 2', strokeDashoffset: -1, opacity: 0 },
-      ],
-      { duration: 700, easing: 'cubic-bezier(.45,0,.2,1)' },
-    )
-    setTimeout(() => this.#nudge(w), 520)
+    if (w && this.#comet(w, 900)) setTimeout(() => this.#nudge(w), 900 * LANDS)
+  }
+
+  /** A light runs down the line, and the card opens where it lands. So no card crosses another on its way. */
+  async sprout(id: string) {
+    const w = this.#wires.get(id), b = w && this.#bodies.get(w.b)
+    if (!w || !b) return
+    this.link(id)
+    if (b.shown) return this.spark(id)
+    if (this.#comet(w, 560)) await wait(560 * LANDS)
+    if (b.shown || !this.#root) return
+    const from = w.side ?? 'right', way = { right: [1, 0], left: [-1, 0], bottom: [0, 1], top: [0, -1] }[from]
+    b.el.style.transformOrigin = { right: '0 50%', left: '100% 50%', bottom: '50% 0', top: '50% 100%' }[from]
+    b.shown = true
+    b.el.dataset.shown = ''
+    b.scale.x = 0.62
+    b.scale.to = 1
+    b.fade.to = 1
+    b.x.v = way[0]! * 260 * this.u
+    b.y.v = way[1]! * 260 * this.u
+    b.el.querySelector('.glow')?.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 800, easing: 'ease-out' })
+    this.#wake()
+  }
+
+  /** Three strokes with one head. Each is shorter and wider than the one before, and together they taper. */
+  #comet(w: Wire, duration: number) {
+    const path = w.paths[2]
+    if (!path || still()) return false
+    TAIL.forEach(([long, wide, opacity], i) => {
+      const el = i ? (path.cloneNode() as SVGPathElement) : path
+      if (i) {
+        path.after(el)
+        w.paths.push(el)
+      }
+      const dash = `${long} 3`, look = { strokeWidth: `${wide}rem`, strokeDasharray: dash, opacity }
+      const run = el.animate([{ ...look, strokeDashoffset: long }, { ...look, strokeDashoffset: long - 1 - TAIL[0][0] }], { duration, easing: 'cubic-bezier(.45,0,.2,1)' })
+      if (i) void run.finished.catch(() => {}).then(() => {
+        el.remove()
+        w.paths = w.paths.filter((p) => p !== el)
+      })
+    })
+    return true
   }
 
   #nudge(w: Wire) {

@@ -1,3 +1,5 @@
+/* React Flow brings a layer of its own, for the pages that use it. It goes after the resets and before everything written here. */
+@layer theme, base, xyflow, components, utilities;
 @import "tailwindcss";
 
 @custom-variant dark (&:is(.dark *));

@@ -55,7 +55,7 @@ export const basics: Record<string, Known> = {
   Go: { where: 'A command-line tool of my own.', to: '/work/own-projects#tools-for-my-own-work', fact: 'workshop', find: /\b(?:golang|Golang)\b|(?:[,/(]\s*|\b(?:and|or|in|with|using|used|know)\s+)Go\b(?![\s-]+to\b|-)|\bGo\b(?=\s*[,/]\s*\S|\s+(?:services?|backend|developer|engineer|experience|programming)\b)/ },
   Kotlin: { where: 'Stillhand, my own Android assistant.', to: '/work/own-projects#stillhand', fact: 'workshop', find: /\bkotlin\b/i },
   Kubernetes: { where: 'The configuration portal at Opus.', to: '/work/configuration-portal#my-part-in-it', fact: 'flags', find: /\bkubernetes\b|\bk8s\b/i },
-  'React Flow': { where: 'The process canvases at Opus.', to: '/work/canvases#two-thousand-cards-for-one-rename', find: /\breact\s?flow\b|\bxyflow\b/i },
+  'React Flow': { where: 'The process canvases at Opus, and a film made of nodes.', to: '/work/canvases/react-flow', find: /\breact\s?flow\b|\bxyflow\b/i },
   ProseMirror: { where: 'The document editor at Opus, with Tiptap.', to: '/work/canvases#the-document-canvas', find: /\bprosemirror\b|\btiptap\b/i },
   Playwright: { where: 'Browser tests and speed measurements at Opus.', to: '/work/canvases#two-thousand-cards-for-one-rename', find: /\bplaywright\b/i },
   Vitest: { where: 'Front-end tests at Opus, and on this website.', find: /\bvitest\b/i },

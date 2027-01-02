@@ -154,13 +154,11 @@ export function Hero({ ai }: { ai: boolean }) {
       setHands((h) => ({ ...h, on: true }))
       // My work is there straight away. Only the answers get carried in.
       stage.show('joel', true)
-      for (const p of projects) {
-        await wait(16)
-        if (!t.alive) return
-        stage.show(p.id)
-        stage.link(`joel-${p.id}`)
-        stage.spark(`joel-${p.id}`)
-      }
+      await Promise.all(projects.map(async (p, i) => {
+        await wait(still() ? 0 : 40 + i * 80)
+        if (t.alive) await stage.sprout(`joel-${p.id}`)
+      }))
+      if (!t.alive) return
       rest()
       // A visitor who has already asked something gets that instead of the example.
       const { next } = t

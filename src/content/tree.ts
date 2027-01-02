@@ -9,6 +9,7 @@ export const tree = {
   '/work/software-factory': { name: 'Software Factory', hue: 'var(--sf)', up: '/work' },
   '/work/canvases': { name: 'Opus canvases', hue: 'var(--wc)', up: '/work' },
   '/work/canvases/try': { name: 'Try a canvas', hue: 'var(--wc)', up: '/work/canvases' },
+  '/work/canvases/react-flow': { name: 'React Flow film', hue: 'var(--wc)', up: '/work/canvases' },
   '/work/flower-trade-app': { name: 'Flower trade app', hue: 'var(--sf)', up: '/work' },
   '/scamshield': { name: 'ScamShield', hue: 'var(--ss)', up: '/work' },
   '/work/configuration-portal': { name: 'Configuration portal', hue: 'var(--violet)', up: '/work' },
@@ -63,6 +64,7 @@ export function steps(p: Path): Step[] {
   const job = jobOf[p], project = about[p]
   if (job) return [step('/work', 'Back to', 'up'), { to: `/experience#${job.id}`, name: job.name, as: 'In my experience', kind: 'side' }, step(after(p), 'Next project', 'side')]
   if (project) return [step('/writing', 'Back to', 'up'), step(project, project === '/experience' ? 'Where I used this' : 'From my work', 'side'), step(after(p), 'Next article', 'side')]
+  if (p === '/work/canvases/react-flow') return [step('/work/canvases', 'Back to', 'up'), step('/work/canvases/try', 'Without a library', 'side')]
   if (p === '/work/canvases/try') return [step('/work/canvases', 'Back to', 'up'), step('/writing/draw-10000-steps', 'How it works', 'side')]
   if (p === '/work') return [step('/experience', 'Next', 'side')]
   if (p === '/experience') return [step('/abu-dhabi', 'See where, on the', 'down'), step('/work', 'The projects in', 'side'), step('/writing', 'Next', 'side')]

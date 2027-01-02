@@ -26,8 +26,8 @@ const years = (when: string) => {
  * Any page but the home page and the map. All of its text is in the HTML.
  * What only some pages need comes in from their own route, so no page loads the scripts of another.
  */
-type Props = { page: Page; top?: ReactNode; after?: ReactNode }
-export function Article({ page: p, top, after }: Props) {
+type Props = { page: Page; top?: ReactNode; after?: ReactNode; /** Something that works, for the chapter with that id. It goes before the chapter's text. */ live?: Record<string, ReactNode> }
+export function Article({ page: p, top, after, live }: Props) {
   const list = entriesOf(p), back = trail(p).at(-2)!
   return (
     <div className="page reading" style={{ '--hue': p.hue } as CSSProperties}>
@@ -42,7 +42,7 @@ export function Article({ page: p, top, after }: Props) {
                 <p className="mt-4 max-w-[42rem] text-[1.1875rem] leading-[1.5] text-pretty text-muted-foreground">{p.lead}</p>
                 {p.path === '/writing' ? <IndexList of={list} className="mt-8 wide:mt-10" /> : <Shelf of={list} className="mt-8 wide:mt-9" />}
               </>
-            ) : <Whole page={p} top={top} after={after} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
+            ) : <Whole page={p} top={top} after={after} live={live} back={back.path === '/' ? { name: 'Home', path: '/' } : back} />}
             <Steps at={p.path} />
           </main>
           <Contact />
@@ -53,7 +53,7 @@ export function Article({ page: p, top, after }: Props) {
   )
 }
 
-function Whole({ page: p, top, after, back }: Props & { back: { name: string; path: string } }) {
+function Whole({ page: p, top, after, live, back }: Props & { back: { name: string; path: string } }) {
   const jobs = p.kind === 'about'
   // The skills are a canvas of their own, below the text. The plain list is for readers without one.
   const blocks = p.blocks.filter((b) => b.id !== 'skills')
@@ -68,7 +68,7 @@ function Whole({ page: p, top, after, back }: Props & { back: { name: string; pa
       <div className="mt-11 wide:mt-14 wide:grid wide:grid-cols-[15.5rem_minmax(0,1fr)] wide:gap-14">
         <Contents of={items} back={back} />
         <div className={jobs ? '' : 'max-w-[42rem]'}>
-          {blocks.map((b) => (jobs ? <Job key={idOf(b)} of={b} /> : <Chapter key={idOf(b)} of={b} />))}
+          {blocks.map((b) => (jobs ? <Job key={idOf(b)} of={b} /> : <Chapter key={idOf(b)} of={b} live={live?.[idOf(b)]} />))}
           {p.questions && (
             <section id="questions" className="mark max-w-[42rem]">
               <h2 className="text-[1.5rem] leading-[1.2] font-[660] tracking-[-.024em] wide:text-[1.75rem]">Questions people ask</h2>

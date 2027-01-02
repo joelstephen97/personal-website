@@ -264,7 +264,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
     scene: 'factory',
   },
   {
-    path: '/work/canvases', kind: 'article', updated: '2027-01-01',
+    path: '/work/canvases', kind: 'article', updated: '2027-01-02',
     title: 'Fast workflow and document canvases | Joel Stephen',
     description: 'How Joel Stephen keeps large workflow canvases fast: virtualization, level of detail, staged loading, GPU transforms, frame batching and layout in a web worker.',
     heading: 'Workflow and document canvases that stay fast when they are full',
@@ -287,7 +287,7 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       { title: 'Keep every frame short', text: ['At 60 frames a second, a frame has under 17 milliseconds for everything. Panning and zooming move the canvas with GPU transforms, so nothing has to be laid out again. Changes that arrive in the same frame are applied together.', 'Moving one node should never redraw the others, so nodes are memoized. Automatic layout is heavy arithmetic, so it runs in a web worker, away from the thread that answers the mouse.'], tools: ['GPU transforms', 'Frame batching', 'Memoization', 'Web Workers'] },
       { title: 'Send small updates', text: ['When several people edit at once, sending the whole graph for each change would swamp everyone. Only what changed is sent, in small batches.'], tools: ['Delta sync'] },
       { title: 'Measure before fixing', text: ['I profile load time and frame rate, then fix the slowest part, then measure again. Guessing usually improves something that was never the problem.'], tools: ['Profiling'] },
-      { title: 'Try one', text: ['I built [a canvas with 10,000 steps](/work/canvases/try) to show this. It has a switch for each idea, so you can turn one off and feel the difference.', `This website runs on a small canvas engine I wrote for it. You can [pick up the cards on the home page](/), throw them, and watch the lines follow. [How it works](/writing/fast-react-canvas) is an article of its own.`] },
+      { title: 'Try them', id: 'try-one', text: ['I built [a canvas with 10,000 steps](/work/canvases/try) to show this. It has a switch for each idea, so you can turn one off and feel the difference.', 'I also made [a short film out of React Flow nodes](/work/canvases/react-flow), with seven small canvases under it for features I rarely see used.', `This website runs on a small canvas engine I wrote for it. You can [pick up the cards on the home page](/), throw them, and watch the lines follow. [How it works](/writing/fast-react-canvas) is an article of its own.`] },
     ],
     questions: [
       { q: 'How do you make a workflow canvas fast with thousands of nodes?', a: 'Draw only the nodes in the viewport, simplify them when zoomed out, load the structure before the content, move things with GPU transforms, and run layout in a web worker. Profile first, so you fix the part that is slow.' },
@@ -317,6 +317,73 @@ const written: Omit<Page, 'name' | 'hue'>[] = [
       { title: 'Layout in a worker', text: ['Tidying up puts the steps of each column in the order that makes the fewest lines cross. It tries up to a dozen times and keeps the best. That is a lot of arithmetic, so it runs in a web worker while the page goes on answering you.'], tools: ['Web Workers'] },
       { title: 'Other people, and the helper', text: ['If someone else is here, you see their cursor and the steps they move. The server remembers moved steps until everyone has left. Names you change and steps you add stay with you.', 'The helper is a small script, not AI. It shows how a machine can work next to you and still be easy to undo.'] },
       { title: 'Where the code is', text: [`It uses no canvas library. The engine, the layout and their tests are [on GitHub](${site.github}/personal-website/tree/main/src/lib/board).`] },
+    ],
+    scene: 'graph',
+  },
+  {
+    path: '/work/canvases/react-flow', kind: 'article', updated: '2027-01-02',
+    title: 'Rare React Flow features, live | Joel Stephen',
+    description: 'A short film made of real React Flow nodes, and seven small canvases that show parts of the library I rarely see used. Each one works, with its code.',
+    heading: 'A short film made of React Flow nodes',
+    share: ['A short film', 'made of React', 'Flow nodes'],
+    lead: 'One camera move, no cuts. Every dot is a node and every line is an edge, so you can stop it at any moment and pick something up. Under it are seven parts of React Flow I rarely see used.',
+    root: { title: 'The film', by: 'Made with React Flow', text: 'A word made of dots, with a workflow inside one of them.', icon: 'blocks' },
+    cards: [
+      { title: 'Magnet', by: 'Change middleware', text: 'Correct a drag before the canvas hears of it.', icon: 'pin', to: 'magnet' },
+      { title: 'A rope', by: 'Custom connection line', text: 'A line with weight that refuses to go in circles.', icon: 'plug', to: 'rope' },
+      { title: 'A careful delete', by: 'onBeforeDelete', text: 'It waits for an answer, and the line heals.', icon: 'quiet', to: 'doubt' },
+      { title: 'Flying, not sliding', by: 'Viewport interpolation', text: 'The same trip, by two routes.', icon: 'map', to: 'flight' },
+    ],
+    blocks: [
+      { title: 'How the film is made', text: ['The word is 120 nodes joined by 119 edges. One of those nodes is a group with six cards in it, and the camera is the ordinary React Flow viewport, going a very long way in.', 'The whole film is one function: give it a time, and it returns where everything is. That is why you can drag the time in either direction. Springs usually need to know the past, so the ones here are solved as a formula.', 'On every frame, a small director writes the new places straight to the React Flow store. React Flow passes each node its position, so a plain `memo` would still draw every card again on every frame. Mine compares everything except the position. The lines between the cards are ropes with their own springs, so they swing a little after the cards stop.'], code: `const shot = fly(from, to, ease(progress))
+const nodes = nodesStore.getState().nodes.map((n) => (
+  { ...n, position: placeAt(n.id, time) }
+))
+
+optionsStore.getState().setNodes(nodes)
+flow.setViewport({ x: w / 2 - shot.x * zoom, y: h / 2 - shot.y * zoom, zoom })`, file: 'src/lib/film/director.ts', after: ['Take hold of anything and the director lets go. Press play, and everything glides back to where the film had it.'] },
+      { title: 'Cards that line up', id: 'magnet', text: ["You can correct a card's position after it has moved, but then it can shake between the two places. A change middleware sits in front of that. It gets every change before it is applied, and can hand back a different one.", 'The pink lines live in a `ViewportPortal`, so they are in the same space as the cards and need no arithmetic for zoom. The middleware is still marked experimental, so its name may change.'], code: `experimental_useOnNodesChangeMiddleware((changes) =>
+  changes.map((c) =>
+    c.type === 'position' && c.dragging
+      ? { ...c, position: snap(c.id, c.position) }
+      : c,
+  ),
+)`, tools: ['Change middleware', 'ViewportPortal'] },
+      { title: 'A line with weight', id: 'rope', text: ['The line you pull out is a component of your own. This one is a rope: its ends follow your hand, and its belly comes later.', 'It also turns green or red before you let go. `isValidConnection` follows the existing lines from where you point, and says no if they lead back to where you started.'], code: `const loops = ({ source, target }) => {
+  const seen = new Set()
+  const leads = (id) => {
+    if (id === source) return true
+    if (seen.has(id)) return false
+    seen.add(id)
+    return getOutgoers({ id }, nodes, edges).some((n) => leads(n.id))
+  }
+  return leads(target)
+}
+
+<ReactFlow connectionLineComponent={Rope} isValidConnection={(c) => !loops(c)} />`, tools: ['connectionLineComponent', 'isValidConnection', 'useConnection'] },
+      { title: 'Lines without a fixed end', id: 'around', text: ['A handle normally sits on one side, and a card dragged past it gets a line through its middle. Here the edge asks for both nodes with `useInternalNode`, and works out for itself which sides face each other.', 'When that side changes, the end slides round the corner.'], code: `function RopeEdge({ source, target }) {
+  const a = useInternalNode(source)
+  const b = useInternalNode(target)
+  const path = useRope(rectOf(a), rectOf(b))
+  return <path ref={path} />
+}`, tools: ['useInternalNode', 'Custom edges'] },
+      { title: 'From one group to another', id: 'groups', text: ["A node inside a group is placed from the group's corner. Give it a new parent and the same numbers mean somewhere else, so the card jumps. `changeParent` is new in version 13, and does that sum for you.", 'Each bag then grows or shrinks to fit, and its cards settle into a list.'], code: `onNodeDragStop={(_, node) => {
+  const bag = flow.getIntersectingNodes(node).find((n) => n.type === 'case')
+  if (bag && bag.id !== node.parentId) flow.changeParent(node.id, bag.id)
+}}`, tools: ['changeParent', 'getIntersectingNodes'] },
+      { title: 'A delete that can wait', id: 'doubt', text: ['`onBeforeDelete` may return a promise. So the question can appear next to the card, with the lines that would go marked in red, and the delete waits for the answer.', 'If you say yes, the two loose ends are joined. The new line has a button on it to take everything back, in an `EdgeToolbar` that stays the same size at any zoom.'], code: `onBeforeDelete={async ({ nodes, edges }) => {
+  mark(edges)
+  return new Promise((answer) => ask(nodes[0], answer))
+}}`, tools: ['onBeforeDelete', 'NodeToolbar', 'EdgeToolbar'] },
+      { title: 'One toolbar for many', id: 'together', text: ['A `NodeToolbar` usually belongs to one node. Give it a list of ids and it sits above all of them together, and follows when any of them moves.'], code: `<NodeToolbar nodeId={selected} isVisible={selected.length > 1}>
+  <button onClick={() => arrange('fan')}>Fan</button>
+</NodeToolbar>`, tools: ['NodeToolbar', 'useOnSelectionChange'] },
+      { title: 'Two ways to travel', id: 'flight', text: ['Moving the camera in a straight line over a long distance is a blur. With `smooth`, it rises, crosses, and comes down again, so you see how far apart two things are. The two buttons take the same time.', "The film uses the same idea with my own version of the formula, because it has to be able to run backwards."], code: `flow.setCenter(x, y, { zoom: 1.6, duration: 2000, interpolate: 'smooth' })`, tools: ['Viewport interpolation', 'MiniMap nodeComponent'] },
+      { title: 'What is mine and what is not', text: [`React Flow handles the nodes, dragging, selecting and the camera. The ropes, the film and the seven canvases are mine, and the code is [on GitHub](${site.github}/personal-website/tree/main/src/components/flow).`, 'The cards on my home page and [the canvas with 10,000 steps](/work/canvases/try) use no canvas library at all. Side by side, they show what a library does for you, and what you take on without one.'] },
+    ],
+    questions: [
+      { q: 'Can React Flow animate this many nodes smoothly?', a: 'It depends on what each node draws. React Flow passes the position to your node component, so give memo a comparison that leaves the position out. Then only the thin wrapper around your node updates when it moves. Measure on a slow device before you trust it.' },
+      { q: 'How do you stop a connection from making a loop?', a: 'Use isValidConnection. Start at the node the new line would end at, follow the existing lines forward, and refuse the connection if you arrive at the node it starts from.' },
     ],
     scene: 'graph',
   },

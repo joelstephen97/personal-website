@@ -1,0 +1,41 @@
+/* The small live canvases. They come with their own scripts, so no other page carries this. */
+.demo .react-flow { --xy-background-color: transparent; background: radial-gradient(circle at center, var(--dot) 1px, transparent 1.4px) 0 0 / 22px 22px; }
+.demo .react-flow__pane { touch-action: pan-y; }
+.demo .react-flow__pane::before { cursor: default; }
+.demo .react-flow__node { cursor: grab; }
+.demo .react-flow__node.dragging { cursor: grabbing; }
+.demo .react-flow__node:focus-visible { outline: 2.5px solid var(--ai); outline-offset: 3px; border-radius: 14px; }
+.demo .react-flow__attribution { background: none; padding: 0 .5rem; }
+.demo .react-flow__attribution a { color: var(--ink-3); font-size: .6875rem; }
+.demo .unseen { opacity: 0; pointer-events: none; }
+.chip { display: flex; align-items: center; gap: 9px; height: 46px; padding: 0 16px 0 13px; border-radius: 14px; font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; color: var(--ink); background: linear-gradient(var(--shell-a), var(--shell-b)); box-shadow: inset 0 1px 0 var(--sheen), inset 0 0 0 1px var(--hair), var(--lift-1); transition: box-shadow .25s var(--soft), scale .35s var(--bouncy); animation: chip-in .5s backwards var(--spring); }
+.chip > i { width: 11px; height: 11px; border-radius: 4px; background: var(--hue); }
+.react-flow__node.dragging .chip { scale: 1.05; box-shadow: inset 0 1px 0 var(--sheen), inset 0 0 0 1px var(--hair), var(--lift-2); }
+.react-flow__node.selected .chip { box-shadow: inset 0 0 0 2px var(--hue), var(--lift-1); }
+@keyframes chip-in { from { opacity: 0; scale: .7; } }
+.strand { fill: none; stroke: var(--ink-3); stroke-width: 2.5; stroke-linecap: round; }
+.strand[data-doubt] { stroke: var(--bad); stroke-dasharray: 2 7; animation: strand .5s linear infinite; }
+@keyframes strand { to { stroke-dashoffset: -9; } }
+.demo .guide { position: absolute; background: var(--pd); border-radius: 2px; pointer-events: none; }
+.demo .pin-hole { width: 14px; height: 14px; border-radius: 50%; border: 3px solid var(--node); background: var(--ink-3); box-shadow: 0 0 0 1px var(--hair); transition: box-shadow .3s var(--spring), background-color .2s; }
+.demo .pin-hole::before { content: ""; position: absolute; inset: -13px; border-radius: 50%; }
+.demo [data-wanted] .pin-hole.target { background: var(--ss); box-shadow: 0 0 0 5px color-mix(in oklab, var(--ss) 35%, transparent); }
+.demo .hanging { fill: none; stroke: var(--ink-2); stroke-width: 3; stroke-linecap: round; transition: stroke .15s; }
+.demo .hanging[data-status="valid"] { stroke: var(--ss); }
+.demo .hanging[data-status="invalid"] { stroke: var(--bad); }
+.demo .case { position: relative; width: 100%; height: 100%; border-radius: 22px; background: color-mix(in oklab, var(--hue) 10%, var(--plate)); box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--hue) 40%, transparent); transition: box-shadow .2s, scale .35s var(--bouncy); }
+.demo .case[data-over] { scale: 1.03; box-shadow: inset 0 0 0 3px var(--hue); }
+.demo .case > p { position: absolute; left: 18px; top: 13px; font-size: 14px; font-weight: 620; color: var(--ink-2); }
+.demo .react-flow__node-case { transition: width .4s var(--spring), height .4s var(--spring); }
+.demo .bubble { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 14px; font-size: 14px; font-weight: 560; white-space: nowrap; color: var(--ink); background: var(--node); box-shadow: inset 0 0 0 1px var(--hair), var(--lift-2); animation: drop .3s var(--spring); pointer-events: auto; }
+.demo .bubble > p { padding: 0 6px 0 10px; }
+.demo .bubble button { min-height: 36px; padding: 0 12px; border-radius: 10px; font-weight: 620; transition: background-color .2s; }
+.demo .bubble button:hover { background: var(--well); }
+.demo .bubble .yes { color: #fff; background: var(--stop); }
+.demo .bubble .yes:hover { background: color-mix(in oklab, var(--stop) 85%, black); }
+@media (pointer: coarse) { .demo .bubble button { min-height: 44px; } }
+.demo .asking .chip { animation: doubt .32s ease-in-out infinite alternate; }
+@keyframes doubt { from { rotate: -1.6deg; } to { rotate: 1.6deg; } }
+.demo .react-flow__selection { background: color-mix(in oklab, var(--ai) 12%, transparent); border: 1.5px solid var(--ai); border-radius: 8px; }
+.demo .react-flow__minimap { border-radius: 14px; overflow: hidden; background: var(--node); box-shadow: inset 0 0 0 1px var(--hair), var(--lift-1); margin: 12px; }
+.demo .react-flow__minimap-mask { fill: color-mix(in oklab, var(--bg) 70%, transparent); stroke: var(--ai); stroke-width: 60; }
