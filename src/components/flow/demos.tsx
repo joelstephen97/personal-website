@@ -2,6 +2,7 @@
 import { useRef, useState, type CSSProperties } from 'react'
 import { EdgeToolbar, experimental_useOnNodesChangeMiddleware, getOutgoers, MiniMap, NodeToolbar, Position, SelectionMode, useConnection, useInternalNode, useNodeId, useOnSelectionChange, useReactFlow, ViewportPortal, type Connection, type ConnectionLineComponentProps, type Edge, type EdgeProps, type MiniMapNodeProps, type Node, type NodeChange, type NodeProps } from '@xyflow/react'
 import { Button } from '@/components/ui/button'
+import { still } from '@/lib/canvas/loop'
 import { PHONE, useMedia } from '@/lib/media'
 import { Body, chip, edgeTypes, glide, line, nodeTypes, place, rectOf, Small, Stage, useRope, type Chip } from './parts'
 
@@ -225,7 +226,7 @@ function FlightFlow() {
     const to = cities.at(there ? 0 : -1)!
     setThere(!there)
     setHint(interpolate === 'smooth' ? 'Up, across, and down again.' : 'Straight there, mostly a blur.')
-    await flow.setCenter(to.position.x, to.position.y, { zoom: 1.6, duration: 2000, interpolate })
+    await flow.setCenter(to.position.x, to.position.y, { zoom: 1.6, duration: still() ? 0 : 2000, interpolate })
   }
   return (
     <Small defaultNodes={cities} defaultEdges={[]} nodesDraggable={false} nodesFocusable={false} elementsSelectable={false} fitView={false} maxZoom={2} onInit={(f) => void f.setCenter(0, 0, { zoom: 1.6 })} hint={hint}
