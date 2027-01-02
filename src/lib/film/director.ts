@@ -15,8 +15,6 @@ const first: State = { playing: false, yours: false, chapter: 0, steps: quiet, h
 /** How long things take to go back to where the film had them. */
 const RETURN = 0.8
 
-/** The lines are for the eye. Read aloud, they would be 125 pictures without a meaning. */
-const unread = { ariaLabel: null, ariaRole: 'none', domAttributes: { 'aria-hidden': true } } as unknown as Partial<Edge>
 /** The nodes at the first moment. React Flow owns them from here on, so each one can be dragged like any other. */
 export function cast(cut: Cut): { nodes: Node[]; edges: Edge[] } {
   const dots = Array.from({ length: DOTS }, (_, i): Node => i === DOOR
@@ -26,8 +24,8 @@ export function cast(cut: Cut): { nodes: Node[]; edges: Edge[] } {
   return {
     nodes: [...dots, ...steps],
     edges: [
-      ...dots.slice(1).map((d, i): Edge => ({ id: `thread-${i}`, type: 'thread', source: dots[i]!.id, target: d.id, data: { i }, focusable: false, selectable: false, zIndex: 0, ...unread })),
-      ...links.map(([a, b]): Edge => ({ id: linkId(a, b), type: 'rope', source: a, target: b, focusable: false, selectable: false, zIndex: 2, ...unread })),
+      ...dots.slice(1).map((d, i): Edge => ({ id: `thread-${i}`, type: 'thread', source: dots[i]!.id, target: d.id, data: { i }, focusable: false, selectable: false, zIndex: 0 })),
+      ...links.map(([a, b]): Edge => ({ id: linkId(a, b), type: 'rope', source: a, target: b, focusable: false, selectable: false, zIndex: 2 })),
     ],
   }
 }

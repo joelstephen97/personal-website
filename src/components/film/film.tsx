@@ -29,6 +29,8 @@ function Screen({ tall }: { tall: boolean }) {
   const touch = useMedia('(pointer: coarse)')
 
   useEffect(() => film.mount(box.current!, flow, store), [film, flow, store])
+  /** The lines are for the eye. Read aloud, they would be 125 pictures without a name. React Flow has no prop for the layer they are in. */
+  useEffect(() => box.current!.querySelector('.react-flow__edges')?.setAttribute('aria-hidden', 'true'), [])
 
   /** It starts when it is on screen and waits when it isn't. Not for someone who asked for less motion. */
   const asked = useRef(false)
